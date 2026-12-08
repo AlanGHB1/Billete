@@ -31,6 +31,20 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-08 · Configuración de CodeRabbit
+
+- **Decisión:** `.coderabbit.yaml` en la raíz (formato V2):
+  - revisa en español, con tuteo;
+  - perfil `assertive`;
+  - no revisa archivos generados (lockfile, snapshots de migraciones, exportes HTML del mapa);
+  - reglas por carpeta para lo crítico: dinero, datos personales, RLS, migraciones y accesibilidad.
+  - El CLAUDE.md lo lee solo, como guía del proyecto.
+- **Motivo:** CLAUDE.md §2 pide CodeRabbit en cada PR. `assertive` porque el proyecto mueve dinero y datos personales.
+- **Alternativas:**
+  - Perfil `chill`: menos comentarios. Se puede cambiar si hay demasiado ruido.
+  - Formato V3 (documentos en `.coderabbit/instructions/`): es más nuevo y no hace falta todavía.
+- **Pendiente (negocio):** en repositorios privados, el plan gratis solo hace resúmenes. La revisión completa requiere el plan de pago (prueba de 14 días sin tarjeta, después se paga por revisión).
+
 ## 2026-12-08 · App móvil base (Fase 1 · paso 7)
 
 - **Decisión:** `apps/mobile` con Expo SDK 58 (React Native 0.88), Expo Router, NativeWind, i18next y los primeros componentes base. Por ahora abre en un catálogo de diseño (`/catalogo`) hasta que exista la Bienvenida (R1).
