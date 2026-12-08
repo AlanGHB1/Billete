@@ -36,7 +36,9 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 - **Decisión:** el repositorio `AlanGHB1/Billete` es **público** (decidido por el equipo).
 - **Motivo:** CodeRabbit revisa gratis los repositorios públicos. En uno privado, el plan gratis solo hace resúmenes.
 - **Riesgo aceptado:** quedan a la vista el CLAUDE.md, el diseño, el modelo de datos y **las reglas del antifraude con sus números** (CLAUDE.md §10.1 y `packages/db/seeds/base.ts`). Quien quiera inflar vistas puede ver cómo quedarse bajo los umbrales.
-- **Pendiente antes del lanzamiento:** cargar los valores reales del antifraude desde el panel (tabla `fraud_rules`) y **no** subirlos al repositorio. Los del repositorio quedan solo como ejemplo.
+- **Pendiente antes del lanzamiento:** cargar los valores reales del antifraude desde el panel y **no** subirlos al repositorio. Los del repositorio quedan solo como ejemplo. Son dos tablas, y hay que cambiar las dos:
+  - `fraud_rules`: las señales, sus umbrales y sus puntos;
+  - `fraud_score_bands`: los puntajes que deciden la acción (hoy 40 = congelar y 70 = no pagar lo sospechoso).
 - **Siempre:** nada de secretos, datos reales ni valores sensibles en el repositorio. Lo que se sube es público, y queda en el historial de git para siempre aunque después se borre.
 - **Alternativas:** repositorio privado con `/code-review` de Claude Code o con CodeRabbit de pago.
 
