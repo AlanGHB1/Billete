@@ -31,6 +31,15 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-08 · Repositorio público en GitHub
+
+- **Decisión:** el repositorio `AlanGHB1/Billete` es **público** (decidido por el equipo).
+- **Motivo:** CodeRabbit revisa gratis los repositorios públicos. En uno privado, el plan gratis solo hace resúmenes.
+- **Riesgo aceptado:** quedan a la vista el CLAUDE.md, el diseño, el modelo de datos y **las reglas del antifraude con sus números** (CLAUDE.md §10.1 y `packages/db/seeds/base.ts`). Quien quiera inflar vistas puede ver cómo quedarse bajo los umbrales.
+- **Pendiente antes del lanzamiento:** cargar los valores reales del antifraude desde el panel (tabla `fraud_rules`) y **no** subirlos al repositorio. Los del repositorio quedan solo como ejemplo.
+- **Siempre:** nada de secretos, datos reales ni valores sensibles en el repositorio. Lo que se sube es público, y queda en el historial de git para siempre aunque después se borre.
+- **Alternativas:** repositorio privado con `/code-review` de Claude Code o con CodeRabbit de pago.
+
 ## 2026-12-08 · Configuración de CodeRabbit
 
 - **Decisión:** `.coderabbit.yaml` en la raíz (formato V2):
@@ -43,7 +52,7 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 - **Alternativas:**
   - Perfil `chill`: menos comentarios. Se puede cambiar si hay demasiado ruido.
   - Formato V3 (documentos en `.coderabbit/instructions/`): es más nuevo y no hace falta todavía.
-- **Pendiente (negocio):** en repositorios privados, el plan gratis solo hace resúmenes. La revisión completa requiere el plan de pago (prueba de 14 días sin tarjeta, después se paga por revisión).
+- **Costo:** gratis mientras el repositorio sea público (ver la decisión de arriba).
 
 ## 2026-12-08 · App móvil base (Fase 1 · paso 7)
 
