@@ -1,0 +1,48 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Builds y cachés
+dist/
+build/
+out/
+.next/
+.turbo/
+.expo/
+web-build/
+expo-env.d.ts
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+
+# Proyectos nativos: se generan con EAS / expo prebuild (no se versionan)
+apps/mobile/ios/
+apps/mobile/android/
+
+# Secretos: nunca al repositorio
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# Pantallas extraídas del mapa de diseño (se regeneran con `pnpm design:extract`)
+docs/diseno/pantallas/
+
+# Claude Code: ajustes locales de cada persona
+.claude/settings.local.json
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json

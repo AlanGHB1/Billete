@@ -1,0 +1,23 @@
+# Los escribe pnpm a su manera
+pnpm-lock.yaml
+pnpm-workspace.yaml
+
+# Escrito a mano por el equipo: no se reformatea
+CLAUDE.md
+
+# Exportes del diseño y archivos generados a partir de ellos
+docs/diseno/
+
+# Migraciones: las genera drizzle-kit y una migración aplicada nunca se edita
+packages/db/migrations/
+
+**/node_modules
+**/dist
+**/.next
+**/.expo
+**/.turbo
+**/coverage
+
+# Los generan Next y Expo en cada typecheck o dev
+**/next-env.d.ts
+**/expo-env.d.ts

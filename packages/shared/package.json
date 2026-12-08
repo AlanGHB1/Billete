@@ -1,0 +1,25 @@
+{
+  "name": "@billete/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Esquemas Zod, tipos, estados, errores y formatos compartidos por la app, la API y el panel.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@billete/config": "workspace:*",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

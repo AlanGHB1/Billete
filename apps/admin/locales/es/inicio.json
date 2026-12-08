@@ -1,0 +1,10 @@
+{
+  "title": "Panel de Billete",
+  "subtitle": "Aquí van a vivir la revisión de videos, los trabajos, los accesos y los pagos. Por ahora, la base.",
+  "apiTitle": "API",
+  "apiOk": "Conectada",
+  "apiDown": "No responde",
+  "apiDownHint": "Arráncala con «pnpm --filter api dev».",
+  "catalogTitle": "Catálogo de diseño",
+  "catalogBody": "La paleta Luma en claro y oscuro, la tipografía, los radios y los contrastes."
+}

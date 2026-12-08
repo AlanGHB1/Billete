@@ -1,0 +1,36 @@
+{
+  "name": "@billete/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Panel de administración de Billete (Next.js).",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "typecheck": "next typegen && tsc",
+    "lint": "eslint . --max-warnings 0"
+  },
+  "dependencies": {
+    "@billete/shared": "workspace:*",
+    "@billete/ui-tokens": "workspace:*",
+    "hono": "^4.13.23",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@billete/api": "workspace:*",
+    "@billete/config": "workspace:*",
+    "@next/eslint-plugin-next": "^16.5.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3"
+  }
+}

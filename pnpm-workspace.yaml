@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  esbuild: true
+  # Solo compila desde el código si no hay binario precompilado; Windows, macOS y Linux lo traen.
+  "@parcel/watcher": false

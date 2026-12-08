@@ -1,0 +1,39 @@
+{
+  "name": "@billete/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Esquema de la base de datos (Drizzle + Postgres en Supabase), migraciones y seeds.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./schema/index.ts",
+    "./seeds": "./seeds/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx --env-file-if-exists=../../.env src/cli/migrate.ts",
+    "seed": "tsx --env-file-if-exists=../../.env src/cli/seed.ts",
+    "seed:base": "tsx --env-file-if-exists=../../.env src/cli/seed.ts --base-only"
+  },
+  "dependencies": {
+    "@billete/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^3.4.10",
+    "uuid": "^14.0.3"
+  },
+  "devDependencies": {
+    "@billete/config": "workspace:*",
+    "@electric-sql/pglite": "~0.6.1",
+    "@types/node": "^24.10.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.16.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

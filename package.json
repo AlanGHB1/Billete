@@ -1,0 +1,28 @@
+{
+  "name": "billete",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24.11.0 <25"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @billete/db generate",
+    "db:migrate": "pnpm --filter @billete/db migrate",
+    "db:seed": "pnpm --filter @billete/db seed",
+    "design:extract": "node scripts/extract-design.mjs"
+  },
+  "devDependencies": {
+    "@billete/config": "workspace:*",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3"
+  }
+}

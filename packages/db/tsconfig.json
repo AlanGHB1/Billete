@@ -1,0 +1,4 @@
+{
+  "extends": "@billete/config/tsconfig/node.json",
+  "include": ["schema", "seeds", "src", "drizzle.config.ts", "vitest.config.ts"]
+}

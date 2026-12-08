@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+/* Tema desde @billete/ui-tokens: solo existen los tokens (bg-surface, text-money…). */
+@config '../../tailwind.config.ts';
+
+/*
+ * Los valores de las variables (--color-bg…) los pone el layout con cssVariables(), según
+ * el modo del sistema o [data-theme]. Aquí solo se avisa al navegador del modo.
+ */
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  [data-theme='light'] {
+    color-scheme: light;
+  }
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+}

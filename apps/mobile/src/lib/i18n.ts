@@ -1,0 +1,24 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import catalogo from '../../locales/es/catalogo.json';
+import common from '../../locales/es/common.json';
+
+/**
+ * Textos de la app (CLAUDE.md §12): ningún texto de UI va escrito en un componente.
+ * Por ahora solo español. Cuando haya otro idioma, se elige con expo-localization.
+ */
+export const defaultNS = 'common';
+export const resources = { es: { common, catalogo } } as const;
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: 'es',
+  fallbackLng: 'es',
+  defaultNS,
+  // React ya escapa el texto.
+  interpolation: { escapeValue: false },
+  // Los textos vienen en el paquete: se carga de inmediato, sin esperar.
+  initAsync: false,
+});
+
+export default i18n;

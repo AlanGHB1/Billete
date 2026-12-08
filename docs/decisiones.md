@@ -1,0 +1,218 @@
+# Registro de decisiones
+
+Formato: **fecha · decisión · motivo · alternativas**. Lo más nuevo, arriba.
+Las decisiones de arranque (paleta, países, hosting, valores iniciales…) están en el CLAUDE.md §17.
+
+---
+
+## Preguntas abiertas
+
+Diferencias entre el mapa «Billete Simple · Mapa» y el CLAUDE.md, o cosas que ninguno de los dos define. Mientras no se respondan, **no se construye esa parte**.
+
+| #   | Tema                             | Qué dice el mapa                                                                                          | Qué dice el CLAUDE.md                                                   | Afecta                                                                                                                           |
+| --- | -------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Botones rápidos del retiro**   | S5b: $5 / $10 / Todo                                                                                      | Mínimo de $10 (ya decidido, ver abajo): el botón de $5 no puede existir | Fase 7. ¿Qué montos rápidos se muestran? Propuesta: los devuelve la API según el mínimo y el saldo.                              |
+| 5   | **Respuestas «por mensaje»**     | S7a: «Te respondemos por mensaje al +58…»; S2c: «Te avisamos con un mensaje»                              | Soporte y avisos dentro de la app (`conversations`, `notifications`)    | Fase 8: ¿WhatsApp/SMS (cuesta por mensaje y depende del proveedor pendiente) o notificación?                                     |
+| 6   | **Borrar la cuenta con saldo**   | S6e: «Si borras la cuenta, ese dinero se pierde»                                                          | Solo «avisa si hay saldo» (§13)                                         | Fase 9. Es una regla legal y de negocio: consultar con abogado o contador.                                                       |
+| 7   | **Comisión de Binance ($0.50)**  | «Retirar $22.50» con «$0.50» en Binance                                                                   | Valor tomado del diseño (§17), pero no dice si se descuenta o se suma   | Fase 7 · `TODO(negocio)`                                                                                                         |
+| 8   | **Textos de estados que faltan** | «En revisión · menos de 1 hora», «Contando vistas», «Te pagamos», «No se aceptó», «Lo revisamos otra vez» | Solo 4 textos (§9)                                                      | Fase 4. Hay una propuesta en `docs/estados.md`.                                                                                  |
+| 9   | **Apelación aceptada**           | «Cuenta las vistas desde el día que lo subiste»                                                           | —                                                                       | Fase 8: ¿el día en que se publicó en TikTok o el día en que se envió a Billete?                                                  |
+| 10  | **Tamaño de letra propio**       | Normal / Grande / Muy grande (S6h). S1·A+ muestra el texto un 30 % más grande.                            | Respetar el tamaño del sistema                                          | Fase 9: faltan los multiplicadores de cada opción.                                                                               |
+| 11  | **Calculadora de S3**            | «Si tu video llega a 10.000… ganas $20.00»                                                                | La app no calcula dinero (§3, §16)                                      | Fase 3. Propuesta: la API devuelve los ejemplos ya calculados.                                                                   |
+| 14  | **Identificador en las tiendas** | —                                                                                                         | —                                                                       | Antes de la primera build con EAS: `ios.bundleIdentifier` y `android.package` no se cambian nunca más. Propuesta: `app.billete`. |
+
+Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del dinero), 12 (contraste en modo claro) y 13 (Binance en EE. UU.) se resolvieron el 2026-12-07: ver las decisiones de abajo.
+
+**Se resuelve con datos, no hace falta decidir:**
+
+- Los países del selector R2f (el mapa muestra 8 de LATAM; el lanzamiento es VE + EE. UU.) salen de `countries.enabled`.
+- «Cédula» depende del país (§12).
+- «TikTok, Reels o Shorts» es texto de la campaña: en los seeds va «TikTok o Instagram».
+
+---
+
+## 2026-12-08 · App móvil base (Fase 1 · paso 7)
+
+- **Decisión:** `apps/mobile` con Expo SDK 58 (React Native 0.88), Expo Router, NativeWind, i18next y los primeros componentes base. Por ahora abre en un catálogo de diseño (`/catalogo`) hasta que exista la Bienvenida (R1).
+  - **Componentes:** `Screen`, `Section`, `Text`, `Button` (principal, suave, destructivo y enlace, con estado de carga), `MoneyText`, `Chip`, `StatusPill`, `Bubble`, `ListRow` y `WalletCard`. El resto llega con sus pantallas.
+  - **Tema:** sigue al teléfono o se elige claro u oscuro. Los colores son variables (`--color-*`) que se cambian en la raíz con `vars()` de NativeWind; salen de `themeVariables()`, nuevo en `@billete/ui-tokens`. La preferencia todavía no se guarda: llega con Perfil › Ajustes (S6).
+  - **Expo Go** para probar en el teléfono, en vez del _dev client_ que menciona el CLAUDE.md §15. Mientras no usemos un módulo nativo que Expo Go no trae, es lo más rápido. El _dev client_ (build con EAS) llega cuando haga falta.
+- **Ajustes técnicos:**
+  - **NativeWind 4.2.7 con Tailwind 3.4**, la versión estable. NativeWind 5 (Tailwind 4, como el panel) sigue en RC. El tema sale de los mismos tokens, así que la app y el panel se ven iguales.
+  - **1 rem = 16 pt** (`inlineRem: 16`). NativeWind usa 14 por defecto: `min-h-11` daba 38,5 en vez de 44 y todo el espaciado quedaba un 12 % más chico que el mapa.
+  - `tailwind.config.js` y no `.ts` (el CLAUDE.md §3.1 dice `.ts`): el preset de NativeWind 4 no trae tipos.
+  - `react-native-css-interop` y `babel-preset-expo` van como dependencias directas: con pnpm, la app solo ve lo que declara.
+  - `react-dom` 19.3.0 instalado porque Expo lo pide como dependencia; no entra en la app de Android ni de iOS. La app usa React 19.3.0 (el que fija Expo) y el panel 19.3.1: pnpm deja que convivan.
+  - `@parcel/watcher` (lo usa Jest) sin script de instalación: solo compila si no hay binario, y Windows, macOS y Linux lo traen.
+  - Tests con jest-expo y Testing Library 14 (su `render` es asíncrono).
+- **Motivo:** ver el diseño en el teléfono desde ya, con la misma base que tendrán las pantallas.
+- **Alternativas:**
+  - NativeWind 5 RC, para usar Tailwind 4 como el panel. Se espera a que salga estable.
+  - `StyleSheet` sin NativeWind. Descartado: el CLAUDE.md §2 eligió NativeWind.
+
+## 2026-12-08 · API y panel mínimos (Fase 1 · paso 6)
+
+- **Decisión:**
+  - **API:** Hono 4.13 en Node, con `requestId`, logs (pino) que ocultan datos personales, cabeceras de seguridad, límite de 1 MB por petición y errores siempre como `{ error: { code, message } }`. Por ahora solo `GET /health`; las rutas de negocio llegan con cada fase.
+    - Código de error nuevo: `PAYLOAD_TOO_LARGE` (413).
+    - El cliente tipado (`AppType`) se exporta desde `@billete/api/app-type` y el panel ya lo usa.
+  - **Panel:** Next.js 16.5.0 en el puerto 3001, con una pantalla de inicio (estado de la API) y `/catalogo` (paleta Luma en claro y oscuro, contrastes, tipografía, radios y tamaños).
+    - El tema de Tailwind se genera desde `@billete/ui-tokens` y **reemplaza** la paleta por defecto: solo existen nuestros colores (`bg-surface`, `text-money`…), así nadie puede usar un hex suelto.
+    - Los textos del panel también van en `locales/es/*.json`.
+    - Lint con las reglas de Next, de hooks de React y de accesibilidad (`jsx-a11y`).
+  - **Worker:** se pospone hasta que haya jobs (fase 2 en adelante).
+- **Motivo:** tener la base corriendo y algo que **ver** desde ya, sin adelantar lógica de negocio.
+- **Versiones:**
+  - Hono 5 y Next 16.5.1 salieron el mismo día; se usan Hono 4.13 y Next 16.5.0 (regla de pnpm de no instalar versiones recién publicadas).
+  - `eslint-plugin-jsx-a11y` todavía no declara soporte para ESLint 10 (pnpm avisa), pero funciona; se revisa cuando publiquen la versión nueva.
+- **Alternativas:** un panel con una librería de componentes (shadcn/ui, MUI). Se descartó: el CLAUDE.md pide componentes propios con los mismos tokens que la app.
+
+## 2026-12-07 · En EE. UU., por ahora solo PayPal
+
+- **Decisión:** en Estados Unidos se ofrece solo PayPal. La fila de Binance para US queda en la base, **apagada** (`country_payout_methods.enabled = false`); se activa desde el panel si cambia.
+- **Motivo:** Binance.com no atiende a residentes de EE. UU.
+- **Alternativas:** buscar otro método para EE. UU. más adelante.
+
+## 2026-12-07 · Esquema de la base de datos (Fase 1 · paso 5)
+
+- **Decisión:** `packages/db` con Drizzle 0.45 (la estable; la 1.0 sigue en RC) y 35 tablas. El detalle está en `docs/modelo-datos.md`. Lo que agrega o precisa respecto del CLAUDE.md §8:
+  - **Tablas nuevas:**
+    - `campaign_slot_alerts` («Avísame si se abren lugares»);
+    - `fraud_rules` (§10.1 la nombra) y `fraud_score_bands` (los umbrales 40 y 70, editables);
+    - `ledger_accounts.owner_type = campaign`.
+  - **Ledger:**
+    - cuenta del sistema `external`, la contrapartida del dinero que entra (marcas) y sale (retiros completados);
+    - tipos `campaign_funding`, `earning_reversal` (vistas sospechosas que no se pagan) y `payout_settlement` (el proveedor confirmó).
+    - Sin ellos, el presupuesto de las marcas y los retiros completados no tienen contra qué asentarse.
+  - **Columnas nuevas:**
+    - `submissions`: título, portada, descripción, duración y fecha del video, que salen de la API de TikTok (S4 muestra título y miniatura; §10.1 compara duración y descripción);
+    - `payout_accounts.destination_masked` («m•••@gmail.com», para mostrar sin descifrar) y `archived_at`;
+    - `social_accounts.follower_count`.
+  - **Nombres:**
+    - `campaign_rules.order` se llama `sort_order`, porque `order` es palabra reservada de SQL;
+    - `users` trae los campos que pide Better Auth (`email`, `email_verified`, `image`, `phone_verified`). Sus tablas propias llegan en la Fase 2.
+  - **Ajustes de notificaciones:** por defecto todo encendido menos «Novedades», como en el mapa (S6g).
+  - **Locale de EE. UU.:** `es-US`, porque la app es en español.
+- **Controles del dinero dentro de la base** (aprobado por el equipo):
+  - cada transacción del ledger tiene al menos dos entradas y suman 0 (trigger diferido, al confirmar);
+  - el ledger no se edita ni se borra.
+- **Supabase:** RLS en todas las tablas sin políticas, más una migración que quita los permisos a `anon` y `authenticated`.
+- **Tests:** con PGlite (Postgres en memoria), sin depender de Supabase.
+- **Motivo:** CLAUDE.md §0.2 (el dinero es sagrado), §8 y §13. Las reglas que nunca deben romperse quedan también en la base, por si un error de código se escapa.
+- **Alternativas:**
+  - Validar solo en el servicio, sin triggers.
+  - Un esquema propio en vez de `public` para esconder las tablas de la API REST de Supabase. Se descartó porque RLS más quitar permisos es suficiente y más simple.
+  - Tests contra un Postgres en Docker.
+
+## 2026-12-07 · Contraste AA en modo claro: cuatro colores más oscuros
+
+- **Decisión:** en la paleta Luma clara se oscurecen cuatro colores, con el mismo tono, para que todo texto llegue a 4,5:1 (AA). El modo oscuro ya pasaba y no cambia. El CLAUDE.md §5 ya tiene los valores nuevos.
+
+  | Token                         | Mapa                 | Ahora                | Contraste antes → ahora                              |
+  | ----------------------------- | -------------------- | -------------------- | ---------------------------------------------------- |
+  | `text2` (texto secundario)    | `rgba(30,30,30,.56)` | `rgba(30,30,30,.64)` | 3,78–3,90 → 4,84–5,02 (4,52 sobre la pestaña activa) |
+  | `money`                       | `#3F8A5E`            | `#326D4A`            | 3,80–4,19 → 5,56–6,14; sobre su ficha 3,10 → 4,54    |
+  | `pending` (texto «en camino») | `#9A6F12`            | `#876110`            | 3,66 → 4,54 sobre `pendingSoft`                      |
+  | `danger`                      | `#B4433F`            | `#AE413D`            | 4,30 → 4,52 sobre `dangerSoft`; 5,80 sobre blanco    |
+
+- **El verde es provisional:** se eligió la versión que pasa también sobre la ficha «+$4.20 esta semana» (un poco más apagada). Se puede volver a `#397C54` (pasa en los fondos, no en la ficha) cuando se vea en el teléfono.
+- **Motivo:** CLAUDE.md §0.8 y §5 (contraste AA). El público incluye personas mayores y teléfonos de gama media con poco brillo.
+- **Control:** los tests de `packages/ui-tokens` revisan cada par de texto y fondo en los dos modos; si alguien cambia un color y baja de 4,5:1, fallan.
+- **Alternativas:** dejar los colores del mapa (no cumplen AA). Un verde intermedio `#397C54`.
+
+## 2026-12-07 · Tokens de diseño medidos de las capturas del mapa
+
+- **Decisión:** `packages/ui-tokens` tiene la paleta Luma tal como está aprobada (CLAUDE.md §5) más los tonos que el mapa agrega (pasteles de la tarjeta, barra de pestañas, ficha EMV, punto de notificación). Tipografía, espacios, radios y tamaños salen de **medir las capturas a 3×** (±1 pt): margen de pantalla 16, botón 56, campo 54, casilla del código 58, radio de tarjeta 24, escala de letra de 42 a 12 pt.
+- **Derivados** (el mapa no los da): `moneySoft` y `pendingSoft` en oscuro siguen el patrón de `dangerSoft` oscuro (el color al 14 %).
+- **Ajuste al mapa:** el selector «Sí / No» de R2 mide ~39 pt; se construye con 44 pt mínimo (§0.8).
+- **Variables CSS:** `--color-bg`, `--color-card-base`, `--color-text-2`… generadas desde los mismos tokens para el panel.
+- **Motivo:** el mapa es el diseño final (confirmado por el equipo) y no hay otros archivos del prototipo con los valores exactos; medir evita inventarlos.
+- **Alternativas:** usar la escala de iOS tal cual (difiere en el monto grande, los montos de fila y los botones).
+
+## 2026-12-07 · Mínimo de retiro: $10 (provisional)
+
+- **Decisión:** se usa el valor del CLAUDE.md: **$10** (`min_payout_cents = 1000`), guardado en la base de datos y no en el código. **Ningún texto lleva el monto escrito**: «Podrás retirar cuando tengas $X o más», «Te faltan $X para retirar» y los recorridos A4 y P4 usan lo que devuelve la API (`min_payout_cents`, y el faltante ya calculado).
+- **Motivo:** el CLAUDE.md es posterior al mapa. Y si el mínimo cambia, no hay que publicar una nueva versión de la app.
+- **Alternativas:** los $5 del mapa. Queda abierto qué botones rápidos muestra S5b (pregunta #1).
+
+## 2026-12-07 · Código de entrada de 6 dígitos
+
+- **Decisión:** el código tiene **6 dígitos** (CLAUDE.md §7). `OtpInput` usa 6 casillas, no las 4 del mapa, con el mismo estilo: casillas blancas y la activa con borde de acción.
+- **Motivo:** con 5 intentos máximos, 6 dígitos dan 1 en 200.000 de acertar al azar; 4 dígitos dan 1 en 2.000.
+- **Alternativas:** 4 dígitos, como en el mapa.
+
+## 2026-12-07 · La persona elige WhatsApp o SMS (no es un plan B)
+
+- **Decisión:** las dos opciones se ven siempre y valen lo mismo. Ninguna es el respaldo de la otra.
+- **Propuesta de diseño:** usa el mismo patrón que «Sí, vivo aquí / No, cambiar» de R2. Va en R2, R2b, S0c, S0d y R2e, debajo de «Tu teléfono».
+  - Título «Recibir el código por:» y **dos botones iguales, lado a lado**: «WhatsApp» y «SMS», cada uno con su icono SVG. Con letra grande se apilan (`flexWrap`).
+  - Al tocar uno se manda el código **por ese canal**. Ese botón muestra ✓ y aparecen las 6 casillas con «Te lo mandamos por WhatsApp al +58 412 555 0134».
+  - «Mandar el código otra vez» se reemplaza por los mismos dos botones: se apagan 30 s, con la cuenta regresiva «Puedes pedir otro en 0:25», y después se puede pedir el código por cualquiera de los dos canales.
+  - La acción principal sigue siendo «Continuar» o «Entrar», que queda apagada hasta escribir el código.
+  - Se muestra para aprobar cuando se construya la Fase 2.
+- **Motivo:** el CLAUDE.md §7 y el pedido del equipo. En VE mucha gente usa más WhatsApp que SMS, y viceversa.
+- **Alternativas:** WhatsApp por defecto con SMS de respaldo (descartada por el equipo).
+
+## 2026-12-07 · Verde = solo dinero (se ajusta el mapa)
+
+- **Decisión:** el verde (`money`) se usa **solo para dinero**: montos, «+$», «Te pagamos» y la barra «Te faltan $X para retirar». Lo que el mapa pinta de verde sin ser dinero cambia así:
+  - **Paso hecho** en «Tu siguiente paso» (Elige ✓): ✓ sobre un círculo lila suave (`action` con poca opacidad). Se distingue del paso actual (círculo `action` lleno con el número) y del siguiente (gris).
+  - **Reglas ✓ de S3** y de los recorridos: ✓ en color `action`. Las ✕ siguen en `danger`.
+  - **«Estás dentro ✓»** (S4): color `link`.
+- **Motivo:** CLAUDE.md §5. Si el verde solo significa dinero, nadie confunde «hecho» con «ganaste».
+- **Alternativas:** respetar el verde del mapa.
+
+## 2026-12-07 · El mapa «Billete Simple · Mapa» es la fuente de verdad del diseño
+
+- **Decisión:** el diseño vive en `docs/diseno/` (sin «ñ»). Manda el mapa de 82 pantallas. «Billete Simple.html/.md» (comparativa de 5 pantallas) queda solo como referencia.
+- **Motivo:** el mapa es la versión completa y más nueva. La comparativa usa `#BILLETE` y el video en S3, y el mapa los reemplazó. La «ñ» en la ruta da problemas en Windows, git y CI.
+- **Alternativas:** mantener `diseño/` en la raíz.
+
+## 2026-12-07 · Pantallas del mapa extraídas con un script
+
+- **Decisión:** `pnpm design:extract` (en `scripts/extract-design.mjs`) saca las 82 capturas a `docs/diseno/pantallas/` (ignorada en git) y genera `docs/diseno/indice.md` (versionado).
+- **Motivo:** el HTML pesa 11 MB y tiene las imágenes incrustadas. Así se puede consultar cada pantalla y buscar en las notas sin abrirlo.
+- **Alternativas:** versionar las capturas sueltas (duplica 11 MB en git).
+
+## 2026-12-07 · Node 24 LTS
+
+- **Decisión:** `.nvmrc` = `24`, y en el `package.json` raíz `engines.node` = `>=24.11.0 <25`.
+- **Motivo:** es la versión instalada y tiene soporte LTS hasta abril de 2028.
+- **Alternativas:** Node 26.
+
+## 2026-12-07 · pnpm 12, sin saltarse la espera de versiones nuevas
+
+- **Decisión:** `packageManager: pnpm@12.26.0`, instalado con `npm i -g pnpm` (en Windows, `corepack enable` pide administrador). Se respeta `minimumReleaseAge`, que no instala versiones recién publicadas: **no se agregan excepciones**. Si una versión es demasiado nueva, se usa la anterior (ej. typescript-eslint 8.74 en vez de 8.75).
+- **Scripts de instalación:** pnpm 12 los bloquea por defecto. Solo se permiten los de `esbuild` (`allowBuilds` en `pnpm-workspace.yaml`), que lo necesitan drizzle-kit y tsx.
+- **Motivo:** protege contra paquetes comprometidos que se publican y se retiran a las pocas horas.
+- **Alternativas:** corepack. Aceptar las excepciones que pnpm agrega solo.
+
+## 2026-12-07 · TypeScript 6.0, no 7
+
+- **Decisión:** `typescript ~6.0.3` en todo el repo.
+- **Motivo:** typescript-eslint 8.x solo admite TypeScript menor que 6.1. La 7 (compilador nativo) todavía no la admite.
+- **Alternativas:** TypeScript 7 sin lint con tipos. Revisar cuando typescript-eslint la admita.
+
+## 2026-12-07 · Paquetes internos sin build
+
+- **Decisión:** los paquetes de `packages/` exportan TypeScript fuente; cada app los compila con su herramienta (Metro, Next con `transpilePackages`, esbuild o tsup en la API). En Turborepo se usa la tarea `transit` para que lint, typecheck y test se invaliden cuando cambia una dependencia.
+- **Motivo:** menos pasos de build y ningún `dist/` desactualizado durante el desarrollo.
+- **Alternativas:** compilar cada paquete con tsup.
+
+## 2026-12-07 · Lint estricto con reglas que usan tipos
+
+- **Decisión:** se usa `recommendedTypeChecked` de typescript-eslint, más `no-floating-promises`, `switch-exhaustiveness-check`, `consistent-type-imports` y `no-explicit-any`. Cada paquete corre `eslint --max-warnings 0`.
+- **Motivo:** una promesa sin `await` en un flujo de dinero es un error silencioso, y un `switch` incompleto sobre estados deja casos sin manejar.
+- **Alternativas:** el preset sin tipos (más rápido, detecta menos).
+
+## 2026-12-07 · Finales de línea LF
+
+- **Decisión:** `.gitattributes` con `eol=lf` y `.editorconfig`.
+- **Motivo:** se desarrolla en Windows; sin esto, git mezcla CRLF y LF y los diffs se llenan de ruido.
+- **Alternativas:** `core.autocrlf` en cada máquina.
+
+## 2026-12-07 · Proyectos nativos no versionados
+
+- **Decisión:** `apps/mobile/ios` y `apps/mobile/android` quedan fuera de git. Se generan con EAS Build o `expo prebuild`.
+- **Motivo:** con EAS Build, la configuración nativa sale de `app.config.ts` y los plugins. Versionarla duplica la fuente de verdad.
+- **Alternativas:** versionar las carpetas nativas (bare workflow).

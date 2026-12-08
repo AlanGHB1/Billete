@@ -1,0 +1,4 @@
+{
+  "extends": "@billete/config/tsconfig/base.json",
+  "include": ["src"]
+}
