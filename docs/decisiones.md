@@ -31,6 +31,31 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-08 · Repositorio público en GitHub
+
+- **Decisión:** el repositorio `AlanGHB1/Billete` es **público** (decidido por el equipo).
+- **Motivo:** CodeRabbit revisa gratis los repositorios públicos. En uno privado, el plan gratis solo hace resúmenes.
+- **Riesgo aceptado:** quedan a la vista el CLAUDE.md, el diseño, el modelo de datos y **las reglas del antifraude con sus números** (CLAUDE.md §10.1 y `packages/db/seeds/base.ts`). Quien quiera inflar vistas puede ver cómo quedarse bajo los umbrales.
+- **Pendiente antes del lanzamiento:** cargar los valores reales del antifraude desde el panel y **no** subirlos al repositorio. Los del repositorio quedan solo como ejemplo. Son dos tablas, y hay que cambiar las dos:
+  - `fraud_rules`: las señales, sus umbrales y sus puntos;
+  - `fraud_score_bands`: los puntajes que deciden la acción (hoy 40 = congelar y 70 = no pagar lo sospechoso).
+- **Siempre:** nada de secretos, datos reales ni valores sensibles en el repositorio. Lo que se sube es público, y queda en el historial de git para siempre aunque después se borre.
+- **Alternativas:** repositorio privado con `/code-review` de Claude Code o con CodeRabbit de pago.
+
+## 2026-12-08 · Configuración de CodeRabbit
+
+- **Decisión:** `.coderabbit.yaml` en la raíz (formato V2):
+  - revisa en español, con tuteo;
+  - perfil `assertive`;
+  - no revisa archivos generados (lockfile, snapshots de migraciones, exportes HTML del mapa);
+  - reglas por carpeta para lo crítico: dinero, datos personales, RLS, migraciones y accesibilidad.
+  - El CLAUDE.md lo lee solo, como guía del proyecto.
+- **Motivo:** CLAUDE.md §2 pide CodeRabbit en cada PR. `assertive` porque el proyecto mueve dinero y datos personales.
+- **Alternativas:**
+  - Perfil `chill`: menos comentarios. Se puede cambiar si hay demasiado ruido.
+  - Formato V3 (documentos en `.coderabbit/instructions/`): es más nuevo y no hace falta todavía.
+- **Costo:** gratis mientras el repositorio sea público (ver la decisión de arriba).
+
 ## 2026-12-08 · App móvil base (Fase 1 · paso 7)
 
 - **Decisión:** `apps/mobile` con Expo SDK 58 (React Native 0.88), Expo Router, NativeWind, i18next y los primeros componentes base. Por ahora abre en un catálogo de diseño (`/catalogo`) hasta que exista la Bienvenida (R1).

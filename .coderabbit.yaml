@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit revisa cada pull request (CLAUDE.md §2).
+# Lee el CLAUDE.md solo, como guía del proyecto: no hace falta repetirlo aquí.
+# Abajo van solo las reglas que más importa no romper, por carpeta.
+
+language: es
+tone_instructions: 'Español latino neutro, con tuteo. Directo y breve: qué está mal, por qué importa y cómo arreglarlo.'
+
+reviews:
+  # assertive: más comentarios. El proyecto mueve dinero y datos personales.
+  profile: assertive
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+
+  # Archivos generados o enormes: no se revisan.
+  path_filters:
+    - '!pnpm-lock.yaml'
+    - '!packages/db/migrations/meta/**'
+    - '!docs/diseno/**/*.html'
+
+  path_instructions:
+    - path: 'packages/db/**'
+      instructions: |
+        Montos siempre en centavos enteros (integer), nunca float ni numeric con decimales.
+        Toda tabla nueva lleva RLS activado y sin políticas para anon ni authenticated.
+        Una migración ya aplicada nunca se edita: los cambios van en una migración nueva.
+        El ledger no se edita ni se borra, y cada transacción suma 0.
+        Avisa de cualquier migración destructiva (borrar columnas, tablas o datos).
+    - path: 'apps/api/**'
+      instructions: |
+        Capas: rutas (validan con Zod y responden), servicio (reglas y transacciones) y repositorio (único lugar con queries).
+        Los endpoints que mueven dinero o crean cosas exigen el header Idempotency-Key.
+        Ningún dato personal en logs, Sentry ni PostHog: teléfono, documento, dirección, cuentas de cobro, tokens o códigos.
+        Errores siempre como objeto error con code y message, usando AppError.
+        Las transiciones de estado pasan por la máquina de estados del módulo.
+    - path: 'apps/mobile/**'
+      instructions: |
+        La app no calcula dinero, saldos ni estados: los pide a la API.
+        Ningún texto de UI escrito en el componente: todo va en locales.
+        Accesibilidad: áreas táctiles de 44 pt o más, sin height fijo en contenedores con texto, accessibilityLabel en todo lo táctil.
+        Ningún color hex directo: solo tokens de ui-tokens. El verde (money) es solo para dinero.
+        El token de sesión va en expo-secure-store, nunca en AsyncStorage. La app no lleva claves de Supabase ni de proveedores.
+    - path: 'apps/admin/**'
+      instructions: |
+        Toda acción del panel que cambia datos queda en audit_log y se protege por rol.
+        Los datos de KYC se muestran enmascarados salvo para superadmin.
+        Ningún color hex directo: solo tokens. Textos en locales.
+    - path: 'packages/shared/**'
+      instructions: |
+        Es la única fuente de esquemas Zod y tipos para la app, la API y el panel. Nada de any.
+        Dinero en centavos enteros; el formato solo con formatMoney.
