@@ -25,15 +25,34 @@ const envSchema = z
     BETTER_AUTH_URL: z.url().optional(),
     /** Quién manda el código. `console`: lo escribe en la consola (solo desarrollo). */
     OTP_PROVIDER: z.enum(['console']).default('console'),
+    /**
+     * Clave de cifrado de los datos sensibles (AES-256-GCM, CLAUDE.md §13): 32 bytes en base64.
+     * Sin ella, fuera de producción se usa una clave fija de desarrollo (`lib/crypto.ts`).
+     */
+    ENCRYPTION_KEY: z
+      .string()
+      .refine((value) => Buffer.from(value, 'base64').length === 32, '32 bytes en base64')
+      .optional(),
+    /** Quién paga los retiros. `fake`: proveedores falsos, sin red (solo desarrollo). */
+    PAYOUT_PROVIDER: z.enum(['fake']).default('fake'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
-    for (const name of ['DATABASE_URL', 'BETTER_AUTH_SECRET', 'BETTER_AUTH_URL'] as const) {
+    for (const name of [
+      'DATABASE_URL',
+      'BETTER_AUTH_SECRET',
+      'BETTER_AUTH_URL',
+      'ENCRYPTION_KEY',
+    ] as const) {
       if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'obligatoria' });
     }
     // Hasta que haya proveedor de WhatsApp/SMS (CLAUDE.md §17), producción no arranca.
     if (env.OTP_PROVIDER === 'console') {
       ctx.addIssue({ code: 'custom', path: ['OTP_PROVIDER'], message: 'no vale en producción' });
+    }
+    // Hasta conectar PayPal y Binance de verdad (fase 7), producción no arranca con los falsos.
+    if (env.PAYOUT_PROVIDER === 'fake') {
+      ctx.addIssue({ code: 'custom', path: ['PAYOUT_PROVIDER'], message: 'no vale en producción' });
     }
   });
 

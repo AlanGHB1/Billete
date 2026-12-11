@@ -15,15 +15,15 @@ Este documento explica **qué hay y por qué**; el detalle exacto de cada column
 
 ## Convenciones
 
-| Qué               | Cómo                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| IDs               | `id uuid` v7 (ordenable por fecha), generado en el servidor. Referencias públicas cortas en un campo aparte (`campaign_invite_codes.code`). |
-| Fechas            | `created_at` y `updated_at` en todas las tablas, `timestamptz` (UTC).                                                                       |
-| Nombres           | Columnas en `snake_case` explícito; en TypeScript, `camelCase`.                                                                             |
-| Dinero            | `*_cents integer` + `currency` (`USD`). Nunca `float`. Los saldos salen del ledger.                                                         |
-| Enums             | `pgEnum` con los valores de `@billete/shared` (`states.ts`, `enums.ts`): una sola fuente.                                                   |
-| Datos sensibles   | Columnas `*_enc` con el texto cifrado (AES-256-GCM, §13). El formato y la clave llegan en la Fase 7 (`apps/api/src/lib/crypto`).            |
-| Reglas en la base | `CHECK`, `UNIQUE` e índices parciales para lo que nunca debe pasar (ver cada tabla). La API valida primero; la base es la red de seguridad. |
+| Qué               | Cómo                                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IDs               | `id uuid` v7 (ordenable por fecha), generado en el servidor. Referencias públicas cortas en un campo aparte (`campaign_invite_codes.code`).              |
+| Fechas            | `created_at` y `updated_at` en todas las tablas, `timestamptz` (UTC).                                                                                    |
+| Nombres           | Columnas en `snake_case` explícito; en TypeScript, `camelCase`.                                                                                          |
+| Dinero            | `*_cents integer` + `currency` (`USD`). Nunca `float`. Los saldos salen del ledger.                                                                      |
+| Enums             | `pgEnum` con los valores de `@billete/shared` (`states.ts`, `enums.ts`): una sola fuente.                                                                |
+| Datos sensibles   | Columnas `*_enc` con el texto cifrado (AES-256-GCM, §13): `v1.<iv>.<tag>.<cifrado>` en base64url, clave `ENCRYPTION_KEY` (`apps/api/src/lib/crypto.ts`). |
+| Reglas en la base | `CHECK`, `UNIQUE` e índices parciales para lo que nunca debe pasar (ver cada tabla). La API valida primero; la base es la red de seguridad.              |
 
 ## Seguridad (Supabase)
 
@@ -130,17 +130,17 @@ Ledger de **doble entrada**: cada movimiento es una `ledger_transactions` con do
 
 **Movimientos** (`ledger_transactions.type`):
 
-| Tipo                | Entradas                            | Cuándo                                                                 |
-| ------------------- | ----------------------------------- | ---------------------------------------------------------------------- |
-| `campaign_funding`  | `external −` · `campaign_budget +`  | La marca carga el presupuesto.                                         |
-| `earning_accrual`   | `campaign_budget −` · `pending +`   | Cada captura de vistas mientras el video está en `counting`.           |
-| `earning_reversal`  | `pending −` · `campaign_budget +`   | Vistas sospechosas que no se pagan (§10.1).                            |
-| `earning_release`   | `pending −` · `available +`         | Se cerró la ventana y se verificó.                                     |
-| `payout`            | `available −` · `payout_clearing +` | La persona pide el retiro.                                             |
-| `fee`               | `available −` · `fees +`            | Comisión del método (Binance). Cómo se cobra: pregunta abierta #7.     |
-| `payout_settlement` | `payout_clearing −` · `external +`  | El proveedor confirmó el pago.                                         |
-| `payout_reversal`   | `payout_clearing −` · `available +` | El retiro falló: el dinero vuelve («No perdiste nada»).                |
-| `adjustment`        | cualquiera                          | Corrección manual desde el panel: exige quién (`created_by`) y motivo. |
+| Tipo                | Entradas                                         | Cuándo                                                                                                        |
+| ------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `campaign_funding`  | `external −` · `campaign_budget +`               | La marca carga el presupuesto.                                                                                |
+| `earning_accrual`   | `campaign_budget −` · `pending +`                | Cada captura de vistas mientras el video está en `counting`.                                                  |
+| `earning_reversal`  | `pending −` · `campaign_budget +`                | Vistas sospechosas que no se pagan (§10.1).                                                                   |
+| `earning_release`   | `pending −` · `available +`                      | Se cerró la ventana y se verificó.                                                                            |
+| `payout`            | `available −` · `payout_clearing +`              | La persona pide el retiro.                                                                                    |
+| `fee`               | `available −` · `fees +`                         | Comisión del método (Binance), al pedir el retiro. Se descuenta del monto (provisional, pregunta abierta #7). |
+| `payout_settlement` | `payout_clearing −` · `external +`               | El proveedor confirmó el pago.                                                                                |
+| `payout_reversal`   | `payout_clearing −` · (`fees −`) · `available +` | El retiro falló: vuelve **todo**, comisión incluida («No perdiste nada»).                                     |
+| `adjustment`        | cualquiera                                       | Corrección manual desde el panel: exige quién (`created_by`) y motivo.                                        |
 
 **Lo que hace cumplir la propia base** (además del servicio):
 
@@ -202,4 +202,4 @@ Corren contra **PGlite** (Postgres en memoria), con todas las migraciones aplica
 - **Fase 6:**
   - cómo marcar «el último snapshot sano» para pagar solo vistas limpias (§10.1);
   - la UI de ganancias congeladas.
-- **Fase 7:** formato del cifrado (`*_enc`) y rotación de la clave.
+- **Fase 7:** rotación de la clave de cifrado (el prefijo `v1` de cada valor dice con qué clave se cifró; falta el job que recifra).
