@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import catalogo from '../../locales/es/catalogo.json';
 import common from '../../locales/es/common.json';
+import errors from '../../locales/es/errors.json';
 import onboarding from '../../locales/es/onboarding.json';
 
 /**
@@ -9,7 +10,7 @@ import onboarding from '../../locales/es/onboarding.json';
  * Por ahora solo español. Cuando haya otro idioma, se elige con expo-localization.
  */
 export const defaultNS = 'common';
-export const resources = { es: { common, catalogo, onboarding } } as const;
+export const resources = { es: { common, catalogo, errors, onboarding } } as const;
 
 void i18n.use(initReactI18next).init({
   resources,

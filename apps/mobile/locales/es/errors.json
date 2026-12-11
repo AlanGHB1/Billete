@@ -1,0 +1,22 @@
+{
+  "validation_error": "Revisa los datos e inténtalo otra vez.",
+  "unauthorized": "Tu sesión terminó. Entra otra vez.",
+  "forbidden": "No puedes hacer esto.",
+  "not_found": "No encontramos lo que buscabas.",
+  "conflict": "Esto cambió mientras lo mirabas. Vuelve a intentarlo.",
+  "invalid_transition": "Esto ya no se puede cambiar.",
+  "idempotency_key_required": "Algo salió mal. Inténtalo otra vez.",
+  "idempotency_key_mismatch": "Algo salió mal. Inténtalo otra vez.",
+  "payload_too_large": "Es demasiado grande para enviarlo.",
+  "otp_invalid": "Ese código no es correcto. Revísalo e inténtalo otra vez.",
+  "otp_expired": "El código caducó. Pide uno nuevo.",
+  "otp_too_many_attempts": "Demasiados intentos. Pide un código nuevo.",
+  "otp_resend_too_soon": "Espera unos segundos para pedir otro código.",
+  "terms_not_accepted": "Marca las dos casillas para seguir.",
+  "country_not_available": "Todavía no estamos en tu país. Te avisaremos.",
+  "needs_sign_up": "No hay cuenta con este número. Vamos a crearla.",
+  "rate_limited": "Hiciste muchos intentos. Espera un rato y vuelve a probar.",
+  "internal_error": "Algo salió mal de nuestro lado. Inténtalo en unos minutos.",
+  "unknown": "Algo salió mal. Inténtalo otra vez.",
+  "offline": "No hay conexión. Revisa tu señal o tu Wi-Fi."
+}
