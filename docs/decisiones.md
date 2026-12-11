@@ -31,6 +31,14 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · Componentes del formulario y selector WhatsApp/SMS
+
+- **Decisión:** el mapa no dibuja cómo se elige el canal del código. Se propone `ChannelPicker`, aprobado por Alan (pregunta 14 del test): dos botones iguales, «WhatsApp» y «SMS», debajo de «Tu teléfono», con el mismo alto y radio que los campos (54 pt, radio 14). El elegido va en el color de acción, como las fichas.
+- **Decisión:** el código usa un solo campo de texto real, invisible, debajo de las 6 casillas (`OtpInput`). Así se puede pegar el código entero, el teléfono lo rellena solo desde el SMS (`oneTimeCode` / `sms-otp`) y el lector de pantalla oye «Código… 3 de 6 dígitos».
+- **Decisión:** «Mandar el código otra vez» espera 30 s con la cuenta a la vista (`CountdownLink`): «Mandar el código otra vez (0:25)».
+- **Otras piezas nuevas en `src/ui`:** `Header` e `IconButton` (botón redondo de 44 pt), `Field`, `PhoneField`, `Checkbox` (su texto puede llevar enlaces), `FormCard` (tarjeta pastel del formulario), `Divider` («o»), `SheetHeader` y los iconos SVG (`ArrowLeft`, `Close`, `Check`, `ChevronDown`, `ChatBubble`, `Message`, `Lock`). Se ven en el catálogo, sección «Formulario».
+- **Alternativas:** un `TextInput` por casilla para el código (rompe pegar y autocompletar); un interruptor WhatsApp ↔ SMS (no se entiende que son dos opciones iguales).
+
 ## 2026-12-11 · Respuestas de Alan para la fase 2
 
 Diego le pasó a Alan un test de 25 preguntas antes de empezar la fase 2 (entrada y login). Lo que respondió:
