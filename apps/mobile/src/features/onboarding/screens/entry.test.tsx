@@ -1,0 +1,206 @@
+import '../../../lib/i18n';
+import { beforeEach, describe, expect, it } from '@jest/globals';
+import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import type { ReactNode } from 'react';
+import { ThemeProvider } from '../../../theme';
+import { useCountryChoice } from '../countries';
+import { CountryScreen } from './CountryScreen';
+import { HowItWorksScreen } from './HowItWorksScreen';
+import { LoginScreen } from './LoginScreen';
+import { SignUpScreen } from './SignUpScreen';
+import { TermsScreen } from './TermsScreen';
+import { WipScreen } from './WipScreen';
+
+// Las mismas direcciones que en app/. Números de ejemplo con 555: nunca reales.
+const ROUTES = {
+  '(onboarding)/index': () => <WipScreen screenName="Bienvenida" />,
+  '(onboarding)/crear-cuenta': SignUpScreen,
+  '(onboarding)/entrar': LoginScreen,
+  '(onboarding)/terminos': TermsScreen,
+  '(onboarding)/pais': CountryScreen,
+  '(onboarding)/asi-funciona': HowItWorksScreen,
+  '(onboarding)/cambie-numero': () => <WipScreen screenName="¿Cambiaste de número?" />,
+  inicio: () => <WipScreen screenName="Inicio" phase={3} />,
+};
+
+function renderApp(initialUrl: string) {
+  return renderRouter(ROUTES, {
+    initialUrl,
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <ThemeProvider initialPreference="light">{children}</ThemeProvider>
+    ),
+  });
+}
+
+const press = (role: 'button' | 'link' | 'checkbox' | 'radio', name: string | RegExp) =>
+  fireEvent.press(screen.getByRole(role, { name }));
+
+async function typePhone(value: string) {
+  await fireEvent.changeText(screen.getByLabelText('Tu teléfono'), value);
+}
+
+async function typeCode(value: string) {
+  await fireEvent.changeText(screen.getByLabelText('Código que te llegó por mensaje'), value);
+}
+
+beforeEach(() => {
+  useCountryChoice.getState().reset();
+});
+
+describe('Crear cuenta (R2)', () => {
+  async function fillName() {
+    await fireEvent.changeText(screen.getByLabelText('Tu nombre'), 'María');
+    await fireEvent.changeText(screen.getByLabelText('Tu apellido'), 'Pérez');
+  }
+
+  it('«Mandarme el código» se enciende solo con un número válido', async () => {
+    await renderApp('/crear-cuenta');
+    expect(screen.getByRole('button', { name: 'Mandarme el código' })).toBeDisabled();
+    await typePhone('412 555');
+    expect(screen.getByRole('button', { name: 'Mandarme el código' })).toBeDisabled();
+    await typePhone('412 555 0134');
+    expect(screen.getByRole('button', { name: 'Mandarme el código' })).toBeEnabled();
+  });
+
+  it('deduce el país por el número y pide confirmarlo', async () => {
+    await renderApp('/crear-cuenta');
+    await typePhone('+1 202 555 0134');
+    expect(screen.getByText('¿Vives en Estados Unidos?')).toBeOnTheScreen();
+    await press('button', 'Sí, vivo aquí');
+    expect(screen.getByText('Vives en Estados Unidos')).toBeOnTheScreen();
+  });
+
+  it('un país donde no estamos muestra el aviso y no deja seguir', async () => {
+    await renderApp('/crear-cuenta');
+    await typePhone('+57 301 555 0134');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Todavía no estamos en tu país. Te avisaremos.',
+    );
+    expect(screen.queryByRole('button', { name: 'Sí, vivo aquí' })).toBeNull();
+  });
+
+  it('«Continuar» se enciende solo con todo completo y lleva a «Así funciona»', async () => {
+    const app = await renderApp('/crear-cuenta');
+    const continueButton = () => screen.getByRole('button', { name: 'Continuar' });
+    expect(screen.getByText('Marca las dos casillas para seguir.')).toBeOnTheScreen();
+
+    await fillName();
+    await typePhone('412 555 0134');
+    await press('button', 'Sí, vivo aquí');
+    await press('radio', 'SMS');
+    await press('button', 'Mandarme el código');
+    expect(
+      screen.getByText('Te lo mandamos por SMS. Puede tardar unos segundos.'),
+    ).toBeOnTheScreen();
+    await typeCode('123456');
+    await press('checkbox', 'Tengo 18 años o más');
+    expect(continueButton()).toBeDisabled();
+
+    await press('checkbox', 'Acepto los Términos y la Política de privacidad');
+    expect(screen.queryByText('Marca las dos casillas para seguir.')).toBeNull();
+    expect(continueButton()).toBeEnabled();
+
+    await fireEvent.press(continueButton());
+    expect(app.getPathname()).toBe('/asi-funciona');
+    expect(screen.getByRole('header', { name: 'Así funciona' })).toBeOnTheScreen();
+  });
+
+  it('cambiar el número después de pedir el código obliga a pedirlo otra vez', async () => {
+    await renderApp('/crear-cuenta');
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    await typePhone('412 555 0135');
+    expect(screen.getByRole('button', { name: 'Mandarme el código' })).toBeEnabled();
+    expect(screen.queryByLabelText('Código que te llegó por mensaje')).toBeNull();
+  });
+
+  it('«No, cambiar» abre la hoja de país y «Listo» vuelve con el país elegido', async () => {
+    const app = await renderApp('/crear-cuenta');
+    await typePhone('412 555 0134');
+    await press('button', 'No, cambiar');
+    expect(app.getPathname()).toBe('/pais');
+    expect(screen.getByRole('header', { name: '¿En qué país vives?' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Venezuela, prefijo +58' })).toBeChecked();
+    expect(screen.getByText('Binance')).toBeOnTheScreen();
+
+    await press('radio', 'Estados Unidos, prefijo +1');
+    expect(screen.getByText('Cómo cobras en Estados Unidos')).toBeOnTheScreen();
+    expect(screen.queryByText('Binance')).toBeNull();
+    await press('button', 'Listo');
+
+    expect(app.getPathname()).toBe('/crear-cuenta');
+    // El prefijo cambia y el número se lee como de ese país.
+    expect(
+      screen.getByRole('button', { name: 'Prefijo +1, Estados Unidos. Cambiar país' }),
+    ).toBeOnTheScreen();
+    await typePhone('202 555 0134');
+    expect(screen.getByText('Vives en Estados Unidos')).toBeOnTheScreen();
+  });
+
+  it('el enlace «Términos» abre el resumen y «Entendido» vuelve', async () => {
+    const app = await renderApp('/crear-cuenta');
+    await fireEvent.press(screen.getByText('Términos'));
+    expect(app.getPathname()).toBe('/terminos');
+    expect(screen.getByText('Tienes 18 años o más')).toBeOnTheScreen();
+    expect(screen.getByText('No vendemos tus datos')).toBeOnTheScreen();
+    await press('button', 'Entendido');
+    expect(app.getPathname()).toBe('/crear-cuenta');
+  });
+
+  it('llega con el número ya escrito si viene de Entrar', async () => {
+    await renderApp('/crear-cuenta?phone=4125550134');
+    expect(screen.getByLabelText('Tu teléfono')).toHaveDisplayValue('4125550134');
+  });
+});
+
+describe('Entrar (R2b)', () => {
+  it('«Entrar» se enciende con número válido y los 6 dígitos, y lleva a Inicio', async () => {
+    const app = await renderApp('/entrar');
+    const enter = () => screen.getByRole('button', { name: 'Entrar' });
+    expect(enter()).toBeDisabled();
+
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    await typeCode('12345');
+    expect(enter()).toBeDisabled();
+    await typeCode('123456');
+    expect(enter()).toBeEnabled();
+
+    await fireEvent.press(enter());
+    expect(app.getPathname()).toBe('/inicio');
+  });
+
+  it('«No tengo cuenta · Crear una» lleva a Crear cuenta con el número escrito', async () => {
+    const app = await renderApp('/entrar');
+    await typePhone('412 555 0134');
+    await press('button', 'No tengo cuenta · Crear una');
+    expect(app.getPathname()).toBe('/crear-cuenta');
+    expect(screen.getByLabelText('Tu teléfono')).toHaveDisplayValue('412 555 0134');
+  });
+
+  it('«¿Cambiaste de número?» aparece con el código y lleva a su pantalla provisional', async () => {
+    const app = await renderApp('/entrar');
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    await press('link', /Cambiaste de número/);
+    expect(app.getPathname()).toBe('/cambie-numero');
+  });
+});
+
+describe('Así funciona (R3)', () => {
+  it('muestra los tres pasos con el mínimo de retiro y «Empezar» lleva a Inicio', async () => {
+    const app = await renderApp('/asi-funciona');
+    expect(screen.getByText('Elige un trabajo')).toBeOnTheScreen();
+    expect(screen.getByText('Publica tu video')).toBeOnTheScreen();
+    expect(screen.getByText(/Lo retiras desde \$10/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
+
+    await press('button', 'Empezar');
+    expect(app.getPathname()).toBe('/inicio');
+  });
+
+  it('desde Ayuda lleva «Atrás»', async () => {
+    await renderApp('/asi-funciona?from=help');
+    expect(screen.getByRole('button', { name: 'Atrás' })).toBeOnTheScreen();
+  });
+});
