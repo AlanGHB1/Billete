@@ -63,16 +63,16 @@ export async function getBalance(db: Database, deps: MoneyDeps, userId: string):
 
   return {
     currency: 'USD',
-    available_cents: availableCents,
-    pending_cents: pendingCents,
-    this_week_cents: thisWeekCents,
-    min_payout_cents: minPayoutCents,
-    missing_cents: missingCents,
-    pending_covers_missing: missingCents > 0 && pendingCents >= missingCents,
-    can_withdraw:
+    availableCents: availableCents,
+    pendingCents: pendingCents,
+    thisWeekCents: thisWeekCents,
+    minPayoutCents: minPayoutCents,
+    missingCents: missingCents,
+    pendingCoversMissing: missingCents > 0 && pendingCents >= missingCents,
+    canWithdraw:
       holder.status === 'active' && minPayoutCents !== null && availableCents >= minPayoutCents,
     notice,
-    latest_payout_id: latest?.id ?? null,
+    latestPayoutId: latest?.id ?? null,
   };
 }
 
@@ -114,17 +114,17 @@ export async function listMovements(
       id: row.id,
       // Otro tipo en «Tu dinero» sería un error de asiento; se muestra como ajuste.
       kind: MOVEMENT_KIND[row.type] ?? 'adjustment',
-      amount_cents: row.amountCents,
+      amountCents: row.amountCents,
       currency: 'USD',
-      created_at: row.createdAt.toISOString(),
-      campaign_title: video?.campaignTitle ?? null,
-      video_title: video?.videoTitle ?? null,
+      createdAt: row.createdAt.toISOString(),
+      campaignTitle: video?.campaignTitle ?? null,
+      videoTitle: video?.videoTitle ?? null,
       payout: payout
         ? {
             id: payout.id,
             method: payout.method,
             status: payout.status,
-            failure_code: payout.failureCode,
+            failureCode: payout.failureCode,
           }
         : null,
     };
@@ -137,20 +137,20 @@ export async function listMovements(
  */
 export async function listPendingEarnings(db: Database, userId: string): Promise<PendingEarnings> {
   const { pending } = await ledger.findUserAccounts(db, userId);
-  if (!pending) return { items: [], total_cents: 0 };
+  if (!pending) return { items: [], totalCents: 0 };
 
   const sums = await repo.sumAccountBySubmission(db, pending);
   const amountById = new Map(sums.map((row) => [row.submissionId, row.amountCents]));
   const videos = await repo.findSubmissionsWithCampaign(db, [...amountById.keys()]);
   const items = videos.map((video) => ({
-    submission_id: video.id,
-    campaign_id: video.campaignId,
-    campaign_title: video.campaignTitle,
-    video_title: video.videoTitle,
+    submissionId: video.id,
+    campaignId: video.campaignId,
+    campaignTitle: video.campaignTitle,
+    videoTitle: video.videoTitle,
     status: video.status,
-    amount_cents: amountById.get(video.id) ?? 0,
-    counting_ends_at: video.countingEndsAt?.toISOString() ?? null,
-    earnings_frozen: video.earningsFrozen,
+    amountCents: amountById.get(video.id) ?? 0,
+    countingEndsAt: video.countingEndsAt?.toISOString() ?? null,
+    earningsFrozen: video.earningsFrozen,
   }));
-  return { items, total_cents: items.reduce((total, item) => total + item.amount_cents, 0) };
+  return { items, totalCents: items.reduce((total, item) => total + item.amountCents, 0) };
 }

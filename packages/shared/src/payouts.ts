@@ -35,9 +35,9 @@ const trimmed = (min: number, max: number) => z.string().trim().min(min).max(max
 /** `PUT /v1/me/kyc`. El país es el de la cuenta; el tipo de documento lo decide la API. */
 export const kycUpsertSchema = z.object({
   /** «Nombre completo (como en tu cédula)». */
-  legal_name: trimmed(3, 120),
+  legalName: trimmed(3, 120),
   /** «V-27.418.553». Letras, números, puntos, guiones y espacios. */
-  document_number: z
+  documentNumber: z
     .string()
     .trim()
     .regex(/^[A-Za-z0-9.\- ]{4,30}$/, { error: 'document_number_format' })
@@ -54,15 +54,15 @@ export const kycSchema = z.object({
   status: kycStatusSchema,
   kyc: z
     .object({
-      legal_name: z.string(),
+      legalName: z.string(),
       /** `cedula`, `national_id`… según el país (CLAUDE.md §12). */
-      document_type: z.string(),
+      documentType: z.string(),
       /** «•••553». */
-      document_number_masked: z.string(),
+      documentNumberMasked: z.string(),
       city: z.string(),
-      country_code: z.string(),
-      verified_at: isoDateSchema.nullable(),
-      updated_at: isoDateSchema,
+      countryCode: z.string(),
+      verifiedAt: isoDateSchema.nullable(),
+      updatedAt: isoDateSchema,
     })
     .nullable(),
 });
@@ -93,10 +93,10 @@ export const payoutAccountSchema = z.object({
   id: z.uuid(),
   method: payoutMethodSchema,
   /** «m•••@gmail.com» o «•••••4557». Nunca el destino completo. */
-  destination_masked: z.string(),
-  is_primary: z.boolean(),
-  verified_at: isoDateSchema.nullable(),
-  created_at: isoDateSchema,
+  destinationMasked: z.string(),
+  isPrimary: z.boolean(),
+  verifiedAt: isoDateSchema.nullable(),
+  createdAt: isoDateSchema,
 });
 export type PayoutAccount = z.infer<typeof payoutAccountSchema>;
 
@@ -106,16 +106,16 @@ export type PayoutAccountList = z.infer<typeof payoutAccountListSchema>;
 /** Un método activo en el país de la persona («Llega en 1 o 2 días · sin costo»). */
 export const payoutMethodOptionSchema = z.object({
   method: payoutMethodSchema,
-  fee_cents: amountCentsSchema,
-  min_payout_cents: amountCentsSchema,
+  feeCents: amountCentsSchema,
+  minPayoutCents: amountCentsSchema,
   /** Clave i18n del tiempo de llegada: `payouts:eta_one_to_two_days`. */
-  eta_text_key: z.string(),
+  etaTextKey: z.string(),
 });
 export type PayoutMethodOption = z.infer<typeof payoutMethodOptionSchema>;
 
 /** `GET /v1/me/payout-methods`: «Estas funcionan en Venezuela». */
 export const payoutMethodListSchema = z.object({
-  country_code: z.string().nullable(),
+  countryCode: z.string().nullable(),
   items: z.array(payoutMethodOptionSchema),
 });
 export type PayoutMethodList = z.infer<typeof payoutMethodListSchema>;
@@ -137,9 +137,9 @@ export type PayoutFailureCode = z.infer<typeof payoutFailureCodeSchema>;
 
 /** `POST /v1/payouts` (con `Idempotency-Key`). */
 export const payoutCreateSchema = z.object({
-  payout_account_id: z.uuid(),
+  payoutAccountId: z.uuid(),
   /** Lo que sale de «Tu dinero». La comisión del método se descuenta de aquí. */
-  amount_cents: positiveAmountCentsSchema,
+  amountCents: positiveAmountCentsSchema,
 });
 export type PayoutCreate = z.infer<typeof payoutCreateSchema>;
 
@@ -147,22 +147,22 @@ export const payoutSchema = z.object({
   id: z.uuid(),
   status: payoutStatusSchema,
   method: payoutMethodSchema,
-  destination_masked: z.string(),
+  destinationMasked: z.string(),
   currency: currencySchema,
   /** Lo que salió de «Tu dinero». */
-  amount_cents: amountCentsSchema,
-  fee_cents: amountCentsSchema,
-  /** Lo que llega a la cuenta: `amount_cents − fee_cents`. */
-  net_cents: amountCentsSchema,
-  failure_code: z.string().nullable(),
+  amountCents: amountCentsSchema,
+  feeCents: amountCentsSchema,
+  /** Lo que llega a la cuenta: `amountCents − feeCents`. */
+  netCents: amountCentsSchema,
+  failureCode: z.string().nullable(),
   /** «Puede tardar 1 o 2 días». `null` si el método ya no está en el país. */
-  eta_text_key: z.string().nullable(),
+  etaTextKey: z.string().nullable(),
   /** «A más tardar el jueves 17». Después de esa fecha: «¿Pasaron más de 2 días? Escríbenos». */
-  expected_by: isoDateSchema,
-  created_at: isoDateSchema,
-  completed_at: isoDateSchema.nullable(),
-  failed_at: isoDateSchema.nullable(),
-  reversed_at: isoDateSchema.nullable(),
+  expectedBy: isoDateSchema,
+  createdAt: isoDateSchema,
+  completedAt: isoDateSchema.nullable(),
+  failedAt: isoDateSchema.nullable(),
+  reversedAt: isoDateSchema.nullable(),
 });
 export type Payout = z.infer<typeof payoutSchema>;
 

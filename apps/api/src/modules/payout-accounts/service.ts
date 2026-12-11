@@ -13,17 +13,17 @@ import * as repo from './repository';
 
 /**
  * Cuentas para cobrar (S5a2, S6b). El destino (correo de PayPal o Pay ID de Binance) se guarda
- * **cifrado**; las respuestas solo llevan `destination_masked`.
+ * **cifrado**; las respuestas solo llevan `destinationMasked`.
  */
 
 export function toPayoutAccountResponse(row: repo.PayoutAccountRow): PayoutAccount {
   return {
     id: row.id,
     method: row.method,
-    destination_masked: row.destinationMasked,
-    is_primary: row.isPrimary,
-    verified_at: row.verifiedAt?.toISOString() ?? null,
-    created_at: row.createdAt.toISOString(),
+    destinationMasked: row.destinationMasked,
+    isPrimary: row.isPrimary,
+    verifiedAt: row.verifiedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
   };
 }
 
@@ -39,15 +39,15 @@ function maskDestination(input: PayoutAccountCreate): string {
 /** «Estas funcionan en Venezuela»: métodos activos en el país de la persona. */
 export async function listMethods(db: Database, userId: string): Promise<PayoutMethodList> {
   const holder = await getAccountHolder(db, userId);
-  if (!holder.countryCode) return { country_code: null, items: [] };
+  if (!holder.countryCode) return { countryCode: null, items: [] };
   const rows = await repo.findCountryMethods(db, holder.countryCode);
   return {
-    country_code: holder.countryCode,
+    countryCode: holder.countryCode,
     items: rows.map((row) => ({
       method: row.method,
-      fee_cents: row.feeCents,
-      min_payout_cents: row.minPayoutCents,
-      eta_text_key: row.etaTextKey,
+      feeCents: row.feeCents,
+      minPayoutCents: row.minPayoutCents,
+      etaTextKey: row.etaTextKey,
     })),
   };
 }

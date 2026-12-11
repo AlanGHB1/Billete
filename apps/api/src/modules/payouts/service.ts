@@ -46,20 +46,20 @@ export function toPayoutResponse(view: repo.PayoutView): Payout {
     id: view.id,
     status: view.status,
     method: view.provider,
-    destination_masked: view.destinationMasked,
+    destinationMasked: view.destinationMasked,
     currency: view.currency,
-    amount_cents: view.amountCents,
-    fee_cents: view.feeCents,
-    net_cents: view.amountCents - view.feeCents,
-    failure_code: view.failureCode,
-    eta_text_key: view.etaTextKey,
-    expected_by: new Date(
+    amountCents: view.amountCents,
+    feeCents: view.feeCents,
+    netCents: view.amountCents - view.feeCents,
+    failureCode: view.failureCode,
+    etaTextKey: view.etaTextKey,
+    expectedBy: new Date(
       view.createdAt.getTime() + ETA_MAX_HOURS[view.provider] * HOUR_MS,
     ).toISOString(),
-    created_at: view.createdAt.toISOString(),
-    completed_at: view.completedAt?.toISOString() ?? null,
-    failed_at: view.failedAt?.toISOString() ?? null,
-    reversed_at: view.reversedAt?.toISOString() ?? null,
+    createdAt: view.createdAt.toISOString(),
+    completedAt: view.completedAt?.toISOString() ?? null,
+    failedAt: view.failedAt?.toISOString() ?? null,
+    reversedAt: view.reversedAt?.toISOString() ?? null,
   };
 }
 
@@ -100,7 +100,7 @@ export async function requestPayout(
   assertActive(holder);
   if (!(await isKycVerified(tx, userId))) throw new AppError('KYC_REQUIRED');
 
-  const account = await accounts.findOwnAccount(tx, userId, input.payout_account_id);
+  const account = await accounts.findOwnAccount(tx, userId, input.payoutAccountId);
   if (!account || account.archivedAt) throw new AppError('NOT_FOUND');
 
   const method = holder.countryCode
@@ -111,24 +111,24 @@ export async function requestPayout(
   if (!method) throw new AppError('PAYOUT_METHOD_NOT_AVAILABLE');
 
   const feeCents = method.feeCents;
-  if (input.amount_cents < method.minPayoutCents || input.amount_cents <= feeCents) {
+  if (input.amountCents < method.minPayoutCents || input.amountCents <= feeCents) {
     throw new AppError('PAYOUT_BELOW_MINIMUM');
   }
 
   const available = await ledger.lockAvailable(tx, userId);
-  if (available.balanceCents < input.amount_cents) throw new AppError('INSUFFICIENT_FUNDS');
+  if (available.balanceCents < input.amountCents) throw new AppError('INSUFFICIENT_FUNDS');
 
   const payout = await repo.insertPayout(tx, {
     userId,
     payoutAccountId: account.id,
-    amountCents: input.amount_cents,
+    amountCents: input.amountCents,
     feeCents,
     provider: account.method,
     // Única en toda la tabla: se antepone la persona para que dos claves iguales no choquen.
     idempotencyKey: `${userId}:${idempotencyKey}`,
   });
 
-  const netCents = input.amount_cents - feeCents;
+  const netCents = input.amountCents - feeCents;
   const reference = { type: 'payout', id: payout.id };
   await ledger.postTransaction(tx, {
     type: 'payout',

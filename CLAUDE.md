@@ -566,7 +566,7 @@ Todos los jobs son **idempotentes** y con reintentos con espera creciente.
 - El **panel** usa `/v1/admin/*`, protegido por rol.
 - **Validación:** `zValidator('json', schema)` con el esquema de `packages/shared`.
 - **Respuestas:** el objeto directo, o `{ items, nextCursor }` en listas. En errores: `{ error: { code, message } }`.
-- **Saldo** (`GET /v1/me/balance`): devuelve `available_cents`, `pending_cents`, `this_week_cents`, `min_payout_cents` y `can_withdraw`. **La app no calcula «te faltan $X»: lo devuelve la API.**
+- **Saldo** (`GET /v1/me/balance`): devuelve `availableCents`, `pendingCents`, `thisWeekCents`, `minPayoutCents` y `canWithdraw` (el JSON de la API va en camelCase; las columnas de la base, en snake_case). **La app no calcula «te faltan $X»: lo devuelve la API.**
 - **Cliente tipado:** `hono/client`, exportado por `apps/api` como tipo (`AppType`) e importado en `apps/mobile/src/lib/apiClient.ts`.
 
 ---

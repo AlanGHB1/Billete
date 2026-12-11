@@ -23,19 +23,19 @@ describe('GET /v1/me/payout-methods', () => {
     const token = await bed.sessionFor(await bed.createUser('VE'));
     const res = await bed.call('GET', '/v1/me/payout-methods', { token });
     expect(payoutMethodListSchema.parse(await res.json())).toEqual({
-      country_code: 'VE',
+      countryCode: 'VE',
       items: [
         {
           method: 'paypal',
-          fee_cents: 0,
-          min_payout_cents: 1000,
-          eta_text_key: 'payouts:eta_one_to_two_days',
+          feeCents: 0,
+          minPayoutCents: 1000,
+          etaTextKey: 'payouts:eta_one_to_two_days',
         },
         {
           method: 'binance',
-          fee_cents: 50,
-          min_payout_cents: 1000,
-          eta_text_key: 'payouts:eta_minutes',
+          feeCents: 50,
+          minPayoutCents: 1000,
+          etaTextKey: 'payouts:eta_minutes',
         },
       ],
     });
@@ -79,9 +79,9 @@ describe('/v1/me/payout-accounts', () => {
     const account = payoutAccountSchema.parse(await res.json());
     expect(account).toMatchObject({
       method: 'paypal',
-      destination_masked: 'm•••@gmail.com',
-      is_primary: true,
-      verified_at: null,
+      destinationMasked: 'm•••@gmail.com',
+      isPrimary: true,
+      verifiedAt: null,
     });
 
     const [row] = await bed.db
@@ -127,7 +127,7 @@ describe('/v1/me/payout-accounts', () => {
       idempotencyKey: newKey(),
     });
     expect(res.status).toBe(201);
-    expect(payoutAccountSchema.parse(await res.json()).destination_masked).toBe('•••••4557');
+    expect(payoutAccountSchema.parse(await res.json()).destinationMasked).toBe('•••••4557');
   });
 
   it('valida el destino según el método', async () => {

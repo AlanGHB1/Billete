@@ -27,16 +27,16 @@ describe('GET /v1/me/balance', () => {
     const body = balanceSchema.parse(await res.json());
     expect(body).toEqual({
       currency: 'USD',
-      available_cents: 2250,
-      pending_cents: 1020,
+      availableCents: 2250,
+      pendingCents: 1020,
       // Pasaron a «Tu dinero» en los últimos 7 días: $12.40 (hace 30 min) + $6.20 (ayer).
-      this_week_cents: 1860,
-      min_payout_cents: 1000,
-      missing_cents: 0,
-      pending_covers_missing: false,
-      can_withdraw: true,
+      thisWeekCents: 1860,
+      minPayoutCents: 1000,
+      missingCents: 0,
+      pendingCoversMissing: false,
+      canWithdraw: true,
       notice: null,
-      latest_payout_id: null,
+      latestPayoutId: null,
     });
   });
 
@@ -46,12 +46,12 @@ describe('GET /v1/me/balance', () => {
       await (await bed.call('GET', '/v1/me/balance', { token })).json(),
     );
     expect(body).toMatchObject({
-      available_cents: 0,
-      pending_cents: 0,
-      this_week_cents: 0,
-      min_payout_cents: 1000,
-      missing_cents: 1000,
-      can_withdraw: false,
+      availableCents: 0,
+      pendingCents: 0,
+      thisWeekCents: 0,
+      minPayoutCents: 1000,
+      missingCents: 1000,
+      canWithdraw: false,
     });
   });
 
@@ -63,10 +63,10 @@ describe('GET /v1/me/balance', () => {
       await (await bed.call('GET', '/v1/me/balance', { token })).json(),
     );
     expect(body).toMatchObject({
-      available_cents: 370,
-      missing_cents: 630,
-      pending_covers_missing: false,
-      can_withdraw: false,
+      availableCents: 370,
+      missingCents: 630,
+      pendingCoversMissing: false,
+      canWithdraw: false,
     });
   });
 });
@@ -77,12 +77,7 @@ describe('GET /v1/me/movements', () => {
     expect(res.status).toBe(200);
     const page = movementsPageSchema.parse(await res.json());
     expect(
-      page.items.map((item) => [
-        item.kind,
-        item.amount_cents,
-        item.campaign_title,
-        item.video_title,
-      ]),
+      page.items.map((item) => [item.kind, item.amountCents, item.campaignTitle, item.videoTitle]),
     ).toEqual([
       ['earning', 1240, 'Streamer de Warzone', 'Jugada del minuto 42'],
       ['earning', 620, 'Streamer de Warzone', 'Reacción al final'],
@@ -106,7 +101,7 @@ describe('GET /v1/me/movements', () => {
         )
       ).json(),
     );
-    expect(second.items.map((item) => item.amount_cents)).toEqual([390]);
+    expect(second.items.map((item) => item.amountCents)).toEqual([390]);
     expect(second.nextCursor).toBeNull();
   });
 
@@ -122,9 +117,9 @@ describe('GET /v1/me/pending-earnings', () => {
     const res = await bed.call('GET', '/v1/me/pending-earnings', { token: maria });
     expect(res.status).toBe(200);
     const body = pendingEarningsSchema.parse(await res.json());
-    expect(body.total_cents).toBe(1020);
+    expect(body.totalCents).toBe(1020);
     expect(
-      body.items.map((item) => [item.campaign_title, item.video_title, item.amount_cents]),
+      body.items.map((item) => [item.campaignTitle, item.videoTitle, item.amountCents]),
     ).toEqual([
       // Primero el que termina antes (subido hace 2 días).
       ['Podcast Negocios Locales', 'Consejo para vender más', 340],
@@ -132,7 +127,7 @@ describe('GET /v1/me/pending-earnings', () => {
     ]);
     for (const item of body.items) {
       expect(item.status).toBe('counting');
-      expect(item.counting_ends_at).not.toBeNull();
+      expect(item.countingEndsAt).not.toBeNull();
     }
   });
 });

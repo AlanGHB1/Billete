@@ -27,8 +27,8 @@ import { createMoneyTestbed, errorCode, newKey, type MoneyTestbed } from '../../
 import { PAYOUT_TRANSITIONS, assertTransition, canTransition } from './state';
 
 const KYC = {
-  legal_name: 'María José González',
-  document_number: 'V-27.418.553',
+  legalName: 'María José González',
+  documentNumber: 'V-27.418.553',
   city: 'Caracas',
   address: 'Av. Francisco de Miranda, Edif. Sol',
 };
@@ -108,7 +108,7 @@ function webhook(
 
 async function withdraw(
   token: string,
-  body: { payout_account_id: string; amount_cents: number },
+  body: { payoutAccountId: string; amountCents: number },
   key = newKey(),
 ) {
   return bed.call('POST', '/v1/payouts', { token, body, idempotencyKey: key });
@@ -137,7 +137,7 @@ describe('POST /v1/payouts: reglas', () => {
     const { token, accountId } = await readyToWithdraw({ cents: 2000 });
     const res = await bed.call('POST', '/v1/payouts', {
       token,
-      body: { payout_account_id: accountId, amount_cents: 1000 },
+      body: { payoutAccountId: accountId, amountCents: 1000 },
     });
     expect(res.status).toBe(400);
     expect(await errorCode(res)).toBe('IDEMPOTENCY_KEY_REQUIRED');
@@ -145,37 +145,37 @@ describe('POST /v1/payouts: reglas', () => {
 
   it('sin «Tus datos»: KYC_REQUIRED', async () => {
     const { token, accountId } = await readyToWithdraw({ cents: 2000, kyc: false });
-    const res = await withdraw(token, { payout_account_id: accountId, amount_cents: 1000 });
+    const res = await withdraw(token, { payoutAccountId: accountId, amountCents: 1000 });
     expect(res.status).toBe(403);
     expect(await errorCode(res)).toBe('KYC_REQUIRED');
   });
 
   it('bajo el mínimo ($10): PAYOUT_BELOW_MINIMUM', async () => {
     const { token, accountId } = await readyToWithdraw({ cents: 2000 });
-    const res = await withdraw(token, { payout_account_id: accountId, amount_cents: 999 });
+    const res = await withdraw(token, { payoutAccountId: accountId, amountCents: 999 });
     expect(res.status).toBe(422);
     expect(await errorCode(res)).toBe('PAYOUT_BELOW_MINIMUM');
   });
 
   it('más de lo que tiene: INSUFFICIENT_FUNDS, y no se mueve nada', async () => {
     const { token, accountId } = await readyToWithdraw({ cents: 1500 });
-    const res = await withdraw(token, { payout_account_id: accountId, amount_cents: 1501 });
+    const res = await withdraw(token, { payoutAccountId: accountId, amountCents: 1501 });
     expect(res.status).toBe(422);
     expect(await errorCode(res)).toBe('INSUFFICIENT_FUNDS');
-    expect((await balanceOf(token)).available_cents).toBe(1500);
+    expect((await balanceOf(token)).availableCents).toBe(1500);
   });
 
   it('con una cuenta para cobrar de otra persona: NOT_FOUND', async () => {
     const other = await readyToWithdraw({ cents: 0 });
     const { token } = await readyToWithdraw({ cents: 2000 });
-    const res = await withdraw(token, { payout_account_id: other.accountId, amount_cents: 1000 });
+    const res = await withdraw(token, { payoutAccountId: other.accountId, amountCents: 1000 });
     expect(res.status).toBe(404);
   });
 
   it('montos con decimales o negativos no pasan la validación', async () => {
     const { token, accountId } = await readyToWithdraw({ cents: 2000 });
     for (const amount of [10.5, -1000, 0]) {
-      const res = await withdraw(token, { payout_account_id: accountId, amount_cents: amount });
+      const res = await withdraw(token, { payoutAccountId: accountId, amountCents: amount });
       expect(res.status).toBe(400);
     }
   });
@@ -195,7 +195,7 @@ describe('retiro a PayPal que llega bien', () => {
     const clearingBefore = await systemBalance('payout_clearing');
     const res = await withdraw(
       ctx.token,
-      { payout_account_id: ctx.accountId, amount_cents: 2250 },
+      { payoutAccountId: ctx.accountId, amountCents: 2250 },
       key,
     );
     expect(res.status).toBe(201);
@@ -204,11 +204,11 @@ describe('retiro a PayPal que llega bien', () => {
     expect(payout).toMatchObject({
       status: 'requested',
       method: 'paypal',
-      destination_masked: 'm•••@gmail.com',
-      amount_cents: 2250,
-      fee_cents: 0,
-      net_cents: 2250,
-      eta_text_key: 'payouts:eta_one_to_two_days',
+      destinationMasked: 'm•••@gmail.com',
+      amountCents: 2250,
+      feeCents: 0,
+      netCents: 2250,
+      etaTextKey: 'payouts:eta_one_to_two_days',
     });
     expect(JSON.stringify(payout)).not.toContain('gonzalez');
 
@@ -222,10 +222,10 @@ describe('retiro a PayPal que llega bien', () => {
 
     const balance = await balanceOf(ctx.token);
     expect(balance).toMatchObject({
-      available_cents: 0,
+      availableCents: 0,
       notice: 'payout_in_flight',
-      latest_payout_id: payoutId,
-      can_withdraw: false,
+      latestPayoutId: payoutId,
+      canWithdraw: false,
     });
     expect((await systemBalance('payout_clearing')) - clearingBefore).toBe(2250);
     expect(await ledgerTypesFor(payoutId)).toEqual(['payout']);
@@ -240,7 +240,7 @@ describe('retiro a PayPal que llega bien', () => {
   it('doble envío con la misma clave: la misma respuesta y el dinero sale una sola vez', async () => {
     const replay = await withdraw(
       ctx.token,
-      { payout_account_id: ctx.accountId, amount_cents: 2250 },
+      { payoutAccountId: ctx.accountId, amountCents: 2250 },
       key,
     );
     expect(replay.status).toBe(201);
@@ -249,7 +249,7 @@ describe('retiro a PayPal que llega bien', () => {
     expect(await bed.db.select().from(payouts).where(eq(payouts.userId, ctx.userId))).toHaveLength(
       1,
     );
-    expect((await balanceOf(ctx.token)).available_cents).toBe(0);
+    expect((await balanceOf(ctx.token)).availableCents).toBe(0);
   });
 
   it('webhook con firma mala: WEBHOOK_SIGNATURE_INVALID y no se guarda nada', async () => {
@@ -305,14 +305,14 @@ describe('retiro a PayPal que llega bien', () => {
       await (await bed.call('GET', `/v1/payouts/${payoutId}`, { token: ctx.token })).json(),
     );
     expect(payout.status).toBe('completed');
-    expect(payout.completed_at).not.toBeNull();
+    expect(payout.completedAt).not.toBeNull();
     expect((await systemBalance('payout_clearing')) - clearingBefore).toBe(-2250);
     expect((await systemBalance('external')) - externalBefore).toBe(2250);
     expect(await ledgerTypesFor(payoutId)).toEqual(['payout', 'payout_settlement']);
     expect((await balanceOf(ctx.token)).notice).toBeNull();
 
     const accounts = await bed.call('GET', '/v1/me/payout-accounts', { token: ctx.token });
-    expect(JSON.stringify(await accounts.json())).toMatch(/"verified_at":"20/);
+    expect(JSON.stringify(await accounts.json())).toMatch(/"verifiedAt":"20/);
 
     const [stored] = await bed.db
       .select()
@@ -339,7 +339,7 @@ describe('retiro a PayPal que llega bien', () => {
     );
     expect(movements.items[0]).toMatchObject({
       kind: 'payout',
-      amount_cents: -2250,
+      amountCents: -2250,
       payout: { id: payoutId, method: 'paypal', status: 'completed' },
     });
   });
@@ -363,12 +363,12 @@ describe('retiro a Binance que falla: el dinero vuelve completo', () => {
 
   it('cobra la comisión de $0.50 aparte y manda el neto', async () => {
     const feesBefore = await systemBalance('fees');
-    const res = await withdraw(ctx.token, { payout_account_id: ctx.accountId, amount_cents: 2000 });
+    const res = await withdraw(ctx.token, { payoutAccountId: ctx.accountId, amountCents: 2000 });
     expect(res.status).toBe(201);
     const payout = payoutSchema.parse(await res.json());
     payoutId = payout.id;
-    expect(payout).toMatchObject({ amount_cents: 2000, fee_cents: 50, net_cents: 1950 });
-    expect((await balanceOf(ctx.token)).available_cents).toBe(1000);
+    expect(payout).toMatchObject({ amountCents: 2000, feeCents: 50, netCents: 1950 });
+    expect((await balanceOf(ctx.token)).availableCents).toBe(1000);
     expect((await systemBalance('fees')) - feesBefore).toBe(50);
     expect(await ledgerTypesFor(payoutId)).toEqual(['fee', 'payout']);
   });
@@ -387,12 +387,12 @@ describe('retiro a Binance que falla: el dinero vuelve completo', () => {
     const payout = payoutSchema.parse(
       await (await bed.call('GET', `/v1/payouts/${payoutId}`, { token: ctx.token })).json(),
     );
-    expect(payout).toMatchObject({ status: 'reversed', failure_code: 'destination_not_found' });
-    expect(payout.failed_at).not.toBeNull();
-    expect(payout.reversed_at).not.toBeNull();
+    expect(payout).toMatchObject({ status: 'reversed', failureCode: 'destination_not_found' });
+    expect(payout.failedAt).not.toBeNull();
+    expect(payout.reversedAt).not.toBeNull();
 
     const balance = await balanceOf(ctx.token);
-    expect(balance).toMatchObject({ available_cents: 3000, notice: 'payout_failed' });
+    expect(balance).toMatchObject({ availableCents: 3000, notice: 'payout_failed' });
     expect((await systemBalance('fees')) - feesBefore).toBe(-50);
     expect((await systemBalance('payout_clearing')) - clearingBefore).toBe(-1950);
     expect(await ledgerTypesFor(payoutId)).toEqual(['fee', 'payout', 'payout_reversal']);
@@ -400,14 +400,14 @@ describe('retiro a Binance que falla: el dinero vuelve completo', () => {
     const movements = movementsPageSchema.parse(
       await (await bed.call('GET', '/v1/me/movements', { token: ctx.token })).json(),
     );
-    expect(movements.items.slice(0, 3).map((item) => [item.kind, item.amount_cents])).toEqual([
+    expect(movements.items.slice(0, 3).map((item) => [item.kind, item.amountCents])).toEqual([
       ['payout_reversal', 2000],
       ['payout_fee', -50],
       ['payout', -1950],
     ]);
     expect(movements.items[0]?.payout).toMatchObject({
       status: 'reversed',
-      failure_code: 'destination_not_found',
+      failureCode: 'destination_not_found',
     });
 
     // Un «completed» tarde para un retiro ya devuelto no se aplica: queda anotado el error.
@@ -421,7 +421,7 @@ describe('retiro a Binance que falla: el dinero vuelve completo', () => {
       .from(providerEvents)
       .where(eq(providerEvents.eventId, 'evt-tarde'));
     expect(late).toMatchObject({ processedAt: null, lastError: 'INVALID_TRANSITION' });
-    expect((await balanceOf(ctx.token)).available_cents).toBe(3000);
+    expect((await balanceOf(ctx.token)).availableCents).toBe(3000);
   });
 
   it('un evento de un retiro que no existe se guarda, responde 200 y queda sin procesar', async () => {
@@ -443,7 +443,7 @@ describe('proveedor que responde al instante', () => {
   it('completed sin webhook', async () => {
     bed.outcome.next = 'completed';
     const ctx = await readyToWithdraw({ cents: 1000 });
-    const res = await withdraw(ctx.token, { payout_account_id: ctx.accountId, amount_cents: 1000 });
+    const res = await withdraw(ctx.token, { payoutAccountId: ctx.accountId, amountCents: 1000 });
     const { id } = payoutSchema.parse(await res.json());
     const payout = payoutSchema.parse(
       await (await bed.call('GET', `/v1/payouts/${id}`, { token: ctx.token })).json(),
@@ -455,13 +455,13 @@ describe('proveedor que responde al instante', () => {
   it('failed sin webhook: devuelve el dinero', async () => {
     bed.outcome.next = { failed: 'destination_invalid' };
     const ctx = await readyToWithdraw({ cents: 1200 });
-    const res = await withdraw(ctx.token, { payout_account_id: ctx.accountId, amount_cents: 1200 });
+    const res = await withdraw(ctx.token, { payoutAccountId: ctx.accountId, amountCents: 1200 });
     const { id } = payoutSchema.parse(await res.json());
     const payout = payoutSchema.parse(
       await (await bed.call('GET', `/v1/payouts/${id}`, { token: ctx.token })).json(),
     );
-    expect(payout).toMatchObject({ status: 'reversed', failure_code: 'destination_invalid' });
-    expect((await balanceOf(ctx.token)).available_cents).toBe(1200);
+    expect(payout).toMatchObject({ status: 'reversed', failureCode: 'destination_invalid' });
+    expect((await balanceOf(ctx.token)).availableCents).toBe(1200);
     bed.outcome.next = 'processing';
   });
 });
@@ -469,11 +469,11 @@ describe('proveedor que responde al instante', () => {
 describe('dos retiros a la vez no gastan el mismo dinero', () => {
   it('con claves distintas, solo uno pasa', async () => {
     const ctx = await readyToWithdraw({ cents: 1500 });
-    const body = { payout_account_id: ctx.accountId, amount_cents: 1500 };
+    const body = { payoutAccountId: ctx.accountId, amountCents: 1500 };
     const results = await Promise.all([withdraw(ctx.token, body), withdraw(ctx.token, body)]);
     const statuses = results.map((res) => res.status).sort();
     expect(statuses).toEqual([201, 422]);
-    expect((await balanceOf(ctx.token)).available_cents).toBe(0);
+    expect((await balanceOf(ctx.token)).availableCents).toBe(0);
   });
 });
 
