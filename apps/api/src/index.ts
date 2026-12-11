@@ -4,7 +4,9 @@ import { createDb, type Database } from '@billete/db';
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
 import { DEV_AUTH_SECRET, loadEnv } from './env';
+import { createCipher, DEV_ENCRYPTION_KEY } from './lib/crypto';
 import { createLogger } from './lib/logger';
+import { createDevMoneyDeps } from './money-deps';
 
 const env = loadEnv();
 const logger = createLogger(env);
@@ -36,7 +38,12 @@ const auth = createAuth({
   baseURL: env.BETTER_AUTH_URL ?? `http://localhost:${env.PORT}`,
   isProduction: env.NODE_ENV === 'production',
 });
-const app = createApp({ logger, db: database.db, auth });
+// Dinero: en producción ENCRYPTION_KEY es obligatoria y no se aceptan proveedores falsos
+// (env.ts); hasta conectar PayPal y Binance (fase 7), solo existen los falsos, sin red.
+const money = createDevMoneyDeps({
+  cipher: createCipher(env.ENCRYPTION_KEY ?? DEV_ENCRYPTION_KEY),
+});
+const app = createApp({ logger, db: database.db, auth, money });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   logger.info({ port: info.port }, `API lista en http://localhost:${info.port}`);

@@ -13,6 +13,11 @@ import { sessionMiddleware } from './middleware/session';
 import { authRoutes } from './modules/auth/routes';
 import { countryRoutes } from './modules/countries/routes';
 import { healthRoutes } from './modules/health/routes';
+import { kycRoutes } from './modules/kyc/routes';
+import { payoutAccountRoutes } from './modules/payout-accounts/routes';
+import { payoutRoutes, payoutWebhookRoutes } from './modules/payouts/routes';
+import { walletRoutes } from './modules/wallet/routes';
+import { createDevMoneyDeps, type MoneyDeps } from './money-deps';
 import type { AppEnv } from './types';
 
 /** Tamaño máximo de un cuerpo JSON. Los archivos van directo a Storage con URL firmada. */
@@ -24,18 +29,32 @@ export interface AppDeps {
   db?: Database;
   /** Login (Better Auth). Va junto con `db`. */
   auth?: Auth;
+  /**
+   * Cifrado y proveedores de los módulos de dinero. `index.ts` los arma desde el entorno; si
+   * faltan (tests, scripts), se usan los de desarrollo: clave fija y proveedores falsos sin red.
+   */
+  money?: MoneyDeps;
 }
 
 /**
  * Arma la app de Hono: middlewares globales y módulos. Sin efectos al importarla (no escucha
  * ningún puerto): `index.ts` la sirve y los tests la llaman con `app.request()`.
  */
-export function createApp({ logger, db, auth }: AppDeps) {
+export function createApp({ logger, db, auth, money }: AppDeps) {
   // Rutas públicas de la API (CLAUDE.md §11). Cada fase monta aquí sus módulos:
   // .route('/campaigns', campaignRoutes), .route('/me', meRoutes)…
   const v1 = new Hono<AppEnv>();
   if (auth) v1.use(sessionMiddleware(auth));
   if (db) v1.route('/countries', countryRoutes(db));
+  if (db && auth) {
+    // Mi dinero y retiros (fases 6 y 7). Todo con sesión salvo los webhooks (firma del proveedor).
+    const moneyDeps = money ?? createDevMoneyDeps();
+    v1.route('/me', walletRoutes(db, moneyDeps));
+    v1.route('/me/kyc', kycRoutes(db, moneyDeps));
+    v1.route('/me', payoutAccountRoutes(db, moneyDeps));
+    v1.route('/payouts', payoutRoutes(db, moneyDeps));
+    v1.route('/webhooks', payoutWebhookRoutes(db, moneyDeps));
+  }
 
   const app = new Hono<AppEnv>()
     .use(requestId({ limitLength: 64 }))

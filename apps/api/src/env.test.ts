@@ -15,6 +15,7 @@ describe('loadEnv', () => {
       PORT: 3000,
       LOG_LEVEL: 'info',
       OTP_PROVIDER: 'console',
+      PAYOUT_PROVIDER: 'fake',
     });
   });
 
@@ -34,12 +35,22 @@ describe('loadEnv', () => {
 
   it('en producción exige base de datos, secreto y dirección', () => {
     expect(() => loadEnv({ NODE_ENV: 'production' })).toThrow(
-      /DATABASE_URL.*BETTER_AUTH_SECRET.*BETTER_AUTH_URL/,
+      /DATABASE_URL.*BETTER_AUTH_SECRET.*BETTER_AUTH_URL.*ENCRYPTION_KEY/,
     );
   });
 
   it('en producción no arranca mientras el código salga por la consola', () => {
     expect(() => loadEnv(PRODUCTION)).toThrow(/OTP_PROVIDER/);
     expect(() => loadEnv(PRODUCTION)).not.toThrow(/clave/);
+  });
+
+  it('la clave de cifrado son 32 bytes en base64', () => {
+    expect(() => loadEnv({ ENCRYPTION_KEY: 'corta' })).toThrow(/ENCRYPTION_KEY/);
+    const key = Buffer.alloc(32, 7).toString('base64');
+    expect(loadEnv({ ENCRYPTION_KEY: key }).ENCRYPTION_KEY).toBe(key);
+  });
+
+  it('en producción no arranca con los proveedores de pago falsos', () => {
+    expect(() => loadEnv(PRODUCTION)).toThrow(/PAYOUT_PROVIDER/);
   });
 });
