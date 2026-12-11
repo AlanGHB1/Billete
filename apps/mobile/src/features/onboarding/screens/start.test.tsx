@@ -12,7 +12,7 @@ import { WelcomeScreen } from './WelcomeScreen';
 const ROUTES = {
   _layout: {
     default: () => <Stack screenOptions={{ headerShown: false }} />,
-    unstable_settings: { initialRouteName: ROOT_INITIAL_ROUTE },
+    unstable_settings: { anchor: ROOT_INITIAL_ROUTE },
   },
   '(onboarding)/index': WelcomeScreen,
   '(guest)/mirar': GuestBrowseScreen,
