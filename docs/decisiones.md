@@ -37,6 +37,14 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-12 · App ↔ API y modo demo (tarea 6)
+
+- **Decisión:** la app habla con la API con `fetch` propio (`apps/mobile/src/lib/api.ts`) y TanStack Query, y manda `Authorization: Bearer` (CLAUDE.md §7). El token vive cifrado en `expo-secure-store` (clave `billete.session`) y una copia en memoria (`src/lib/session.ts`, zustand). Si la API manda `set-auth-token`, se guarda el nuevo (renovación de 60 días); con 401, la sesión se olvida. **Motivo:** el login por teléfono ya funciona con Bearer; el cliente de Better Auth y `@better-auth/expo` usan cookies por defecto y no aportan nada al teléfono. **Alternativas:** cliente de Better Auth (se valorará con Apple/Google, tarea 8); `hc<AppType>` de Hono (obliga a que la app compile los tipos del servidor).
+- **Decisión — modo demo:** sin `EXPO_PUBLIC_API_URL` la app no llama a ningún servidor. Los GET salen de la foto `src/lib/demo/snapshot.json` (`pnpm --filter api demo:snapshot`, respuestas reales de la API sobre el seed demo; `GET …` con la sesión de María y `GUEST GET …` sin sesión). Lo que cambia datos responde lo que diga su función `demo` y puede sobrescribir lo que devolverán los GET (`setDemoResponse`), solo en memoria. En el login demo vale cualquier código de 6 dígitos menos `111111` (simula uno incorrecto). **Motivo:** Diego prueba en Expo Go sin poder llegar a la API de su PC (firewall/túnel pendiente). **Alternativas:** servidor falso (MSW), que no funciona bien en Expo Go.
+- **Decisión — errores:** la app muestra siempre el texto de `locales/es/errors.json` del código de la API (`useErrorText`), nunca el mensaje técnico; un código que esta versión no conoce muestra el genérico, y sin conexión, `errors:offline`.
+- **Decisión:** al entrar o salir se vacía la caché de datos, para no enseñar a nadie lo que veía otra sesión. Con sesión guardada, la app abre Inicio en vez de la Bienvenida.
+- **Pendiente:** firewall o túnel para que el móvil llegue a la API de la PC (con Diego); la Bienvenida no tiene pantalla de carga mientras lee la sesión (dura milisegundos).
+
 ## 2026-12-12 · API de Trabajos (Fase 3: S1, S2, S3 y privadas)
 
 - **Decisión:** módulo `apps/api/src/modules/campaigns` (rutas → servicio → repositorio) con `GET /v1/campaigns`, `GET /v1/campaigns/:id`, `POST …/join`, `POST …/access-requests`, `PUT|DELETE …/slot-alert`, `GET /v1/me/campaigns` y `GET /v1/me/next-step`. Las formas de las respuestas están en `packages/shared/src/jobs.ts` (zod) y en `docs/flujos.md`. Sin cambios en el esquema.

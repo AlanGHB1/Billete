@@ -13,7 +13,7 @@ const config: ExpoConfig = {
   scheme: 'billete',
   // Sigue el modo claro u oscuro del teléfono.
   userInterfaceStyle: 'automatic',
-  plugins: ['expo-router', 'expo-status-bar'],
+  plugins: ['expo-router', 'expo-status-bar', 'expo-secure-store'],
 };
 
 export default config;

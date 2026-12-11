@@ -1,8 +1,8 @@
 import '../../../lib/i18n';
 import { beforeEach, describe, expect, it } from '@jest/globals';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
-import { ThemeProvider } from '../../../theme';
+import { TestProviders } from '../../../test-utils';
 import { useCountryChoice } from '../countries';
 import { CountryScreen } from './CountryScreen';
 import { GuestBrowseScreen } from './GuestBrowseScreen';
@@ -28,9 +28,7 @@ const ROUTES = {
 function renderApp(initialUrl: string) {
   return renderRouter(ROUTES, {
     initialUrl,
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider initialPreference="light">{children}</ThemeProvider>
-    ),
+    wrapper: ({ children }: { children: ReactNode }) => <TestProviders>{children}</TestProviders>,
   });
 }
 
@@ -40,6 +38,7 @@ const press = (role: 'button' | 'checkbox', name: string) =>
 async function phoneAndCode() {
   await fireEvent.changeText(screen.getByLabelText('Tu teléfono'), '412 555 0134');
   await press('button', 'Mandarme el código');
+  await screen.findByLabelText('Código que te llegó por mensaje');
   await fireEvent.changeText(screen.getByLabelText('Código que te llegó por mensaje'), '123456');
 }
 
@@ -51,14 +50,14 @@ describe('Solo mirar (S0a → S0b)', () => {
   it('tocar un trabajo abre «Solo estás mirando» y ✕ vuelve a la lista', async () => {
     const app = await renderApp('/mirar');
     await press('button', 'Quiero este');
-    expect(app.getPathname()).toBe('/solo-mirando');
+    await waitFor(() => expect(app.getPathname()).toBe('/solo-mirando'));
     expect(screen.getByRole('header', { name: 'Crea tu cuenta para continuar' })).toBeOnTheScreen();
     expect(
       screen.getByText('Solo te pedimos tu número de teléfono. Tarda 1 minuto.'),
     ).toBeOnTheScreen();
 
     await press('button', 'Cerrar');
-    expect(app.getPathname()).toBe('/mirar');
+    await waitFor(() => expect(app.getPathname()).toBe('/mirar'));
   });
 });
 
@@ -67,7 +66,7 @@ describe('Crear cuenta y volver al trabajo (S0c)', () => {
     const app = await renderApp('/mirar');
     await press('button', 'Quiero este');
     await press('button', 'Crear mi cuenta');
-    expect(app.getPathname()).toBe('/crear-cuenta');
+    await waitFor(() => expect(app.getPathname()).toBe('/crear-cuenta'));
     expect(screen.getByLabelText('Después te llevamos a Streamer de Warzone')).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByLabelText('Tu nombre'), 'María');
@@ -77,10 +76,10 @@ describe('Crear cuenta y volver al trabajo (S0c)', () => {
     await press('checkbox', 'Tengo 18 años o más');
     await press('checkbox', 'Acepto los Términos y la Política de privacidad');
     await press('button', 'Continuar');
-    expect(app.getPathname()).toBe('/asi-funciona');
+    await waitFor(() => expect(app.getPathname()).toBe('/asi-funciona'));
 
     await press('button', 'Empezar');
-    expect(app.getPathname()).toBe('/trabajo/ejemplo');
+    await waitFor(() => expect(app.getPathname()).toBe('/trabajo/ejemplo'));
   });
 });
 
@@ -89,12 +88,12 @@ describe('Entrar y volver al trabajo (S0d)', () => {
     const app = await renderApp('/mirar');
     await press('button', 'Quiero este');
     await press('button', 'Ya tengo cuenta');
-    expect(app.getPathname()).toBe('/entrar');
+    await waitFor(() => expect(app.getPathname()).toBe('/entrar'));
     expect(screen.getByLabelText('Después te llevamos a Streamer de Warzone')).toBeOnTheScreen();
 
     await phoneAndCode();
     await press('button', 'Entrar');
-    expect(app.getPathname()).toBe('/trabajo/ejemplo');
+    await waitFor(() => expect(app.getPathname()).toBe('/trabajo/ejemplo'));
   });
 
   it('«No tengo cuenta» conserva el trabajo al que volver', async () => {
@@ -110,12 +109,12 @@ describe('seguridad del destino', () => {
     expect(screen.queryByLabelText(/Después te llevamos a/)).toBeNull();
     await phoneAndCode();
     await press('button', 'Entrar');
-    expect(app.getPathname()).toBe('/inicio');
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
   });
 
   it('«Así funciona» tampoco sigue un destino de fuera', async () => {
     const app = await renderApp('/asi-funciona?returnTo=//otra.web');
     await press('button', 'Empezar');
-    expect(app.getPathname()).toBe('/inicio');
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
   });
 });

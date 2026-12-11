@@ -13,7 +13,9 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { z } from 'zod';
+import { useErrorText } from '../../../lib/useErrorText';
 import { Button, Checkbox, Field, FormCard, Header, Screen, Text } from '../../../ui';
+import { useSendOtp, useVerifyOtp } from '../../auth';
 import { CountryConfirmCard } from '../components/CountryConfirmCard';
 import { ReturnToCard } from '../components/ReturnToCard';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
@@ -42,8 +44,9 @@ const signUpFormSchema = z
 type SignUpForm = z.input<typeof signUpFormSchema>;
 
 /**
- * R2 · Crear cuenta. Por ahora sin servidor (tarea 3): «Mandarme el código» solo muestra las
- * casillas y «Continuar» lleva a «Así funciona». La tarea 6 conecta los dos con la API.
+ * R2 · Crear cuenta. Pide el código a la API y, al continuar, lo verifica y crea la cuenta con
+ * nombre, apellido, país, 18+ y términos (tarea 6). El servidor vuelve a comprobarlo todo.
+ * En modo demo vale cualquier código menos 111111.
  */
 export function SignUpScreen() {
   const { t } = useTranslation('onboarding');
@@ -55,6 +58,11 @@ export function SignUpScreen() {
   const confirmCountry = useCountryChoice((s) => s.confirm);
   const [channel, setChannel] = useState<OtpChannel>('whatsapp');
   const [sendCount, setSendCount] = useState(0);
+  // Número al que se mandó el último código: si la persona lo cambia, hay que pedir otro.
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const send = useSendOtp();
+  const verify = useVerifyOtp();
+  const errorText = useErrorText();
 
   const { control, setValue, formState, handleSubmit } = useForm<SignUpForm>({
     resolver: zodResolver(signUpFormSchema),
@@ -80,7 +88,7 @@ export function SignUpScreen() {
   const detectedCode = phoneE164 ? detectCountry(phoneE164) : undefined;
   const suggested = findCountry(detectedCode);
   const dialCountry = confirmed ?? suggested ?? DEFAULT_COUNTRY;
-  const codeSent = sendCount > 0;
+  const codeSent = sendCount > 0 && sentTo !== null && sentTo === phoneE164;
   const bothChecked = isAdult && acceptsTerms;
   // El país sale del número o lo eligió la persona; si es uno donde no estamos, no se sigue.
   const countryReady = confirmed?.active === true;
@@ -93,15 +101,41 @@ export function SignUpScreen() {
     router.push({ pathname: '/pais', params: { current: dialCountry.code } });
 
   const sendCode = () => {
-    // Tarea 6: aquí se pide el código a la API (POST /api/auth/phone-number/send-otp).
-    setValue('code', '', { shouldValidate: true });
-    setSendCount((n) => n + 1);
+    if (!phoneE164) return;
+    verify.reset();
+    send.mutate(
+      { phoneE164, channel },
+      {
+        onSuccess: () => {
+          setSentTo(phoneE164);
+          setValue('code', '', { shouldValidate: true });
+          setSendCount((n) => n + 1);
+        },
+      },
+    );
   };
 
-  const submit = handleSubmit(() => {
-    // Tarea 6: aquí se verifica el código y se crea la cuenta en la API.
-    // R3 se ve una vez (Alan) y luego «Empezar» lleva al trabajo, si venía de uno.
-    router.replace({ pathname: '/asi-funciona', params: back ? { returnTo: back.path } : {} });
+  const submit = handleSubmit((form) => {
+    if (!phoneE164 || !confirmed) return;
+    verify.mutate(
+      {
+        phoneE164,
+        code: form.code,
+        signUp: {
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
+          countryCode: confirmed.code,
+        },
+      },
+      {
+        // R3 se ve una vez (Alan) y luego «Empezar» lleva al trabajo, si venía de uno.
+        onSuccess: () =>
+          router.replace({
+            pathname: '/asi-funciona',
+            params: back ? { returnTo: back.path } : {},
+          }),
+      },
+    );
   });
 
   return (
@@ -195,8 +229,14 @@ export function SignUpScreen() {
               codeSent={codeSent}
               sendCount={sendCount}
               onSendCode={sendCode}
+              sending={send.isPending}
+              sendError={errorText(send.error)}
               code={code}
-              onChangeCode={(value) => setValue('code', value, { shouldValidate: true })}
+              onChangeCode={(value) => {
+                setValue('code', value, { shouldValidate: true });
+                if (verify.error) verify.reset();
+              }}
+              codeError={errorText(verify.error)}
             />
           )}
         />
@@ -259,6 +299,7 @@ export function SignUpScreen() {
       <Button
         label={t('signUp.continue')}
         disabled={!formState.isValid || !codeSent || !countryReady}
+        loading={verify.isPending}
         onPress={() => void submit()}
       />
     </Screen>

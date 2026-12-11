@@ -2,6 +2,7 @@ import '../global.css';
 import '../src/lib/i18n';
 import { Stack } from 'expo-router';
 import { ROOT_INITIAL_ROUTE } from '../src/lib/navigation';
+import { DataProvider } from '../src/lib/query';
 import { ThemeProvider, useTheme } from '../src/theme';
 
 // La app siempre arranca en la entrada, aunque Expo Go la abra con una dirección rara.
@@ -14,11 +15,13 @@ function RootStack() {
   );
 }
 
-/** Raíz de la app: tema e idioma. Query, sesión, Sentry y PostHog se suman en sus fases. */
+/** Raíz de la app: tema, idioma, datos de la API y sesión. Sentry y PostHog llegan después. */
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <RootStack />
+      <DataProvider>
+        <RootStack />
+      </DataProvider>
     </ThemeProvider>
   );
 }

@@ -4,7 +4,7 @@ import { describe, expect, it } from '@jest/globals';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { ThemeProvider } from '../../../theme';
+import { TestProviders } from '../../../test-utils';
 import { WelcomeScreen } from './WelcomeScreen';
 import { WipScreen } from './WipScreen';
 
@@ -20,7 +20,7 @@ function renderApp(preference: ThemePref = 'light') {
   return renderRouter(ROUTES, {
     initialUrl: '/',
     wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider initialPreference={preference}>{children}</ThemeProvider>
+      <TestProviders preference={preference}>{children}</TestProviders>
     ),
   });
 }
