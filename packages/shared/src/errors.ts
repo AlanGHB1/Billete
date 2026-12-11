@@ -21,6 +21,21 @@ export const ERRORS = {
   IDEMPOTENCY_KEY_MISMATCH: { httpStatus: 422, userMessageKey: 'errors:idempotency_key_mismatch' },
   /** El cuerpo de la petición pasa el límite. Los archivos van a Storage con URL firmada. */
   PAYLOAD_TOO_LARGE: { httpStatus: 413, userMessageKey: 'errors:payload_too_large' },
+  // Login con teléfono (Fase 2, CLAUDE.md §7).
+  /** El código no coincide. No dice si el número tiene cuenta. */
+  OTP_INVALID: { httpStatus: 400, userMessageKey: 'errors:otp_invalid' },
+  /** Pasaron los 5 minutos del código. */
+  OTP_EXPIRED: { httpStatus: 400, userMessageKey: 'errors:otp_expired' },
+  /** 5 intentos fallidos con el mismo código: hay que pedir otro. */
+  OTP_TOO_MANY_ATTEMPTS: { httpStatus: 429, userMessageKey: 'errors:otp_too_many_attempts' },
+  /** Menos de 30 s desde el último código a ese número. */
+  OTP_RESEND_TOO_SOON: { httpStatus: 429, userMessageKey: 'errors:otp_resend_too_soon' },
+  /** Falta marcar 18+ o los términos. */
+  TERMS_NOT_ACCEPTED: { httpStatus: 400, userMessageKey: 'errors:terms_not_accepted' },
+  /** El país no está activo (decisión de Alan: «todavía no estamos en tu país»). */
+  COUNTRY_NOT_AVAILABLE: { httpStatus: 403, userMessageKey: 'errors:country_not_available' },
+  /** «Entrar» con un número sin cuenta. Solo se responde **después** de acertar el código. */
+  NEEDS_SIGN_UP: { httpStatus: 404, userMessageKey: 'errors:needs_sign_up' },
   RATE_LIMITED: { httpStatus: 429, userMessageKey: 'errors:rate_limited' },
   INTERNAL_ERROR: { httpStatus: 500, userMessageKey: 'errors:internal_error' },
 } as const satisfies Record<string, { httpStatus: number; userMessageKey: `errors:${string}` }>;
