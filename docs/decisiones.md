@@ -31,6 +31,21 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · Servidor del login con Better Auth (probado con base en memoria)
+
+- **Decisión:** el login vive en un paquete nuevo, `packages/auth` (previsto en CLAUDE.md §3), con Better Auth **1.7.30 fijada exacta**. Lo usa la API y lo podrá usar el panel (fase 5). Teléfono + código de 6 dígitos, sesión por `Authorization: Bearer` de **60 días** que se renueva una vez al día con el uso (Alan, preguntas 10 y 12: varias sesiones a la vez).
+- **Decisión:** **sin correo**. Better Auth pide correo en sus tipos, pero se probó (test con PGlite) que acepta crear la cuenta con `email` vacío. Así `users.email` sigue siendo opcional y no hay correos inventados. Alternativa descartada: un correo técnico `<id>@sin-correo.invalid`.
+- **Decisión:** el canal (WhatsApp o SMS) viaja en la cabecera `x-otp-channel`, porque `send-otp` no admite campos extra en el cuerpo. «Entrar» manda `x-auth-intent: login`: si el número no tiene cuenta, responde `NEEDS_SIGN_UP` **solo después de acertar el código**, así nadie puede averiguar qué números están registrados.
+- **Decisión:** el último control al crear la cuenta lo hace el servidor (`databaseHooks.user.create.before`): nombre y apellido válidos, país **activo** (si no, `COUNTRY_NOT_AVAILABLE`), 18+ marcado y términos `2026-12-v1` (si no, `TERMS_NOT_ACCEPTED`). Compone `name = "nombre apellido"` y pone la fecha de aceptación.
+- **Decisión — límites:** 20 códigos por IP y hora (regla de Better Auth, guardada en la base para que sobreviva a reinicios), 5 por número y hora y 30 s entre envíos (nuestros, con la tabla `otp_requests`, que guarda **hashes HMAC**, nunca el número ni la IP), 5 intentos por código y caducidad de 5 minutos. Al pasarse, `RATE_LIMITED` u `OTP_RESEND_TOO_SOON` con `Retry-After`.
+- **Decisión:** los errores de Better Auth se traducen a nuestra forma `{ error: { code, message } }` y a nuestros códigos (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`…). Su mensaje en inglés no se reenvía.
+- **Decisión:** **no** se acepta el código `000000` en desarrollo (el plan lo proponía). Haría falta reemplazar la verificación de Better Auth (intentos y caducidad), lo que es menos seguro. En local, el código de verdad sale en la consola de la API con el número enmascarado (`+58••••••••34`).
+- **Decisión:** sin `DATABASE_URL`, la API arranca en local con una **base en memoria** (PGlite, con migraciones y seed base): se puede probar el login sin claves de Supabase. En producción son obligatorias `DATABASE_URL`, `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL`, y la API **no arranca** mientras `OTP_PROVIDER` sea `console` (falta el proveedor real, CLAUDE.md §17).
+- **Decisión:** nuevas rutas `GET /health/ready` (comprueba la base) y `GET /v1/countries` (países activos con su prefijo y cómo se cobra, para R2 y R2f en la tarea 6).
+- **Riesgo aceptado:** Better Auth 1.7.30 guarda el código sin cifrar en `verifications` durante como mucho 5 minutos (tabla con RLS que solo lee la API). Se revisa cuando salga la opción de guardarlo cifrado.
+- **Pendiente:** aplicar la migración `0003_auth_tables` en Supabase necesita las claves y el OK de Alan. No se tocó Supabase.
+- **Alternativas:** endpoints propios que llamen a Better Auth por dentro (se saltarían su límite por IP); guardar los límites en memoria (se pierden al reiniciar y no se comparten entre servidores).
+
 ## 2026-12-11 · Pantallas de entrada (R2, R2b, R2c, R2f, R3) sin servidor
 
 - **Decisión:** las cinco pantallas se construyen ya, con el mismo orden y los mismos textos que el mapa, pero **sin red**: «Mandarme el código» solo muestra las casillas y «Continuar»/«Entrar» avanzan. La tarea 6 las conecta con la API (están marcadas con `Tarea 6:` en el código).
