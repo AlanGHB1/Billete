@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 import { ROOT_INITIAL_ROUTE } from '../../../lib/navigation';
-import { ThemeProvider } from '../../../theme';
+import { TestProviders } from '../../../test-utils';
 import { GuestBrowseScreen } from './GuestBrowseScreen';
 import { WelcomeScreen } from './WelcomeScreen';
 
@@ -21,9 +21,7 @@ const ROUTES = {
 function renderApp(initialUrl: string) {
   return renderRouter(ROUTES, {
     initialUrl,
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider initialPreference="light">{children}</ThemeProvider>
-    ),
+    wrapper: ({ children }: { children: ReactNode }) => <TestProviders>{children}</TestProviders>,
   });
 }
 

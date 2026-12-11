@@ -1,8 +1,9 @@
 import '../../../lib/i18n';
 import { beforeEach, describe, expect, it } from '@jest/globals';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
-import { ThemeProvider } from '../../../theme';
+import { TestProviders } from '../../../test-utils';
+import { useSession } from '../../../lib/session';
 import { useCountryChoice } from '../countries';
 import { CountryScreen } from './CountryScreen';
 import { HowItWorksScreen } from './HowItWorksScreen';
@@ -30,9 +31,7 @@ const ROUTES = {
 function renderApp(initialUrl: string) {
   return renderRouter(ROUTES, {
     initialUrl,
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider initialPreference="light">{children}</ThemeProvider>
-    ),
+    wrapper: ({ children }: { children: ReactNode }) => <TestProviders>{children}</TestProviders>,
   });
 }
 
@@ -93,6 +92,7 @@ describe('Crear cuenta (R2)', () => {
     await press('button', 'Sí, vivo aquí');
     await press('radio', 'SMS');
     await press('button', 'Mandarme el código');
+    await screen.findByLabelText('Código que te llegó por mensaje');
     expect(
       screen.getByText('Te lo mandamos por SMS. Puede tardar unos segundos.'),
     ).toBeOnTheScreen();
@@ -105,7 +105,7 @@ describe('Crear cuenta (R2)', () => {
     expect(continueButton()).toBeEnabled();
 
     await fireEvent.press(continueButton());
-    expect(app.getPathname()).toBe('/asi-funciona');
+    await waitFor(() => expect(app.getPathname()).toBe('/asi-funciona'));
     expect(screen.getByRole('header', { name: 'Así funciona' })).toBeOnTheScreen();
   });
 
@@ -113,6 +113,7 @@ describe('Crear cuenta (R2)', () => {
     await renderApp('/crear-cuenta');
     await typePhone('412 555 0134');
     await press('button', 'Mandarme el código');
+    await screen.findByLabelText('Código que te llegó por mensaje');
     await typePhone('412 555 0135');
     expect(screen.getByRole('button', { name: 'Mandarme el código' })).toBeEnabled();
     expect(screen.queryByLabelText('Código que te llegó por mensaje')).toBeNull();
@@ -122,7 +123,7 @@ describe('Crear cuenta (R2)', () => {
     const app = await renderApp('/crear-cuenta');
     await typePhone('412 555 0134');
     await press('button', 'No, cambiar');
-    expect(app.getPathname()).toBe('/pais');
+    await waitFor(() => expect(app.getPathname()).toBe('/pais'));
     expect(screen.getByRole('header', { name: '¿En qué país vives?' })).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'Venezuela, prefijo +58' })).toBeChecked();
     expect(screen.getByText('Binance')).toBeOnTheScreen();
@@ -132,7 +133,7 @@ describe('Crear cuenta (R2)', () => {
     expect(screen.queryByText('Binance')).toBeNull();
     await press('button', 'Listo');
 
-    expect(app.getPathname()).toBe('/crear-cuenta');
+    await waitFor(() => expect(app.getPathname()).toBe('/crear-cuenta'));
     // El prefijo cambia y el número se lee como de ese país.
     expect(
       screen.getByRole('button', { name: 'Prefijo +1, Estados Unidos. Cambiar país' }),
@@ -166,7 +167,7 @@ describe('Crear cuenta (R2)', () => {
     expect(screen.getByText(/Todavía no estamos en España/)).toBeOnTheScreen();
     await press('button', 'Listo');
 
-    expect(app.getPathname()).toBe('/crear-cuenta');
+    await waitFor(() => expect(app.getPathname()).toBe('/crear-cuenta'));
     expect(
       screen.getByRole('button', { name: 'Prefijo +34, España. Cambiar país' }),
     ).toBeOnTheScreen();
@@ -180,11 +181,11 @@ describe('Crear cuenta (R2)', () => {
   it('el enlace «Términos» abre el resumen y «Entendido» vuelve', async () => {
     const app = await renderApp('/crear-cuenta');
     await fireEvent.press(screen.getByText('Términos'));
-    expect(app.getPathname()).toBe('/terminos');
+    await waitFor(() => expect(app.getPathname()).toBe('/terminos'));
     expect(screen.getByText('Tienes 18 años o más')).toBeOnTheScreen();
     expect(screen.getByText('No vendemos tus datos')).toBeOnTheScreen();
     await press('button', 'Entendido');
-    expect(app.getPathname()).toBe('/crear-cuenta');
+    await waitFor(() => expect(app.getPathname()).toBe('/crear-cuenta'));
   });
 
   it('llega con el número ya escrito si viene de Entrar', async () => {
@@ -201,20 +202,21 @@ describe('Entrar (R2b)', () => {
 
     await typePhone('412 555 0134');
     await press('button', 'Mandarme el código');
+    await screen.findByLabelText('Código que te llegó por mensaje');
     await typeCode('12345');
     expect(enter()).toBeDisabled();
     await typeCode('123456');
     expect(enter()).toBeEnabled();
 
     await fireEvent.press(enter());
-    expect(app.getPathname()).toBe('/inicio');
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
   });
 
   it('«No tengo cuenta · Crear una» lleva a Crear cuenta con el número escrito', async () => {
     const app = await renderApp('/entrar');
     await typePhone('412 555 0134');
     await press('button', 'No tengo cuenta · Crear una');
-    expect(app.getPathname()).toBe('/crear-cuenta');
+    await waitFor(() => expect(app.getPathname()).toBe('/crear-cuenta'));
     expect(screen.getByLabelText('Tu teléfono')).toHaveDisplayValue('412 555 0134');
   });
 
@@ -222,9 +224,34 @@ describe('Entrar (R2b)', () => {
     const app = await renderApp('/entrar');
     await typePhone('412 555 0134');
     await press('button', 'Mandarme el código');
+    await screen.findByLabelText('Código que te llegó por mensaje');
     await press('link', /Cambiaste de número/);
-    expect(app.getPathname()).toBe('/recuperar');
+    await waitFor(() => expect(app.getPathname()).toBe('/recuperar'));
     expect(screen.getByRole('header', { name: '¿Cambiaste de número?' })).toBeOnTheScreen();
+  });
+
+  it('un código incorrecto muestra qué pasó y no entra (demo: 111111)', async () => {
+    const app = await renderApp('/entrar');
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    await screen.findByLabelText('Código que te llegó por mensaje');
+    await typeCode('111111');
+    await press('button', 'Entrar');
+    expect(
+      await screen.findByText('Ese código no es correcto. Revísalo e inténtalo otra vez.'),
+    ).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/entrar');
+    expect(useSession.getState().status).toBe('signedOut');
+  });
+
+  it('al entrar guarda la sesión', async () => {
+    await renderApp('/entrar');
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    await screen.findByLabelText('Código que te llegó por mensaje');
+    await typeCode('123456');
+    await press('button', 'Entrar');
+    await waitFor(() => expect(useSession.getState().status).toBe('signedIn'));
   });
 });
 
@@ -251,7 +278,7 @@ describe('¿Cambiaste de número? (R2d y R2e)', () => {
     await press('radio', /Con mi TikTok/);
     await fireEvent.press(continueButton());
 
-    expect(app.getPathname()).toBe('/recuperar/confirmar');
+    await waitFor(() => expect(app.getPathname()).toBe('/recuperar/confirmar'));
     expect(screen.getByRole('header', { name: 'Confirma tu número nuevo' })).toBeOnTheScreen();
     expect(screen.getByText('+58 414 5550134')).toBeOnTheScreen();
     expect(screen.getByText('Confirmaremos que eres tú con tu TikTok.')).toBeOnTheScreen();
@@ -260,28 +287,29 @@ describe('¿Cambiaste de número? (R2d y R2e)', () => {
 
     await press('radio', 'SMS');
     await press('button', 'Mandarme el código');
+    await screen.findByLabelText('Código que te llegó por mensaje');
     await typeCode('123456');
     expect(confirm()).toBeEnabled();
     await fireEvent.press(confirm());
-    expect(app.getPathname()).toBe('/inicio');
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
   });
 
   it('el prefijo abre la hoja de país con el título de recuperar', async () => {
     const app = await renderApp('/recuperar');
     await press('button', 'Prefijo +58, Venezuela. Cambiar país');
-    expect(app.getPathname()).toBe('/pais');
+    await waitFor(() => expect(app.getPathname()).toBe('/pais'));
     expect(screen.getByText('Recuperar cuenta')).toBeOnTheScreen();
   });
 
   it('«No tengo ninguno de los dos» lleva a Escríbenos', async () => {
     const app = await renderApp('/recuperar');
     await press('link', /No tengo ninguno de los dos/);
-    expect(app.getPathname()).toBe('/ayuda/escribenos');
+    await waitFor(() => expect(app.getPathname()).toBe('/ayuda/escribenos'));
   });
 
   it('R2e sin número válido vuelve a R2d', async () => {
     const app = await renderApp('/recuperar/confirmar?phone=hola&method=tiktok');
-    expect(app.getPathname()).toBe('/recuperar');
+    await waitFor(() => expect(app.getPathname()).toBe('/recuperar'));
   });
 });
 
@@ -294,7 +322,7 @@ describe('Así funciona (R3)', () => {
     expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
 
     await press('button', 'Empezar');
-    expect(app.getPathname()).toBe('/inicio');
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
   });
 
   it('desde Ayuda lleva «Atrás»', async () => {
