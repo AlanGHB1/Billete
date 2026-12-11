@@ -35,5 +35,28 @@
     "filterClips": "Recortar videos",
     "filterEdit": "Editar videos",
     "typeSample": "Hola, María"
+  },
+  "formTitle": "Formulario",
+  "form": {
+    "name": "Tu nombre",
+    "namePlaceholder": "María",
+    "nameError": "Escribe tu nombre.",
+    "phone": "Tu teléfono",
+    "dialCode": "Prefijo {{code}}, cambiar país",
+    "channel": "¿Por dónde te mandamos el código?",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "code": "Código que te llegó por mensaje",
+    "codeProgress": "{{typed}} de {{total}} dígitos",
+    "resend": "Mandar el código otra vez",
+    "resendWaiting": "Mandar el código otra vez ({{time}})",
+    "adult": "Tengo 18 años o más",
+    "terms": "Acepto los Términos y la Política de privacidad",
+    "termsBefore": "Acepto los ",
+    "termsLink": "Términos",
+    "termsMiddle": " y la ",
+    "privacyLink": "Política de privacidad",
+    "or": "o",
+    "sheet": "Términos y privacidad"
   }
 }

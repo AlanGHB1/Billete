@@ -1,0 +1,114 @@
+import type { Palette } from '@billete/ui-tokens';
+import type { ReactNode } from 'react';
+import Svg, { Path } from 'react-native-svg';
+import { useTheme } from '../../theme';
+
+export interface IconProps {
+  /** Lado en pt. */
+  size?: number;
+  /** Color de la paleta (nunca un hex suelto). */
+  color?: keyof Palette;
+}
+
+/**
+ * Iconos SVG de trazo, en una caja de 24 × 24 (CLAUDE.md §5: iconos SVG, sin emojis).
+ * Son decorativos: quien los usa pone el texto o el `accessibilityLabel`.
+ */
+function StrokeIcon({
+  size = 24,
+  color = 'text',
+  children,
+}: IconProps & { children: (stroke: string) => ReactNode }) {
+  const { palette } = useTheme();
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {children(palette[color])}
+    </Svg>
+  );
+}
+
+const STROKE = { strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+
+/** «‹» del botón Atrás. */
+export function ArrowLeft(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>{(s) => <Path d="M15 5l-7 7 7 7" stroke={s} {...STROKE} />}</StrokeIcon>
+  );
+}
+
+/** «✕» del botón Cerrar. */
+export function Close(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => <Path d="M6 6l12 12M18 6L6 18" stroke={s} {...STROKE} />}
+    </StrokeIcon>
+  );
+}
+
+/** «✓» de una casilla marcada o de una opción elegida. */
+export function Check(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={s} {...STROKE} />}
+    </StrokeIcon>
+  );
+}
+
+/** «⌄» de un selector que se abre (prefijo del teléfono). */
+export function ChevronDown(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>{(s) => <Path d="M7 10l5 5 5-5" stroke={s} {...STROKE} />}</StrokeIcon>
+  );
+}
+
+/** Burbuja de chat: el código por WhatsApp. */
+export function ChatBubble(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M12 4c4.6 0 8 3 8 7s-3.4 7-8 7c-1 0-2-.1-2.9-.4L5 19l1.1-3.3C4.8 14.4 4 12.8 4 11c0-4 3.4-7 8-7z"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Sobre de mensaje: el código por SMS. */
+export function Message(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M4 7a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7zm0 .5l8 5.5 8-5.5"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Candado: algo que necesita cuenta (S0b) o un dato protegido. */
+export function Lock(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M7 11V8a5 5 0 0110 0v3M6 11h12a1 1 0 011 1v7a1 1 0 01-1 1H6a1 1 0 01-1-1v-7a1 1 0 011-1z"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
