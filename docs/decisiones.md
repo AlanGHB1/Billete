@@ -31,6 +31,14 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · «Solo mirar» (S0a–S0d) y volver al trabajo
+
+- **Decisión:** S0b «Solo estás mirando» es una hoja (`formSheet`), como en el mapa, con candado en lila de selección (el mapa usaba el azul antiguo). «Crear mi cuenta» y «Ya tengo cuenta» abren R2 y R2b con dos parámetros: `returnTo` (la ruta del trabajo) y `returnLabel` (su nombre). Arriba del formulario aparece «Después te llevamos a · <trabajo>» (S0c, S0d).
+- **Decisión:** al crear la cuenta desde S0c se pasa **por R3 «Así funciona»** (Alan: se ve una vez) y su «Empezar» lleva al trabajo. El mapa iba directo al trabajo; así nadie se salta R3. Al **entrar** (S0d) se va directo al trabajo.
+- **Decisión (seguridad):** `returnTo` solo acepta rutas internas de la app (`/trabajo/123`). Una dirección de fuera (`https://…`, `//…`, `javascript:`) se ignora y se va a Inicio. Así un enlace fabricado no puede sacar a nadie de la app.
+- **Provisional:** S0a todavía no lista trabajos (llegan con la fase 3 y la API). Muestra uno de ejemplo con el nombre del mapa («Streamer de Warzone») para probar el recorrido, y el detalle del trabajo es una pantalla provisional.
+- **Alternativas:** guardar el destino en un estado global (se pierde si se cierra la app y no se puede probar con un enlace); ir directo al trabajo tras crear la cuenta (contradice «R3 una vez»).
+
 ## 2026-12-11 · Servidor del login con Better Auth (probado con base en memoria)
 
 - **Decisión:** el login vive en un paquete nuevo, `packages/auth` (previsto en CLAUDE.md §3), con Better Auth **1.7.30 fijada exacta**. Lo usa la API y lo podrá usar el panel (fase 5). Teléfono + código de 6 dígitos, sesión por `Authorization: Bearer` de **60 días** que se renueva una vez al día con el uso (Alan, preguntas 10 y 12: varias sesiones a la vez).

@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { safeReturnTo } from '../returnTo';
 import {
   Button,
   cx,
@@ -44,7 +45,7 @@ const STEPS: readonly Step[] = [
 export function HowItWorksScreen() {
   const { t } = useTranslation('onboarding');
   const router = useRouter();
-  const { from } = useLocalSearchParams<{ from?: string }>();
+  const { from, returnTo } = useLocalSearchParams<{ from?: string; returnTo?: string }>();
   const amount = formatMoney(MIN_PAYOUT_CENTS_PROVISIONAL);
 
   return (
@@ -95,8 +96,8 @@ export function HowItWorksScreen() {
 
       <Button
         label={t('howItWorks.start')}
-        // Inicio llega en la fase 3; mientras tanto, una pantalla provisional.
-        onPress={() => router.replace('/inicio')}
+        // Al trabajo del que venía (S0c) o a Inicio, que llega en la fase 3 (hoy provisional).
+        onPress={() => router.replace(safeReturnTo(returnTo) ?? '/inicio')}
       />
     </Screen>
   );

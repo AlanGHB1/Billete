@@ -15,8 +15,10 @@ import { View } from 'react-native';
 import { z } from 'zod';
 import { Button, Checkbox, Field, FormCard, Header, Screen, Text } from '../../../ui';
 import { CountryConfirmCard } from '../components/CountryConfirmCard';
+import { ReturnToCard } from '../components/ReturnToCard';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
 import { DEFAULT_COUNTRY, findActiveCountry, useCountryChoice } from '../countries';
+import { readReturnTo, type ReturnToParams } from '../returnTo';
 
 // Las reglas salen de @billete/shared: las mismas que aplicará la API (CLAUDE.md §0.4).
 const signUpFormSchema = z
@@ -46,7 +48,9 @@ type SignUpForm = z.input<typeof signUpFormSchema>;
 export function SignUpScreen() {
   const { t } = useTranslation('onboarding');
   const router = useRouter();
-  const params = useLocalSearchParams<{ phone?: string }>();
+  const params = useLocalSearchParams<{ phone?: string } & ReturnToParams>();
+  // S0c: viene de «Solo mirar» y al terminar vuelve al trabajo que tocó.
+  const back = readReturnTo(params);
   const confirmedCode = useCountryChoice((s) => s.confirmed);
   const confirmCountry = useCountryChoice((s) => s.confirm);
   const [channel, setChannel] = useState<OtpChannel>('whatsapp');
@@ -96,7 +100,8 @@ export function SignUpScreen() {
 
   const submit = handleSubmit(() => {
     // Tarea 6: aquí se verifica el código y se crea la cuenta en la API.
-    router.replace('/asi-funciona');
+    // R3 se ve una vez (Alan) y luego «Empezar» lleva al trabajo, si venía de uno.
+    router.replace({ pathname: '/asi-funciona', params: back ? { returnTo: back.path } : {} });
   });
 
   return (
@@ -112,6 +117,8 @@ export function SignUpScreen() {
           </Text>
         </View>
       </View>
+
+      {back ? <ReturnToCard label={back.label} /> : null}
 
       <FormCard>
         <Controller

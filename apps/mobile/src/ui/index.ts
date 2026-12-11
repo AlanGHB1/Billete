@@ -11,6 +11,7 @@ export { Header, type HeaderProps } from './Header';
 export { IconButton, type IconButtonProps } from './IconButton';
 export {
   ArrowLeft,
+  ArrowRight,
   ChatBubble,
   Check,
   ChevronDown,
