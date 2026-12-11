@@ -15,8 +15,11 @@ export {
   Check,
   ChevronDown,
   Close,
+  Dollar,
   Lock,
   Message,
+  Search,
+  Smartphone,
   type IconProps,
 } from './icons';
 export { ChevronRight } from './icons/ChevronRight';

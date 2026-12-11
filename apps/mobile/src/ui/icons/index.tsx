@@ -112,3 +112,48 @@ export function Lock(props: IconProps) {
     </StrokeIcon>
   );
 }
+
+/** Lupa: buscar o elegir un trabajo (R3, paso 1). */
+export function Search(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Móvil: publicar el video (R3, paso 2). */
+export function Smartphone(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M8 3h8a1.5 1.5 0 011.5 1.5v15A1.5 1.5 0 0116 21H8a1.5 1.5 0 01-1.5-1.5v-15A1.5 1.5 0 018 3zM11 17.5h2"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Dólar: cobrar (R3, paso 3). */
+export function Dollar(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M12 3v18M16.5 7.5c-.7-1.3-2.3-2-4.5-2-2.6 0-4.3 1.3-4.3 3.1 0 4.4 9 2.4 9 6.8 0 1.9-1.9 3.1-4.7 3.1-2.3 0-4-.8-4.8-2.2"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}

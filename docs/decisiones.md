@@ -31,6 +31,20 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · Pantallas de entrada (R2, R2b, R2c, R2f, R3) sin servidor
+
+- **Decisión:** las cinco pantallas se construyen ya, con el mismo orden y los mismos textos que el mapa, pero **sin red**: «Mandarme el código» solo muestra las casillas y «Continuar»/«Entrar» avanzan. La tarea 6 las conecta con la API (están marcadas con `Tarea 6:` en el código).
+- **Decisión:** R2 lleva **nombre y apellido** en dos campos (Alan, pregunta 19), y el formulario usa React Hook Form + Zod con las reglas de `@billete/shared` (las mismas que usará la API).
+- **Decisión:** el país se **deduce del número** y solo se confirma («¿Vives en Venezuela?»). Si el número es de un país donde no estamos: «Todavía no estamos en tu país» y no se puede seguir. «Continuar» necesita el país confirmado. La lista de países (VE, EE. UU.) y cómo se cobra en cada uno se copió del seed base y es **provisional**: en la tarea 6 la da `GET /v1/countries`.
+- **Decisión:** el país elegido en la hoja R2f se comparte con R2 mediante un estado de interfaz (Zustand), no en la dirección: son dos pantallas distintas y el valor solo vive mientras la app está abierta.
+- **Decisión:** se ocultan hasta su momento: Apple y Google con su «o» (tarea 8, Alan: al final), los enlaces «Leer los Términos completos» (aún no hay URL de la versión 2026-12-v1), el video de 30 s y «Haz el recorrido» de R3 (fase 9), y «¿Cambiaste de número?» lleva a una pantalla provisional.
+- **Decisión:** R3 dice «Lo retiras desde $10.00» (Alan: mínimo $10; el mapa decía $5), calculado con `formatMoney(1000)`. Provisional hasta que lo dé la API.
+- **Decisión:** las fichas de los iconos de R3 usan tonos Luma (el mapa tenía azul, morado y verde del diseño antiguo): lila de selección con el icono en color de enlace para «Elige» y «Publica», y verde suave del dinero para «Cobra», que sí es dinero.
+- **Decisión:** R3 no lleva «Atrás» cuando llega de Crear cuenta (volver al formulario ya no tiene sentido); sí lo lleva con `?from=help`, para cuando se abra desde Ayuda (fase 8).
+- **Decisión:** R2c (Términos) es una pantalla normal con «Atrás», como en el mapa; R2f (País) es una hoja (`formSheet`).
+- **Decisión:** la tarea 4 (reglas compartidas) se hizo antes que la 3, porque R2 necesita `normalizePhone` y `detectCountry`.
+- **Alternativas:** esperar al servidor para construir las pantallas (retrasa ver el flujo en el móvil); mostrar los 8 países del mapa apagados (confunde: no se pueden elegir).
+
 ## 2026-12-11 · Componentes del formulario y selector WhatsApp/SMS
 
 - **Decisión:** el mapa no dibuja cómo se elige el canal del código. Se propone `ChannelPicker`, aprobado por Alan (pregunta 14 del test): dos botones iguales, «WhatsApp» y «SMS», debajo de «Tu teléfono», con el mismo alto y radio que los campos (54 pt, radio 14). El elegido va en el color de acción, como las fichas.
