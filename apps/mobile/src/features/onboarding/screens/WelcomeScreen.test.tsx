@@ -3,6 +3,7 @@ import type { ThemePref } from '@billete/shared';
 import { describe, expect, it } from '@jest/globals';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { ThemeProvider } from '../../../theme';
 import { WelcomeScreen } from './WelcomeScreen';
 import { WipScreen } from './WipScreen';
@@ -72,10 +73,14 @@ describe('WelcomeScreen (R1)', () => {
     expect(screen.getByRole('header', { name: 'Gana dinero con tus videos' })).toBeOnTheScreen();
   });
 
-  it('va centrada y conserva el rebote suave de las demás pantallas', async () => {
+  it('mide justo lo que la pantalla (nada escondido abajo) y conserva el rebote', async () => {
     await renderApp();
     const scroll = screen.getByTestId('screen-scroll');
-    expect(scroll.props.alwaysBounceVertical).not.toBe(false);
-    expect(scroll.props.bounces).not.toBe(false);
+    await fireEvent(scroll, 'layout', { nativeEvent: { layout: { height: 700 } } });
+    const { contentContainerStyle } = screen.getByTestId('screen-scroll').props as {
+      contentContainerStyle: StyleProp<ViewStyle>;
+    };
+    expect(StyleSheet.flatten(contentContainerStyle).height).toBe(700);
+    expect(screen.getByTestId('screen-scroll').props.alwaysBounceVertical).toBe(true);
   });
 });
