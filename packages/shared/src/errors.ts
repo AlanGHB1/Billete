@@ -36,6 +36,35 @@ export const ERRORS = {
   COUNTRY_NOT_AVAILABLE: { httpStatus: 403, userMessageKey: 'errors:country_not_available' },
   /** «Entrar» con un número sin cuenta. Solo se responde **después** de acertar el código. */
   NEEDS_SIGN_UP: { httpStatus: 404, userMessageKey: 'errors:needs_sign_up' },
+  // Dinero y retiros (fases 6 y 7).
+  /** La misma `Idempotency-Key` todavía se está procesando (la app reintentó muy rápido). */
+  IDEMPOTENCY_KEY_IN_PROGRESS: {
+    httpStatus: 409,
+    userMessageKey: 'errors:idempotency_key_in_progress',
+  },
+  /** Retirar pide antes «Tus datos» (S5a) verificados. */
+  KYC_REQUIRED: { httpStatus: 403, userMessageKey: 'errors:kyc_required' },
+  /** El proveedor de verificación no aceptó los datos. */
+  KYC_REJECTED: { httpStatus: 422, userMessageKey: 'errors:kyc_rejected' },
+  /** El monto es menor que el mínimo del método en el país (`min_payout_cents`). */
+  PAYOUT_BELOW_MINIMUM: { httpStatus: 422, userMessageKey: 'errors:payout_below_minimum' },
+  /** El monto es mayor que «Tu dinero». */
+  INSUFFICIENT_FUNDS: { httpStatus: 422, userMessageKey: 'errors:insufficient_funds' },
+  /** Ese método de cobro no está activo en el país de la persona. */
+  PAYOUT_METHOD_NOT_AVAILABLE: {
+    httpStatus: 422,
+    userMessageKey: 'errors:payout_method_not_available',
+  },
+  /** Cambiar o agregar una cuenta para cobrar pide un código por mensaje (CLAUDE.md §13). */
+  VERIFICATION_CODE_REQUIRED: {
+    httpStatus: 403,
+    userMessageKey: 'errors:verification_code_required',
+  },
+  /** Webhook con firma inválida: no viene del proveedor. */
+  WEBHOOK_SIGNATURE_INVALID: {
+    httpStatus: 401,
+    userMessageKey: 'errors:webhook_signature_invalid',
+  },
   RATE_LIMITED: { httpStatus: 429, userMessageKey: 'errors:rate_limited' },
   INTERNAL_ERROR: { httpStatus: 500, userMessageKey: 'errors:internal_error' },
 } as const satisfies Record<string, { httpStatus: number; userMessageKey: `errors:${string}` }>;

@@ -5,4 +5,6 @@ export * from './errors';
 export * from './ids';
 export * from './money';
 export * from './pagination';
+export * from './payouts';
 export * from './states';
+export * from './wallet';
