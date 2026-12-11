@@ -190,7 +190,7 @@ Ledger de **doble entrada**: cada movimiento es una `ledger_transactions` con do
 
   Si una fila ya existe, **no la pisa** (respeta lo cambiado desde el panel).
 
-- **Demo** (`seedDemo`, con `pnpm db:seed`; nunca con `NODE_ENV=production`): los 5 trabajos de S2, María con sus videos de S4, **$22.50** disponibles y **$10.20** en camino, una notificación de cada tipo y un chat con Carlos, el admin de Warzone. No trae retiros ni datos para cobrar porque necesitan cifrado (Fase 7).
+- **Demo** (`seedDemo`, con `pnpm db:seed`; nunca con `NODE_ENV=production`): los 5 trabajos de S2, María con sus videos de S4, **$22.50** disponibles y **$10.20** en camino, una notificación de cada tipo y un chat con Carlos, el admin de Warzone. «[Marca de moda]» pide 1.000 seguidores (S2b) y tiene el código de invitación de ejemplo `MODA-DEMO` (`DEMO_INVITE_CODE`). Los trabajos se crean en orden inverso para que la lista (del más nuevo al más viejo) salga como S2. No trae retiros ni datos para cobrar porque necesitan cifrado (Fase 7).
 
 ## Tests — `packages/db`
 

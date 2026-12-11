@@ -75,6 +75,24 @@ flowchart LR
 - **Las reglas salen de la campaña** (`campaign_rules`): en el ejemplo, vertical, `#WarzoneClips` y mención.
 - **El mapa no dice a dónde lleva S4d** después de «Sí, avísame» o «Ahora no». Propuesta: a S4e.
 
+### Qué pide cada pantalla a la API (Fase 3)
+
+Formas de respuesta en `packages/shared/src/jobs.ts`. Dinero en centavos, calculado por la API.
+
+| Pantalla                           | Petición                                                   | Sesión                 |
+| ---------------------------------- | ---------------------------------------------------------- | ---------------------- |
+| S0a Solo mirar / S2 Trabajos       | `GET /v1/campaigns?category=&cursor=&limit=`               | opcional               |
+| S3 Detalle, S3·lleno, cabecera S2b | `GET /v1/campaigns/:id`                                    | opcional               |
+| S3 «Quiero este trabajo»           | `POST /v1/campaigns/:id/join`                              | sí + `Idempotency-Key` |
+| S2b «Pedir acceso» → S2c           | `POST /v1/campaigns/:id/access-requests` `{ inviteCode? }` | sí + `Idempotency-Key` |
+| S3·lleno «Avísame si se abren…»    | `PUT` / `DELETE /v1/campaigns/:id/slot-alert`              | sí                     |
+| S1 «Tus trabajos»                  | `GET /v1/me/campaigns?cursor=&limit=`                      | sí                     |
+| S1 «Tu siguiente paso»             | `GET /v1/me/next-step`                                     | sí                     |
+
+- **Sin sesión**, las privadas llegan como `{ locked: true, id, visibility: 'private' }`: ni marca ni pago (S0a). Tocarla lleva a S0b con `returnTo`.
+- **Con sesión**, cada trabajo trae `viewer` (`joined`, `access`, `slotAlert`). Una privada sin acceso muestra tarjeta, pago y requisitos, pero `content` (descripción, hashtag, reglas) llega `null`.
+- **El botón de S2/S3 sale de los datos:** `status: 'full'` → «Ver detalles» / «Avísame»; `access: 'none' | 'rejected'` → «Pedir acceso»; `access: 'pending'` → pedido enviado; `joined` → ir a Mi trabajo.
+
 ## 4. Cobra
 
 ```mermaid
