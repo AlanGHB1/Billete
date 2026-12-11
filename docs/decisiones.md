@@ -37,6 +37,12 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-12 · Una sola base para `Idempotency-Key`
+
+- **Decisión:** `apps/api/src/lib/idempotency.ts` es la única implementación (reservar, guardar respuesta, soltar). Encima hay dos formas de usarla: `runIdempotent` (la clave, el dinero y la respuesta en **una** transacción: retiros y cuentas para cobrar) y el middleware `middleware/idempotency.ts` (reserva antes de la ruta y guarda la respuesta 2xx después: Trabajos y videos, cuyos servicios abren su propia transacción). Mismas reglas en las dos: formato de la clave de `@billete/shared` (8–128 caracteres), 24 h, `IDEMPOTENCY_KEY_MISMATCH` y `IDEMPOTENCY_KEY_IN_PROGRESS` (el middleware antes respondía `CONFLICT`). **Motivo:** un solo sitio con las reglas sin perder la garantía transaccional del retiro. **Alternativas:** pasar todo al middleware (el retiro perdería la garantía de «todo o nada»), o pasar todo a `runIdempotent` (obliga a cada servicio a recibir la transacción de fuera).
+
+---
+
 ## 2026-12-12 · camelCase en toda la API
 
 - **Decisión:** todo el JSON de la API (lo que entra y lo que sale) va en camelCase, también Mi dinero, «Tus datos», cuentas para cobrar y retiros (`availableCents`, `payoutAccountId`, `destinationMasked`, `expectedBy`…). Las columnas de la base siguen en snake_case. Se corrigió el ejemplo del CLAUDE.md §11. **Motivo:** una sola convención para la app; Trabajos, países y la paginación (`nextCursor`) ya la usaban. **Alternativas:** snake_case en todo (habría que cambiar Trabajos y la app).
