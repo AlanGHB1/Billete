@@ -1,4 +1,25 @@
 {
+  "GUEST GET /v1/countries": {
+    "items": [
+      {
+        "code": "US",
+        "name": "Estados Unidos",
+        "dialCode": "+1",
+        "payoutMethods": [
+          "paypal"
+        ]
+      },
+      {
+        "code": "VE",
+        "name": "Venezuela",
+        "dialCode": "+58",
+        "payoutMethods": [
+          "paypal",
+          "binance"
+        ]
+      }
+    ]
+  },
   "GET /v1/countries": {
     "items": [
       {
@@ -19,5 +40,1036 @@
         ]
       }
     ]
+  },
+  "GUEST GET /v1/campaigns": {
+    "items": [
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000001",
+        "title": "Streamer de Warzone",
+        "brandName": "[Streamer]",
+        "category": "clip",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 200,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-18T15:00:00.000Z",
+        "daysLeft": 6,
+        "slotsLeft": 63,
+        "slotsTotal": 100,
+        "viewer": null
+      },
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000002",
+        "title": "Noches de Caracas",
+        "brandName": "[Artista]",
+        "category": "edit",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "full",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 150,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-22T15:00:00.000Z",
+        "daysLeft": 10,
+        "slotsLeft": 0,
+        "slotsTotal": 50,
+        "viewer": null
+      },
+      {
+        "locked": true,
+        "id": "00000000-0000-7000-8000-000000000003",
+        "visibility": "private"
+      },
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000004",
+        "title": "Podcast Negocios Locales",
+        "brandName": "[Podcast]",
+        "category": "clip",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 150,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-21T15:00:00.000Z",
+        "daysLeft": 9,
+        "slotsLeft": 88,
+        "slotsTotal": 100,
+        "viewer": null
+      },
+      {
+        "locked": true,
+        "id": "00000000-0000-7000-8000-000000000005",
+        "visibility": "private"
+      }
+    ],
+    "nextCursor": null
+  },
+  "GUEST GET /v1/campaigns?category=clip": {
+    "items": [
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000001",
+        "title": "Streamer de Warzone",
+        "brandName": "[Streamer]",
+        "category": "clip",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 200,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-18T15:00:00.000Z",
+        "daysLeft": 6,
+        "slotsLeft": 63,
+        "slotsTotal": 100,
+        "viewer": null
+      },
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000004",
+        "title": "Podcast Negocios Locales",
+        "brandName": "[Podcast]",
+        "category": "clip",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 150,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-21T15:00:00.000Z",
+        "daysLeft": 9,
+        "slotsLeft": 88,
+        "slotsTotal": 100,
+        "viewer": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "GUEST GET /v1/campaigns?category=edit": {
+    "items": [
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000002",
+        "title": "Noches de Caracas",
+        "brandName": "[Artista]",
+        "category": "edit",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "full",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 150,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-22T15:00:00.000Z",
+        "daysLeft": 10,
+        "slotsLeft": 0,
+        "slotsTotal": 50,
+        "viewer": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "GUEST GET /v1/campaigns?category=fan_page": {
+    "items": [
+      {
+        "locked": true,
+        "id": "00000000-0000-7000-8000-000000000005",
+        "visibility": "private"
+      }
+    ],
+    "nextCursor": null
+  },
+  "GUEST GET /v1/campaigns?category=on_camera": {
+    "items": [
+      {
+        "locked": true,
+        "id": "00000000-0000-7000-8000-000000000003",
+        "visibility": "private"
+      }
+    ],
+    "nextCursor": null
+  },
+  "GUEST GET /v1/campaigns/00000000-0000-7000-8000-000000000005": {
+    "locked": true,
+    "id": "00000000-0000-7000-8000-000000000005",
+    "visibility": "private"
+  },
+  "GUEST GET /v1/campaigns/00000000-0000-7000-8000-000000000004": {
+    "locked": false,
+    "id": "00000000-0000-7000-8000-000000000004",
+    "title": "Podcast Negocios Locales",
+    "brandName": "[Podcast]",
+    "category": "clip",
+    "imageUrl": null,
+    "visibility": "public",
+    "status": "active",
+    "pay": {
+      "model": "per_1k_views",
+      "rateCents": 150,
+      "currency": "USD"
+    },
+    "endsAt": "2026-12-21T15:00:00.000Z",
+    "daysLeft": 9,
+    "slotsLeft": 88,
+    "slotsTotal": 100,
+    "viewer": null,
+    "content": {
+      "description": "Recorta las mejores ideas del episodio y súbelas a TikTok o Instagram.",
+      "requiredHashtag": "#NegociosLocales",
+      "requiredMention": "@podcast",
+      "viewWindowDays": 7,
+      "rules": [
+        {
+          "id": "00000000-0000-7000-8000-000000000006",
+          "kind": "do",
+          "text": "Video vertical, de 15 a 45 segundos."
+        },
+        {
+          "id": "00000000-0000-7000-8000-000000000007",
+          "kind": "do",
+          "text": "Escribe #NegociosLocales y menciona al podcast."
+        },
+        {
+          "id": "00000000-0000-7000-8000-000000000008",
+          "kind": "dont",
+          "text": "No uses música con derechos de autor."
+        }
+      ],
+      "stepsCount": 4
+    },
+    "earningExamples": [
+      {
+        "views": 1000,
+        "earningsCents": 150
+      },
+      {
+        "views": 10000,
+        "earningsCents": 1500
+      },
+      {
+        "views": 50000,
+        "earningsCents": 7500
+      }
+    ],
+    "requirements": []
+  },
+  "GUEST GET /v1/campaigns/00000000-0000-7000-8000-000000000003": {
+    "locked": true,
+    "id": "00000000-0000-7000-8000-000000000003",
+    "visibility": "private"
+  },
+  "GUEST GET /v1/campaigns/00000000-0000-7000-8000-000000000002": {
+    "locked": false,
+    "id": "00000000-0000-7000-8000-000000000002",
+    "title": "Noches de Caracas",
+    "brandName": "[Artista]",
+    "category": "edit",
+    "imageUrl": null,
+    "visibility": "public",
+    "status": "full",
+    "pay": {
+      "model": "per_1k_views",
+      "rateCents": 150,
+      "currency": "USD"
+    },
+    "endsAt": "2026-12-22T15:00:00.000Z",
+    "daysLeft": 10,
+    "slotsLeft": 0,
+    "slotsTotal": 50,
+    "viewer": null,
+    "content": {
+      "description": "Edita un video con la canción nueva y súbelo a TikTok o Instagram.",
+      "requiredHashtag": "#NochesDeCaracas",
+      "requiredMention": "@artista",
+      "viewWindowDays": 7,
+      "rules": [
+        {
+          "id": "00000000-0000-7000-8000-000000000009",
+          "kind": "do",
+          "text": "Video vertical, de 15 a 45 segundos."
+        },
+        {
+          "id": "00000000-0000-7000-8000-00000000000a",
+          "kind": "do",
+          "text": "Escribe #NochesDeCaracas y menciona al artista."
+        },
+        {
+          "id": "00000000-0000-7000-8000-00000000000b",
+          "kind": "dont",
+          "text": "No le pongas otra música encima a la canción."
+        }
+      ],
+      "stepsCount": 0
+    },
+    "earningExamples": [
+      {
+        "views": 1000,
+        "earningsCents": 150
+      },
+      {
+        "views": 10000,
+        "earningsCents": 1500
+      },
+      {
+        "views": 50000,
+        "earningsCents": 7500
+      }
+    ],
+    "requirements": []
+  },
+  "GUEST GET /v1/campaigns/00000000-0000-7000-8000-000000000001": {
+    "locked": false,
+    "id": "00000000-0000-7000-8000-000000000001",
+    "title": "Streamer de Warzone",
+    "brandName": "[Streamer]",
+    "category": "clip",
+    "imageUrl": null,
+    "visibility": "public",
+    "status": "active",
+    "pay": {
+      "model": "per_1k_views",
+      "rateCents": 200,
+      "currency": "USD"
+    },
+    "endsAt": "2026-12-18T15:00:00.000Z",
+    "daysLeft": 6,
+    "slotsLeft": 63,
+    "slotsTotal": 100,
+    "viewer": null,
+    "content": {
+      "description": "Recorta las mejores jugadas del stream y súbelas a TikTok o Instagram.",
+      "requiredHashtag": "#WarzoneClips",
+      "requiredMention": "@streamer",
+      "viewWindowDays": 7,
+      "rules": [
+        {
+          "id": "00000000-0000-7000-8000-00000000000c",
+          "kind": "do",
+          "text": "Video vertical, de 15 a 45 segundos."
+        },
+        {
+          "id": "00000000-0000-7000-8000-00000000000d",
+          "kind": "do",
+          "text": "Escribe #WarzoneClips y menciona al streamer."
+        },
+        {
+          "id": "00000000-0000-7000-8000-00000000000e",
+          "kind": "dont",
+          "text": "No uses música con derechos de autor."
+        }
+      ],
+      "stepsCount": 4
+    },
+    "earningExamples": [
+      {
+        "views": 1000,
+        "earningsCents": 200
+      },
+      {
+        "views": 10000,
+        "earningsCents": 2000
+      },
+      {
+        "views": 50000,
+        "earningsCents": 10000
+      }
+    ],
+    "requirements": []
+  },
+  "GET /v1/campaigns": {
+    "items": [
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000001",
+        "title": "Streamer de Warzone",
+        "brandName": "[Streamer]",
+        "category": "clip",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 200,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-18T15:00:00.000Z",
+        "daysLeft": 6,
+        "slotsLeft": 63,
+        "slotsTotal": 100,
+        "viewer": {
+          "joined": true,
+          "access": "not_needed",
+          "slotAlert": false
+        }
+      },
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000002",
+        "title": "Noches de Caracas",
+        "brandName": "[Artista]",
+        "category": "edit",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "full",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 150,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-22T15:00:00.000Z",
+        "daysLeft": 10,
+        "slotsLeft": 0,
+        "slotsTotal": 50,
+        "viewer": {
+          "joined": false,
+          "access": "not_needed",
+          "slotAlert": false
+        }
+      },
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000003",
+        "title": "[Marca de moda]",
+        "brandName": "[Marca de moda]",
+        "category": "on_camera",
+        "imageUrl": null,
+        "visibility": "private",
+        "status": "active",
+        "pay": {
+          "model": "per_video",
+          "rateCents": 500,
+          "currency": "USD"
+        },
+        "endsAt": "2027-01-01T15:00:00.000Z",
+        "daysLeft": 20,
+        "slotsLeft": 40,
+        "slotsTotal": 100,
+        "viewer": {
+          "joined": false,
+          "access": "none",
+          "slotAlert": false
+        }
+      },
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000004",
+        "title": "Podcast Negocios Locales",
+        "brandName": "[Podcast]",
+        "category": "clip",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 150,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-21T15:00:00.000Z",
+        "daysLeft": 9,
+        "slotsLeft": 88,
+        "slotsTotal": 100,
+        "viewer": {
+          "joined": true,
+          "access": "not_needed",
+          "slotAlert": false
+        }
+      },
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000005",
+        "title": "[Artista urbano]",
+        "brandName": "[Artista urbano]",
+        "category": "fan_page",
+        "imageUrl": null,
+        "visibility": "private",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 180,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-17T15:00:00.000Z",
+        "daysLeft": 5,
+        "slotsLeft": 30,
+        "slotsTotal": 50,
+        "viewer": {
+          "joined": false,
+          "access": "none",
+          "slotAlert": false
+        }
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/campaigns?category=clip": {
+    "items": [
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000001",
+        "title": "Streamer de Warzone",
+        "brandName": "[Streamer]",
+        "category": "clip",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 200,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-18T15:00:00.000Z",
+        "daysLeft": 6,
+        "slotsLeft": 63,
+        "slotsTotal": 100,
+        "viewer": {
+          "joined": true,
+          "access": "not_needed",
+          "slotAlert": false
+        }
+      },
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000004",
+        "title": "Podcast Negocios Locales",
+        "brandName": "[Podcast]",
+        "category": "clip",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 150,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-21T15:00:00.000Z",
+        "daysLeft": 9,
+        "slotsLeft": 88,
+        "slotsTotal": 100,
+        "viewer": {
+          "joined": true,
+          "access": "not_needed",
+          "slotAlert": false
+        }
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/campaigns?category=edit": {
+    "items": [
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000002",
+        "title": "Noches de Caracas",
+        "brandName": "[Artista]",
+        "category": "edit",
+        "imageUrl": null,
+        "visibility": "public",
+        "status": "full",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 150,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-22T15:00:00.000Z",
+        "daysLeft": 10,
+        "slotsLeft": 0,
+        "slotsTotal": 50,
+        "viewer": {
+          "joined": false,
+          "access": "not_needed",
+          "slotAlert": false
+        }
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/campaigns?category=fan_page": {
+    "items": [
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000005",
+        "title": "[Artista urbano]",
+        "brandName": "[Artista urbano]",
+        "category": "fan_page",
+        "imageUrl": null,
+        "visibility": "private",
+        "status": "active",
+        "pay": {
+          "model": "per_1k_views",
+          "rateCents": 180,
+          "currency": "USD"
+        },
+        "endsAt": "2026-12-17T15:00:00.000Z",
+        "daysLeft": 5,
+        "slotsLeft": 30,
+        "slotsTotal": 50,
+        "viewer": {
+          "joined": false,
+          "access": "none",
+          "slotAlert": false
+        }
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/campaigns?category=on_camera": {
+    "items": [
+      {
+        "locked": false,
+        "id": "00000000-0000-7000-8000-000000000003",
+        "title": "[Marca de moda]",
+        "brandName": "[Marca de moda]",
+        "category": "on_camera",
+        "imageUrl": null,
+        "visibility": "private",
+        "status": "active",
+        "pay": {
+          "model": "per_video",
+          "rateCents": 500,
+          "currency": "USD"
+        },
+        "endsAt": "2027-01-01T15:00:00.000Z",
+        "daysLeft": 20,
+        "slotsLeft": 40,
+        "slotsTotal": 100,
+        "viewer": {
+          "joined": false,
+          "access": "none",
+          "slotAlert": false
+        }
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/campaigns/00000000-0000-7000-8000-000000000005": {
+    "locked": false,
+    "id": "00000000-0000-7000-8000-000000000005",
+    "title": "[Artista urbano]",
+    "brandName": "[Artista urbano]",
+    "category": "fan_page",
+    "imageUrl": null,
+    "visibility": "private",
+    "status": "active",
+    "pay": {
+      "model": "per_1k_views",
+      "rateCents": 180,
+      "currency": "USD"
+    },
+    "endsAt": "2026-12-17T15:00:00.000Z",
+    "daysLeft": 5,
+    "slotsLeft": 30,
+    "slotsTotal": 50,
+    "viewer": {
+      "joined": false,
+      "access": "none",
+      "slotAlert": false
+    },
+    "content": null,
+    "earningExamples": [
+      {
+        "views": 1000,
+        "earningsCents": 180
+      },
+      {
+        "views": 10000,
+        "earningsCents": 1800
+      },
+      {
+        "views": 50000,
+        "earningsCents": 9000
+      }
+    ],
+    "requirements": []
+  },
+  "GET /v1/campaigns/00000000-0000-7000-8000-000000000004": {
+    "locked": false,
+    "id": "00000000-0000-7000-8000-000000000004",
+    "title": "Podcast Negocios Locales",
+    "brandName": "[Podcast]",
+    "category": "clip",
+    "imageUrl": null,
+    "visibility": "public",
+    "status": "active",
+    "pay": {
+      "model": "per_1k_views",
+      "rateCents": 150,
+      "currency": "USD"
+    },
+    "endsAt": "2026-12-21T15:00:00.000Z",
+    "daysLeft": 9,
+    "slotsLeft": 88,
+    "slotsTotal": 100,
+    "viewer": {
+      "joined": true,
+      "access": "not_needed",
+      "slotAlert": false
+    },
+    "content": {
+      "description": "Recorta las mejores ideas del episodio y súbelas a TikTok o Instagram.",
+      "requiredHashtag": "#NegociosLocales",
+      "requiredMention": "@podcast",
+      "viewWindowDays": 7,
+      "rules": [
+        {
+          "id": "00000000-0000-7000-8000-000000000006",
+          "kind": "do",
+          "text": "Video vertical, de 15 a 45 segundos."
+        },
+        {
+          "id": "00000000-0000-7000-8000-000000000007",
+          "kind": "do",
+          "text": "Escribe #NegociosLocales y menciona al podcast."
+        },
+        {
+          "id": "00000000-0000-7000-8000-000000000008",
+          "kind": "dont",
+          "text": "No uses música con derechos de autor."
+        }
+      ],
+      "stepsCount": 4
+    },
+    "earningExamples": [
+      {
+        "views": 1000,
+        "earningsCents": 150
+      },
+      {
+        "views": 10000,
+        "earningsCents": 1500
+      },
+      {
+        "views": 50000,
+        "earningsCents": 7500
+      }
+    ],
+    "requirements": []
+  },
+  "GET /v1/campaigns/00000000-0000-7000-8000-000000000003": {
+    "locked": false,
+    "id": "00000000-0000-7000-8000-000000000003",
+    "title": "[Marca de moda]",
+    "brandName": "[Marca de moda]",
+    "category": "on_camera",
+    "imageUrl": null,
+    "visibility": "private",
+    "status": "active",
+    "pay": {
+      "model": "per_video",
+      "rateCents": 500,
+      "currency": "USD"
+    },
+    "endsAt": "2027-01-01T15:00:00.000Z",
+    "daysLeft": 20,
+    "slotsLeft": 40,
+    "slotsTotal": 100,
+    "viewer": {
+      "joined": false,
+      "access": "none",
+      "slotAlert": false
+    },
+    "content": null,
+    "earningExamples": [],
+    "requirements": [
+      {
+        "kind": "social_connected",
+        "met": true
+      },
+      {
+        "kind": "min_followers",
+        "minFollowers": 1000,
+        "met": true
+      }
+    ]
+  },
+  "GET /v1/campaigns/00000000-0000-7000-8000-000000000002": {
+    "locked": false,
+    "id": "00000000-0000-7000-8000-000000000002",
+    "title": "Noches de Caracas",
+    "brandName": "[Artista]",
+    "category": "edit",
+    "imageUrl": null,
+    "visibility": "public",
+    "status": "full",
+    "pay": {
+      "model": "per_1k_views",
+      "rateCents": 150,
+      "currency": "USD"
+    },
+    "endsAt": "2026-12-22T15:00:00.000Z",
+    "daysLeft": 10,
+    "slotsLeft": 0,
+    "slotsTotal": 50,
+    "viewer": {
+      "joined": false,
+      "access": "not_needed",
+      "slotAlert": false
+    },
+    "content": {
+      "description": "Edita un video con la canción nueva y súbelo a TikTok o Instagram.",
+      "requiredHashtag": "#NochesDeCaracas",
+      "requiredMention": "@artista",
+      "viewWindowDays": 7,
+      "rules": [
+        {
+          "id": "00000000-0000-7000-8000-000000000009",
+          "kind": "do",
+          "text": "Video vertical, de 15 a 45 segundos."
+        },
+        {
+          "id": "00000000-0000-7000-8000-00000000000a",
+          "kind": "do",
+          "text": "Escribe #NochesDeCaracas y menciona al artista."
+        },
+        {
+          "id": "00000000-0000-7000-8000-00000000000b",
+          "kind": "dont",
+          "text": "No le pongas otra música encima a la canción."
+        }
+      ],
+      "stepsCount": 0
+    },
+    "earningExamples": [
+      {
+        "views": 1000,
+        "earningsCents": 150
+      },
+      {
+        "views": 10000,
+        "earningsCents": 1500
+      },
+      {
+        "views": 50000,
+        "earningsCents": 7500
+      }
+    ],
+    "requirements": []
+  },
+  "GET /v1/campaigns/00000000-0000-7000-8000-000000000001": {
+    "locked": false,
+    "id": "00000000-0000-7000-8000-000000000001",
+    "title": "Streamer de Warzone",
+    "brandName": "[Streamer]",
+    "category": "clip",
+    "imageUrl": null,
+    "visibility": "public",
+    "status": "active",
+    "pay": {
+      "model": "per_1k_views",
+      "rateCents": 200,
+      "currency": "USD"
+    },
+    "endsAt": "2026-12-18T15:00:00.000Z",
+    "daysLeft": 6,
+    "slotsLeft": 63,
+    "slotsTotal": 100,
+    "viewer": {
+      "joined": true,
+      "access": "not_needed",
+      "slotAlert": false
+    },
+    "content": {
+      "description": "Recorta las mejores jugadas del stream y súbelas a TikTok o Instagram.",
+      "requiredHashtag": "#WarzoneClips",
+      "requiredMention": "@streamer",
+      "viewWindowDays": 7,
+      "rules": [
+        {
+          "id": "00000000-0000-7000-8000-00000000000c",
+          "kind": "do",
+          "text": "Video vertical, de 15 a 45 segundos."
+        },
+        {
+          "id": "00000000-0000-7000-8000-00000000000d",
+          "kind": "do",
+          "text": "Escribe #WarzoneClips y menciona al streamer."
+        },
+        {
+          "id": "00000000-0000-7000-8000-00000000000e",
+          "kind": "dont",
+          "text": "No uses música con derechos de autor."
+        }
+      ],
+      "stepsCount": 4
+    },
+    "earningExamples": [
+      {
+        "views": 1000,
+        "earningsCents": 200
+      },
+      {
+        "views": 10000,
+        "earningsCents": 2000
+      },
+      {
+        "views": 50000,
+        "earningsCents": 10000
+      }
+    ],
+    "requirements": []
+  },
+  "GET /v1/me/campaigns": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000001",
+        "title": "Streamer de Warzone",
+        "brandName": "[Streamer]",
+        "category": "clip",
+        "imageUrl": null,
+        "status": "active",
+        "endsAt": "2026-12-18T15:00:00.000Z",
+        "joinedAt": "2026-12-03T15:00:00.000Z",
+        "videos": {
+          "total": 5,
+          "accepted": 3
+        },
+        "earnedCents": 1860,
+        "pendingCents": 680,
+        "currency": "USD"
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000004",
+        "title": "Podcast Negocios Locales",
+        "brandName": "[Podcast]",
+        "category": "clip",
+        "imageUrl": null,
+        "status": "active",
+        "endsAt": "2026-12-21T15:00:00.000Z",
+        "joinedAt": "2026-11-22T15:00:00.000Z",
+        "videos": {
+          "total": 2,
+          "accepted": 2
+        },
+        "earnedCents": 390,
+        "pendingCents": 340,
+        "currency": "USD"
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/me/next-step": {
+    "step": "publish",
+    "job": {
+      "id": "00000000-0000-7000-8000-000000000001",
+      "title": "Streamer de Warzone",
+      "category": "clip",
+      "imageUrl": null
+    }
+  },
+  "GET /v1/me/balance": {
+    "currency": "USD",
+    "availableCents": 2250,
+    "pendingCents": 1020,
+    "thisWeekCents": 1860,
+    "minPayoutCents": 1000,
+    "missingCents": 0,
+    "pendingCoversMissing": false,
+    "canWithdraw": true,
+    "notice": null,
+    "latestPayoutId": null
+  },
+  "GET /v1/me/movements": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-00000000000f",
+        "kind": "earning",
+        "amountCents": 1240,
+        "currency": "USD",
+        "createdAt": "2026-12-12T14:30:00.000Z",
+        "campaignTitle": "Streamer de Warzone",
+        "videoTitle": "Jugada del minuto 42",
+        "payout": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000010",
+        "kind": "earning",
+        "amountCents": 620,
+        "currency": "USD",
+        "createdAt": "2026-12-11T16:00:00.000Z",
+        "campaignTitle": "Streamer de Warzone",
+        "videoTitle": "Reacción al final",
+        "payout": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000011",
+        "kind": "earning",
+        "amountCents": 390,
+        "currency": "USD",
+        "createdAt": "2026-12-02T15:00:00.000Z",
+        "campaignTitle": "Podcast Negocios Locales",
+        "videoTitle": "La idea del minuto 8",
+        "payout": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/me/pending-earnings": {
+    "items": [
+      {
+        "submissionId": "00000000-0000-7000-8000-000000000012",
+        "campaignId": "00000000-0000-7000-8000-000000000004",
+        "campaignTitle": "Podcast Negocios Locales",
+        "videoTitle": "Consejo para vender más",
+        "status": "counting",
+        "amountCents": 340,
+        "countingEndsAt": "2026-12-17T16:00:00.000Z",
+        "earningsFrozen": false
+      },
+      {
+        "submissionId": "00000000-0000-7000-8000-000000000013",
+        "campaignId": "00000000-0000-7000-8000-000000000001",
+        "campaignTitle": "Streamer de Warzone",
+        "videoTitle": "Clip de hoy",
+        "status": "counting",
+        "amountCents": 680,
+        "countingEndsAt": "2026-12-19T12:00:00.000Z",
+        "earningsFrozen": false
+      }
+    ],
+    "totalCents": 1020
+  },
+  "GET /v1/me/kyc": {
+    "status": "missing",
+    "kyc": null
+  },
+  "GET /v1/me/payout-methods": {
+    "countryCode": "VE",
+    "items": [
+      {
+        "method": "paypal",
+        "feeCents": 0,
+        "minPayoutCents": 1000,
+        "etaTextKey": "payouts:eta_one_to_two_days"
+      },
+      {
+        "method": "binance",
+        "feeCents": 50,
+        "minPayoutCents": 1000,
+        "etaTextKey": "payouts:eta_minutes"
+      }
+    ]
+  },
+  "GET /v1/me/payout-accounts": {
+    "items": []
+  },
+  "GET /v1/payouts": {
+    "items": [],
+    "nextCursor": null
   }
 }

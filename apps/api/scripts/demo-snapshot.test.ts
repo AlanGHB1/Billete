@@ -1,25 +1,71 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_ENDPOINTS } from './demo-endpoints';
-import { buildDemoSnapshot, snapshotKey } from './demo-snapshot';
+import { COMMON_DEMO_ENDPOINTS } from './demo-endpoints';
+import { buildDemoSnapshot, snapshotKey, stabilizeIds, stableUuid } from './demo-snapshot';
+
+describe('snapshotKey', () => {
+  it('con sesión «GET /ruta»; sin sesión «GUEST GET /ruta»', () => {
+    expect(snapshotKey('/v1/me/balance')).toBe('GET /v1/me/balance');
+    expect(snapshotKey('/v1/campaigns?category=clip', { guest: true })).toBe(
+      'GUEST GET /v1/campaigns?category=clip',
+    );
+  });
+});
+
+describe('stabilizeIds', () => {
+  it('cambia cada UUID por uno fijo, igual en claves y cuerpos', () => {
+    const a = '0193b5a0-1111-7000-8000-aaaaaaaaaaaa';
+    const b = '0193b5a0-2222-7000-8000-bbbbbbbbbbbb';
+    expect(
+      stabilizeIds({ [`GET /v1/campaigns/${b}`]: { id: b, items: [a, b] }, x: { ref: a } }),
+    ).toEqual({
+      [`GET /v1/campaigns/${stableUuid(1)}`]: {
+        id: stableUuid(1),
+        items: [stableUuid(2), stableUuid(1)],
+      },
+      x: { ref: stableUuid(2) },
+    });
+  });
+});
 
 describe('foto de demo de la app', () => {
-  it('la lista de rutas no está vacía, no se repite y son GET de /v1 o /api/auth', () => {
-    expect(DEMO_ENDPOINTS.length).toBeGreaterThan(0);
-    expect(new Set(DEMO_ENDPOINTS).size).toBe(DEMO_ENDPOINTS.length);
-    for (const path of DEMO_ENDPOINTS) expect(path).toMatch(/^\/(v1|api\/auth)\//);
-  });
+  it('guarda cada ruta con su clave, en JSON válido, igual en cada ejecución', async () => {
+    const [first, second] = await Promise.all([buildDemoSnapshot(), buildDemoSnapshot()]);
+    expect(second).toEqual(first);
+    expect(JSON.parse(JSON.stringify(first))).toEqual(first);
 
-  it('entra como María y guarda cada ruta con su clave «GET /ruta», en JSON válido', async () => {
-    const snapshot = await buildDemoSnapshot();
-    expect(Object.keys(snapshot)).toEqual(DEMO_ENDPOINTS.map(snapshotKey));
-    expect(JSON.parse(JSON.stringify(snapshot))).toEqual(snapshot);
-    const countries = snapshot['GET /v1/countries'] as { items: { code: string }[] };
+    const keys = Object.keys(first);
+    for (const key of keys) expect(key).toMatch(/^(GUEST )?GET \/v1\//);
+    for (const endpoint of COMMON_DEMO_ENDPOINTS) {
+      expect(keys).toContain(snapshotKey(endpoint.path, { guest: !endpoint.auth }));
+    }
+    const countries = first['GUEST GET /v1/countries'] as { items: { code: string }[] };
     expect(countries.items.map((country) => country.code)).toContain('VE');
+
+    // Sin sesión, una privada va con candado; con sesión, María ve la tarjeta.
+    const guest = first['GUEST GET /v1/campaigns'] as { items: { locked: boolean }[] };
+    const maria = first['GET /v1/campaigns'] as { items: { locked: boolean }[] };
+    expect(guest.items.some((item) => item.locked)).toBe(true);
+    expect(maria.items.every((item) => !item.locked)).toBe(true);
+    expect(first['GET /v1/me/balance']).toMatchObject({ availableCents: 2250, pendingCents: 1020 });
+
+    // Sin UUID aleatorios: solo los fijos.
+    const uuids = JSON.stringify(first).match(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g,
+    );
+    for (const id of uuids ?? []) expect(id.startsWith('00000000-0000-7000-8000-')).toBe(true);
   });
 
   it('una ruta que no responde 200 hace fallar la foto', async () => {
-    await expect(buildDemoSnapshot({ endpoints: ['/v1/no-existe'] })).rejects.toThrow(
-      'GET /v1/no-existe respondió 404',
-    );
+    await expect(
+      buildDemoSnapshot({ endpoints: [{ path: '/v1/no-existe', auth: true }] }),
+    ).rejects.toThrow('GET /v1/no-existe respondió 404');
+  });
+
+  it('una ruta repetida hace fallar la foto', async () => {
+    const twice = [
+      { path: '/v1/countries', auth: false },
+      { path: '/v1/countries', auth: false },
+    ];
+    await expect(buildDemoSnapshot({ endpoints: twice })).rejects.toThrow('dos veces');
   });
 });

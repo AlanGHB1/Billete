@@ -35,15 +35,11 @@ function sessionUserId(user: { id: string } | null | undefined): string {
   return id;
 }
 
-export function campaignRoutes(db: Database) {
+export function campaignRoutes(db: Database, now: () => Date = () => new Date()) {
   return new Hono<AppEnv>()
     .get('/', validate('query', jobListQuerySchema), async (c) => {
       const query = c.req.valid('query');
-      const body = await service.listJobs(
-        db,
-        { userId: userIdOf(c.get('user')), ...query },
-        new Date(),
-      );
+      const body = await service.listJobs(db, { userId: userIdOf(c.get('user')), ...query }, now());
       return c.json(body);
     })
     .get('/:id', validate('param', idParamSchema), async (c) => {
@@ -51,7 +47,7 @@ export function campaignRoutes(db: Database) {
       const body = await service.getJob(
         db,
         { userId: userIdOf(c.get('user')), campaignId: id },
-        new Date(),
+        now(),
       );
       return c.json(body);
     })
@@ -65,7 +61,7 @@ export function campaignRoutes(db: Database) {
         const body = await service.joinJob(
           db,
           { userId: sessionUserId(c.get('user')), campaignId: id },
-          new Date(),
+          now(),
         );
         return c.json(body);
       },
@@ -82,7 +78,7 @@ export function campaignRoutes(db: Database) {
         const body = await service.requestAccess(
           db,
           { userId: sessionUserId(c.get('user')), campaignId: id, inviteCode },
-          new Date(),
+          now(),
         );
         return c.json(body);
       },
@@ -92,7 +88,7 @@ export function campaignRoutes(db: Database) {
       const body = await service.enableSlotAlert(
         db,
         { userId: sessionUserId(c.get('user')), campaignId: id },
-        new Date(),
+        now(),
       );
       return c.json(body);
     })
@@ -101,7 +97,7 @@ export function campaignRoutes(db: Database) {
       const body = await service.disableSlotAlert(
         db,
         { userId: sessionUserId(c.get('user')), campaignId: id },
-        new Date(),
+        now(),
       );
       return c.json(body);
     });
@@ -113,19 +109,19 @@ export function campaignRoutes(db: Database) {
  * - `GET /campaigns`   «Tus trabajos» (`?cursor=&limit=`)
  * - `GET /next-step`   «Tu siguiente paso»
  */
-export function meCampaignRoutes(db: Database) {
+export function meCampaignRoutes(db: Database, now: () => Date = () => new Date()) {
   return new Hono<AppEnv>()
     .get('/campaigns', requireSession, validate('query', paginationQuerySchema), async (c) => {
       const query = c.req.valid('query');
       const body = await service.listMyJobs(
         db,
         { userId: sessionUserId(c.get('user')), ...query },
-        new Date(),
+        now(),
       );
       return c.json(body);
     })
     .get('/next-step', requireSession, async (c) => {
-      const body = await service.getNextStep(db, sessionUserId(c.get('user')), new Date());
+      const body = await service.getNextStep(db, sessionUserId(c.get('user')), now());
       return c.json(body);
     });
 }

@@ -37,6 +37,13 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-12 · Foto de demo completa y estable
+
+- **Decisión:** `demo:snapshot` junta países, Trabajos, Mi dinero y Publicar (`demoEndpoints(db)` en `apps/api/scripts/demo-endpoints.ts`). Claves: `"GET /v1/ruta"` con la sesión de María y `"GUEST GET /v1/ruta"` sin sesión (`snapshotKey(path, { guest })`). Formato documentado en `demo-snapshot.ts` y en `apps/mobile/src/lib/demo/README.md`. **Motivo:** la misma ruta responde distinto con y sin sesión (privadas con candado).
+- **Decisión — estable entre ejecuciones:** reloj fijo `DEMO_NOW` (2026-12-12 15:00 UTC) para el seed y la API (nuevo `now` en `createApp`, que usan Trabajos y Mi dinero), y al final cada UUID se cambia por uno fijo (`00000000-0000-7000-8000-00000000000N`) en orden de aparición, en claves y cuerpos a la vez. **Motivo:** el seed usa UUID v7 aleatorios en 20 tablas; fijarlos a mano en el seed era mucho cambio y frágil. **Alternativas:** UUID constantes en `seeds/demo.ts`; dejar la foto cambiar en cada ejecución (diffs enormes). **Límite:** si se añade una ruta que muestra IDs nuevos antes que otros, los números fijos se reordenan (la foto sigue siendo coherente).
+
+---
+
 ## 2026-12-12 · Una sola base para `Idempotency-Key`
 
 - **Decisión:** `apps/api/src/lib/idempotency.ts` es la única implementación (reservar, guardar respuesta, soltar). Encima hay dos formas de usarla: `runIdempotent` (la clave, el dinero y la respuesta en **una** transacción: retiros y cuentas para cobrar) y el middleware `middleware/idempotency.ts` (reserva antes de la ruta y guarda la respuesta 2xx después: Trabajos y videos, cuyos servicios abren su propia transacción). Mismas reglas en las dos: formato de la clave de `@billete/shared` (8–128 caracteres), 24 h, `IDEMPOTENCY_KEY_MISMATCH` y `IDEMPOTENCY_KEY_IN_PROGRESS` (el middleware antes respondía `CONFLICT`). **Motivo:** un solo sitio con las reglas sin perder la garantía transaccional del retiro. **Alternativas:** pasar todo al middleware (el retiro perdería la garantía de «todo o nada»), o pasar todo a `runIdempotent` (obliga a cada servicio a recibir la transacción de fuera).

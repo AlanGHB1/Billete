@@ -35,25 +35,30 @@ export interface AppDeps {
    * faltan (tests, scripts), se usan los de desarrollo: clave fija y proveedores falsos sin red.
    */
   money?: MoneyDeps;
+  /**
+   * Reloj de la API. Por defecto, la hora real. La foto de demo y algunos tests lo fijan para que
+   * las respuestas («Termina en 6 días», «esta semana») no dependan del día en que se generan.
+   */
+  now?: () => Date;
 }
 
 /**
  * Arma la app de Hono: middlewares globales y módulos. Sin efectos al importarla (no escucha
  * ningún puerto): `index.ts` la sirve y los tests la llaman con `app.request()`.
  */
-export function createApp({ logger, db, auth, money }: AppDeps) {
+export function createApp({ logger, db, auth, money, now = () => new Date() }: AppDeps) {
   // Rutas públicas de la API (CLAUDE.md §11). Cada fase monta aquí sus módulos:
   // .route('/campaigns', campaignRoutes), .route('/me', meRoutes)…
   const v1 = new Hono<AppEnv>();
   if (auth) v1.use(sessionMiddleware(auth));
   if (db) {
     v1.route('/countries', countryRoutes(db));
-    v1.route('/campaigns', campaignRoutes(db));
-    v1.route('/me', meCampaignRoutes(db));
+    v1.route('/campaigns', campaignRoutes(db, now));
+    v1.route('/me', meCampaignRoutes(db, now));
   }
   if (db && auth) {
     // Mi dinero y retiros (fases 6 y 7). Todo con sesión salvo los webhooks (firma del proveedor).
-    const moneyDeps = money ?? createDevMoneyDeps();
+    const moneyDeps = money ?? createDevMoneyDeps({ now });
     v1.route('/me', walletRoutes(db, moneyDeps));
     v1.route('/me/kyc', kycRoutes(db, moneyDeps));
     v1.route('/me', payoutAccountRoutes(db, moneyDeps));
