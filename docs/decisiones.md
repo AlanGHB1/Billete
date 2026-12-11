@@ -31,6 +31,14 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · La app siempre arranca en la Bienvenida
+
+- **Problema:** en Expo Go (iPhone, por el túnel) la app abría en la lista de trabajos de «Solo mirar». Expo Go la abre con una dirección sin barra final (`exp://…on.expo.app`), que no coincide con «/»; entonces Expo Router abre la primera ruta por orden alfabético, `(guest)/mirar`.
+- **Decisión:** la raíz (`app/_layout.tsx`) declara `unstable_settings.initialRouteName = '(onboarding)'` (constante en `src/lib/navigation.ts`). Un test (`start.test.tsx`) abre la app con esa dirección y comprueba que sale la Bienvenida, y que «/mirar» sigue funcionando.
+- **Alternativas:** declarar `(onboarding)` primero en el `Stack` (probado: no basta); renombrar los grupos para cambiar el orden alfabético (frágil).
+
+---
+
 ## 2026-12-11 · «Solo mirar» (S0a–S0d) y volver al trabajo
 
 - **Decisión:** S0b «Solo estás mirando» es una hoja (`formSheet`), como en el mapa, con candado en lila de selección (el mapa usaba el azul antiguo). «Crear mi cuenta» y «Ya tengo cuenta» abren R2 y R2b con dos parámetros: `returnTo` (la ruta del trabajo) y `returnLabel` (su nombre). Arriba del formulario aparece «Después te llevamos a · <trabajo>» (S0c, S0d).
