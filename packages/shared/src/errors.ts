@@ -36,6 +36,21 @@ export const ERRORS = {
   COUNTRY_NOT_AVAILABLE: { httpStatus: 403, userMessageKey: 'errors:country_not_available' },
   /** «Entrar» con un número sin cuenta. Solo se responde **después** de acertar el código. */
   NEEDS_SIGN_UP: { httpStatus: 404, userMessageKey: 'errors:needs_sign_up' },
+  // Trabajos (Fase 3).
+  /** «Quiero este trabajo» o «Avísame» en un trabajo que ya terminó. */
+  CAMPAIGN_ENDED: { httpStatus: 409, userMessageKey: 'errors:campaign_ended' },
+  /** «Quiero este trabajo» cuando ya no quedan lugares (S3·lleno). */
+  CAMPAIGN_FULL: { httpStatus: 409, userMessageKey: 'errors:campaign_full' },
+  /** «Avísame si se abren lugares» en un trabajo que todavía tiene lugares. */
+  CAMPAIGN_NOT_FULL: { httpStatus: 409, userMessageKey: 'errors:campaign_not_full' },
+  /** Trabajo privado sin acceso aprobado: primero hay que pedir acceso (S2b). */
+  ACCESS_REQUIRED: { httpStatus: 403, userMessageKey: 'errors:access_required' },
+  /** «Pedir acceso» en un trabajo público: no hace falta. */
+  ACCESS_NOT_NEEDED: { httpStatus: 409, userMessageKey: 'errors:access_not_needed' },
+  /** La marca ya dijo que no. Solo se puede volver a entrar con un código de invitación. */
+  ACCESS_REJECTED: { httpStatus: 403, userMessageKey: 'errors:access_rejected' },
+  /** Código de invitación que no existe, de otro trabajo, vencido, anulado o sin usos. */
+  INVITE_CODE_INVALID: { httpStatus: 400, userMessageKey: 'errors:invite_code_invalid' },
   RATE_LIMITED: { httpStatus: 429, userMessageKey: 'errors:rate_limited' },
   INTERNAL_ERROR: { httpStatus: 500, userMessageKey: 'errors:internal_error' },
 } as const satisfies Record<string, { httpStatus: number; userMessageKey: `errors:${string}` }>;

@@ -2,6 +2,7 @@ import type { LedgerTransactionType } from '@billete/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Database, Transaction } from '../src/client';
 import {
+  campaignInviteCodes,
   campaignMembers,
   campaignRules,
   campaigns,
@@ -31,6 +32,8 @@ import {
  */
 
 export const DEMO_PHONE = '+584125550134';
+/** Código de invitación de ejemplo para entrar a «[Marca de moda]» (privada). Solo demo. */
+export const DEMO_INVITE_CODE = 'MODA-DEMO';
 export const DEMO_TERMS_VERSION = '2026-12-demo';
 
 const MINUTE = 60_000;
@@ -113,6 +116,8 @@ const DEMO_CAMPAIGNS = {
     visibility: 'private',
     requiredHashtag: '#MarcaDeModa',
     requiredMention: '@marcademoda',
+    // S2b: «Tener 1.000 seguidores o más».
+    minFollowers: 1000,
     status: 'active',
     rules: [
       VERTICAL_RULE,
@@ -426,10 +431,14 @@ export async function seedDemo(db: Database, now = new Date()): Promise<{ skippe
     const budgetAccounts = {} as Record<DemoCampaignKey, string>;
     const checklists = {} as Record<DemoCampaignKey, { rule_id: string; text: string }[]>;
 
-    for (const [key, seed] of Object.entries(DEMO_CAMPAIGNS) as [
-      DemoCampaignKey,
-      (typeof DEMO_CAMPAIGNS)[DemoCampaignKey],
-    ][]) {
+    // Se crean al revés: la lista de trabajos muestra primero el más nuevo, y así sale en el
+    // mismo orden que S2 (Warzone arriba, [Artista urbano] abajo).
+    for (const [key, seed] of (
+      Object.entries(DEMO_CAMPAIGNS) as [
+        DemoCampaignKey,
+        (typeof DEMO_CAMPAIGNS)[DemoCampaignKey],
+      ][]
+    ).reverse()) {
       const { rules, steps, startsInDays, endsInDays, ...fields } = seed;
       const startsAt = inDays(startsInDays);
       const campaign = first(
@@ -488,6 +497,13 @@ export async function seedDemo(db: Database, now = new Date()): Promise<{ skippe
         ],
       });
     }
+
+    await tx.insert(campaignInviteCodes).values({
+      campaignId: campaignIds.moda,
+      code: DEMO_INVITE_CODE,
+      maxUses: 50,
+      createdBy: carlos.id,
+    });
 
     await tx.insert(staffRoles).values([
       { userId: carlos.id, role: 'campaign_admin', campaignId: campaignIds.warzone },
