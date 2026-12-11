@@ -68,12 +68,12 @@ stateDiagram-v2
   reversed --> [*]
 ```
 
-| Estado                | Dinero (ledger)                                                                        | Lo que ve la persona                                                                                                                               |
-| --------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `requested`           | `payout`: `available → payout_clearing` (y `fee`: `available → fees`, si hay comisión) | S5c «¡Listo! Tu dinero llega en 1 o 2 días»                                                                                                        |
-| `processing`          | —                                                                                      | S5·→ «Retiro en camino»: Enviado → PayPal lo procesa → Llega, con fecha límite y «Escríbenos» si pasan más de 2 días                               |
-| `completed`           | `payout_settlement`: `payout_clearing → external`                                      | Movimiento «Retiraste a PayPal»                                                                                                                    |
-| `failed` → `reversed` | `payout_reversal`: `payout_clearing → available`                                       | S5·! «Tu retiro no llegó · No perdiste nada: te devolvimos los $X a tu Billetera», el botón «Corregir mi correo» y el movimiento «Retiro devuelto» |
+| Estado                | Dinero (ledger)                                                                                  | Lo que ve la persona                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requested`           | `payout`: `available → payout_clearing` (y `fee`: `available → fees`, si hay comisión)           | S5c «¡Listo! Tu dinero llega en 1 o 2 días»                                                                                                        |
+| `processing`          | —                                                                                                | S5·→ «Retiro en camino»: Enviado → PayPal lo procesa → Llega, con fecha límite y «Escríbenos» si pasan más de 2 días                               |
+| `completed`           | `payout_settlement`: `payout_clearing → external`                                                | Movimiento «Retiraste a PayPal»                                                                                                                    |
+| `failed` → `reversed` | `payout_reversal`: `payout_clearing → available` (y `fees → available`: se devuelve la comisión) | S5·! «Tu retiro no llegó · No perdiste nada: te devolvimos los $X a tu Billetera», el botón «Corregir mi correo» y el movimiento «Retiro devuelto» |
 
 ---
 
