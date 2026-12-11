@@ -1,0 +1,22 @@
+{
+  "welcome": {
+    "brandLabel": "Billete",
+    "title": "Gana dinero con tus videos",
+    "subtitle": "Sube videos cortos a TikTok o Instagram y te pagamos por las vistas. Es gratis.",
+    "sampleAlt": "Ejemplo de un video en TikTok de @clipsdelnorte con el hashtag #BILLETE",
+    "sampleEarning": "{{amount}} por este video",
+    "create": "Crear mi cuenta",
+    "login": "Ya tengo cuenta",
+    "guest": "Solo quiero mirar"
+  },
+  "wip": {
+    "title": "En construcción",
+    "body": "Esta pantalla llega en la tarea {{task}} de la fase 2.",
+    "back": "Volver",
+    "screens": {
+      "signUp": "Crear cuenta",
+      "login": "Entrar",
+      "guest": "Solo mirar"
+    }
+  }
+}

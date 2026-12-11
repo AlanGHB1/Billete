@@ -1,0 +1,74 @@
+import '../../../lib/i18n';
+import type { ThemePref } from '@billete/shared';
+import { describe, expect, it } from '@jest/globals';
+import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import type { ReactNode } from 'react';
+import { ThemeProvider } from '../../../theme';
+import { WelcomeScreen } from './WelcomeScreen';
+import { WipScreen } from './WipScreen';
+
+// Las mismas direcciones que en app/: la Bienvenida en «/» y las tres pantallas a las que lleva.
+const ROUTES = {
+  '(onboarding)/index': WelcomeScreen,
+  '(onboarding)/crear-cuenta': () => <WipScreen screenName="Crear cuenta" task={3} />,
+  '(onboarding)/entrar': () => <WipScreen screenName="Entrar" task={3} />,
+  '(guest)/mirar': () => <WipScreen screenName="Solo mirar" task={7} />,
+};
+
+function renderApp(preference: ThemePref = 'light') {
+  return renderRouter(ROUTES, {
+    initialUrl: '/',
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <ThemeProvider initialPreference={preference}>{children}</ThemeProvider>
+    ),
+  });
+}
+
+describe('WelcomeScreen (R1)', () => {
+  it('muestra la marca, el título, el subtítulo y los tres botones', async () => {
+    await renderApp();
+    expect(screen.getByLabelText('Billete')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Gana dinero con tus videos' })).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'Sube videos cortos a TikTok o Instagram y te pagamos por las vistas. Es gratis.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Crear mi cuenta' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Ya tengo cuenta' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Solo quiero mirar' })).toBeOnTheScreen();
+  });
+
+  it('describe la imagen de ejemplo y muestra lo que ganó, con formato de dinero', async () => {
+    await renderApp();
+    expect(screen.getByRole('image', { name: /hashtag #BILLETE/ })).toBeOnTheScreen();
+    expect(screen.getByText('+$12.40 por este video')).toBeOnTheScreen();
+  });
+
+  it('«Crear mi cuenta» lleva a Crear cuenta', async () => {
+    const app = await renderApp();
+    await fireEvent.press(screen.getByRole('button', { name: 'Crear mi cuenta' }));
+    expect(app.getPathname()).toBe('/crear-cuenta');
+    expect(screen.getByRole('header', { name: 'Crear cuenta' })).toBeOnTheScreen();
+  });
+
+  it('«Ya tengo cuenta» lleva a Entrar', async () => {
+    const app = await renderApp();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ya tengo cuenta' }));
+    expect(app.getPathname()).toBe('/entrar');
+  });
+
+  it('«Solo quiero mirar» lleva a Solo mirar, y «Volver» regresa a la Bienvenida', async () => {
+    const app = await renderApp();
+    await fireEvent.press(screen.getByRole('button', { name: 'Solo quiero mirar' }));
+    expect(app.getPathname()).toBe('/mirar');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Volver' }));
+    expect(app.getPathname()).toBe('/');
+  });
+
+  it('se ve en modo oscuro', async () => {
+    await renderApp('dark');
+    expect(screen.getByRole('header', { name: 'Gana dinero con tus videos' })).toBeOnTheScreen();
+  });
+});
