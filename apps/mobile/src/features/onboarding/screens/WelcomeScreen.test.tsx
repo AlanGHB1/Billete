@@ -72,10 +72,8 @@ describe('WelcomeScreen (R1)', () => {
     expect(screen.getByRole('header', { name: 'Gana dinero con tus videos' })).toBeOnTheScreen();
   });
 
-  it('va centrada y no se arrastra: todo cabe en una pantalla', async () => {
+  it('es una pantalla fija: no hay nada que arrastrar', async () => {
     await renderApp();
-    const scroll = screen.getByTestId('screen-scroll');
-    expect(scroll.props.alwaysBounceVertical).toBe(false);
-    expect(scroll.props.overScrollMode).toBe('never');
+    expect(screen.queryByTestId('screen-scroll')).toBeNull();
   });
 });
