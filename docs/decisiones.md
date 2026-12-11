@@ -31,6 +31,14 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · La Bienvenida es una pantalla fija, sin desplazamiento
+
+- **Decisión:** R1 no se desplaza (Diego, tras verla en su iPhone: «no tiene ningún sentido scrollear»). Todo va centrado en vertical. Si no cabe (móvil pequeño o letra grande), encoge la tarjeta con el móvil de ejemplo; los textos y los botones mantienen su tamaño. Un test comprueba que no hay zona desplazable.
+- **Motivo:** es una portada de tres botones; poder arrastrarla parece un fallo. El resto de pantallas siguen desplazándose (CLAUDE.md: con letra grande nada debe quedar cortado).
+- **Alternativas:** dejarla desplazable pero centrada (probado: en un iPhone apenas cabía y se seguía notando el arrastre); quitar la tarjeta de ejemplo en móviles pequeños (pierde lo que mejor explica la app).
+
+---
+
 ## 2026-12-11 · La app siempre arranca en la Bienvenida
 
 - **Problema:** en Expo Go (iPhone, por el túnel) la app abría en la lista de trabajos de «Solo mirar». Expo Go la abre con una dirección sin barra final (`exp://…on.expo.app`), que no coincide con «/»; entonces Expo Router abre la primera ruta por orden alfabético, `(guest)/mirar`.
