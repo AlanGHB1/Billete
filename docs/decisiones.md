@@ -31,6 +31,22 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · «¿Cambiaste de número?» (R2d y R2e), solo la parte visual
+
+- **Decisión:**
+  - R2d y R2e se construyen como en el mapa, en `(onboarding)/recuperar` y `/recuperar/confirmar` (CLAUDE.md §6). Sustituyen la pantalla provisional `cambie-numero`. Lo pidió Diego.
+  - R2d pide el número nuevo y cómo confirmar que eres tú: «Con mi TikTok» o «Con mi cédula». «No tengo ninguno de los dos · Escríbenos» lleva a `ayuda/escribenos`, que es provisional hasta la fase 8.
+  - R2e lleva el selector WhatsApp/SMS, igual que R2 y R2b (decisión del 2026-12-07), y luego el código de 6 dígitos.
+  - **Sin servidor todavía:** «Continuar» no comprueba TikTok ni la cédula, y «Confirmar y entrar» va a Inicio (provisional). El cambio real llegará con la API: comprobar que eres tú, desactivar el número viejo, y abrir un ticket si no tiene ninguna de las dos cosas (CLAUDE.md §7).
+- **Desvíos del mapa:**
+  - R2e no muestra «TikTok @maria.clips · eres tú», porque sería un dato inventado. Pone «Confirmaremos que eres tú con tu TikTok» (o «con tu cédula») y mantiene el aviso del número viejo.
+  - El icono de TikTok es una nota musical dibujada con nuestro trazo, no el logo de la marca.
+  - Ninguna forma de confirmar viene marcada de inicio: la persona elige una.
+- **Pendiente:** no hay diseño de qué se pide con «Con mi cédula» (documento y datos de un cobro previo). Se diseña cuando exista el KYC.
+- **Alternativas:** dejar la pantalla provisional hasta tener la API; descartado porque Diego quería verla.
+
+---
+
 ## 2026-12-11 · La hoja de país lista todos los países; las hojas pasan a `modal`
 
 - **Problema:** en Expo Go (iPhone), tocar el prefijo «+58» abría una hoja vacía (negra o gris). Lo mismo pasaba con «Solo estás mirando». Las dos usaban `presentation: 'formSheet'`. Además, la hoja solo tenía Venezuela y EE. UU.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   detectCountry,
+  formatPhone,
   listDialCodes,
   normalizePhone,
   otpChannelSchema,
@@ -29,6 +30,17 @@ describe('normalizePhone', () => {
     expect(normalizePhone('123')).toBeNull();
     expect(normalizePhone('+58 999')).toBeNull();
     expect(normalizePhone('hola')).toBeNull();
+  });
+});
+
+describe('formatPhone', () => {
+  it('separa el prefijo y los grupos de números', () => {
+    expect(formatPhone('+584145550134')).toBe('+58 414 5550134');
+    expect(formatPhone('+12025550134')).toBe('+1 202 555 0134');
+  });
+
+  it('si no lo entiende, lo deja igual', () => {
+    expect(formatPhone('hola')).toBe('hola');
   });
 });
 

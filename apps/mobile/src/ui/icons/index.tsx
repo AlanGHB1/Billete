@@ -166,3 +166,33 @@ export function ArrowRight(props: IconProps) {
     </StrokeIcon>
   );
 }
+
+/** Nota musical al estilo TikTok: «Con mi TikTok» (R2d). Dibujo propio, no el logo de la marca. */
+export function TikTok(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M13 4v10.5a3.5 3.5 0 11-3.5-3.5M13 4c.6 2.6 2.6 4.6 5.5 4.8"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Documento de identidad: «Con mi cédula» (R2d). */
+export function IdCard(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M4 5.5h16a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1v-11a1 1 0 011-1zM7 10h4M7 14h4M14.5 10h2.5M14.5 14h2.5"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}

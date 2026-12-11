@@ -17,10 +17,12 @@ export {
   ChevronDown,
   Close,
   Dollar,
+  IdCard,
   Lock,
   Message,
   Search,
   Smartphone,
+  TikTok,
   type IconProps,
 } from './icons';
 export { ChevronRight } from './icons/ChevronRight';

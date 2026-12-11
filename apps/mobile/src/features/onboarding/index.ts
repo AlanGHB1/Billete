@@ -3,6 +3,8 @@ export { GuestBrowseScreen } from './screens/GuestBrowseScreen';
 export { GuestSheetScreen } from './screens/GuestSheetScreen';
 export { HowItWorksScreen } from './screens/HowItWorksScreen';
 export { LoginScreen } from './screens/LoginScreen';
+export { RecoverConfirmScreen } from './screens/RecoverConfirmScreen';
+export { RecoverScreen } from './screens/RecoverScreen';
 export { SignUpScreen } from './screens/SignUpScreen';
 export { TermsScreen } from './screens/TermsScreen';
 export { WelcomeScreen } from './screens/WelcomeScreen';

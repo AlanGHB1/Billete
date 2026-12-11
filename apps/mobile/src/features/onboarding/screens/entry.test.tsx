@@ -7,6 +7,8 @@ import { useCountryChoice } from '../countries';
 import { CountryScreen } from './CountryScreen';
 import { HowItWorksScreen } from './HowItWorksScreen';
 import { LoginScreen } from './LoginScreen';
+import { RecoverConfirmScreen } from './RecoverConfirmScreen';
+import { RecoverScreen } from './RecoverScreen';
 import { SignUpScreen } from './SignUpScreen';
 import { TermsScreen } from './TermsScreen';
 import { WipScreen } from './WipScreen';
@@ -19,7 +21,9 @@ const ROUTES = {
   '(onboarding)/terminos': TermsScreen,
   '(onboarding)/pais': CountryScreen,
   '(onboarding)/asi-funciona': HowItWorksScreen,
-  '(onboarding)/cambie-numero': () => <WipScreen screenName="¿Cambiaste de número?" />,
+  '(onboarding)/recuperar/index': RecoverScreen,
+  '(onboarding)/recuperar/confirmar': RecoverConfirmScreen,
+  'ayuda/escribenos': () => <WipScreen screenName="Escríbenos" phase={8} />,
   inicio: () => <WipScreen screenName="Inicio" phase={3} />,
 };
 
@@ -214,12 +218,70 @@ describe('Entrar (R2b)', () => {
     expect(screen.getByLabelText('Tu teléfono')).toHaveDisplayValue('412 555 0134');
   });
 
-  it('«¿Cambiaste de número?» aparece con el código y lleva a su pantalla provisional', async () => {
+  it('«¿Cambiaste de número?» aparece con el código y lleva a recuperar la cuenta', async () => {
     const app = await renderApp('/entrar');
     await typePhone('412 555 0134');
     await press('button', 'Mandarme el código');
     await press('link', /Cambiaste de número/);
-    expect(app.getPathname()).toBe('/cambie-numero');
+    expect(app.getPathname()).toBe('/recuperar');
+    expect(screen.getByRole('header', { name: '¿Cambiaste de número?' })).toBeOnTheScreen();
+  });
+});
+
+describe('¿Cambiaste de número? (R2d y R2e)', () => {
+  const continueButton = () => screen.getByRole('button', { name: 'Continuar' });
+
+  it('«Continuar» pide un número válido y una forma de confirmar que eres tú', async () => {
+    await renderApp('/recuperar');
+    expect(screen.getByText('¿Cómo confirmamos que eres tú?')).toBeOnTheScreen();
+    expect(continueButton()).toBeDisabled();
+
+    await fireEvent.changeText(screen.getByLabelText('Tu número nuevo'), '414 555 0134');
+    expect(continueButton()).toBeDisabled();
+
+    await press('radio', /Con mi cédula/);
+    expect(screen.getByRole('radio', { name: /Con mi cédula/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /Con mi TikTok/ })).not.toBeChecked();
+    expect(continueButton()).toBeEnabled();
+  });
+
+  it('lleva a R2e con el número nuevo, pide el código y entra', async () => {
+    const app = await renderApp('/recuperar');
+    await fireEvent.changeText(screen.getByLabelText('Tu número nuevo'), '414 555 0134');
+    await press('radio', /Con mi TikTok/);
+    await fireEvent.press(continueButton());
+
+    expect(app.getPathname()).toBe('/recuperar/confirmar');
+    expect(screen.getByRole('header', { name: 'Confirma tu número nuevo' })).toBeOnTheScreen();
+    expect(screen.getByText('+58 414 5550134')).toBeOnTheScreen();
+    expect(screen.getByText('Confirmaremos que eres tú con tu TikTok.')).toBeOnTheScreen();
+    const confirm = () => screen.getByRole('button', { name: 'Confirmar y entrar' });
+    expect(confirm()).toBeDisabled();
+
+    await press('radio', 'SMS');
+    await press('button', 'Mandarme el código');
+    await typeCode('123456');
+    expect(confirm()).toBeEnabled();
+    await fireEvent.press(confirm());
+    expect(app.getPathname()).toBe('/inicio');
+  });
+
+  it('el prefijo abre la hoja de país con el título de recuperar', async () => {
+    const app = await renderApp('/recuperar');
+    await press('button', 'Prefijo +58, Venezuela. Cambiar país');
+    expect(app.getPathname()).toBe('/pais');
+    expect(screen.getByText('Recuperar cuenta')).toBeOnTheScreen();
+  });
+
+  it('«No tengo ninguno de los dos» lleva a Escríbenos', async () => {
+    const app = await renderApp('/recuperar');
+    await press('link', /No tengo ninguno de los dos/);
+    expect(app.getPathname()).toBe('/ayuda/escribenos');
+  });
+
+  it('R2e sin número válido vuelve a R2d', async () => {
+    const app = await renderApp('/recuperar/confirmar?phone=hola&method=tiktok');
+    expect(app.getPathname()).toBe('/recuperar');
   });
 });
 
