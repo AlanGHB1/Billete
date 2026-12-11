@@ -27,13 +27,13 @@ describe('migraciones y seguridad (CLAUDE.md §8)', () => {
     await t.close();
   });
 
-  it('crea las 35 tablas y todas tienen RLS activado', async () => {
+  it('crea las 40 tablas y todas tienen RLS activado', async () => {
     const { rows } = await t.client.query<{ relname: string; relrowsecurity: boolean }>(`
       SELECT c.relname, c.relrowsecurity
       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = 'public' AND c.relkind = 'r'
     `);
-    expect(rows).toHaveLength(35);
+    expect(rows).toHaveLength(40);
     expect(rows.filter((row) => !row.relrowsecurity).map((row) => row.relname)).toEqual([]);
   });
 

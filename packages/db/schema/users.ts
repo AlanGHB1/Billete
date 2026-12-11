@@ -28,14 +28,17 @@ import {
  *
  * Better Auth usa esta tabla como su modelo `user` (Fase 2): `name`, `email`, `email_verified`
  * e `image` son los campos que pide; `phone_e164` y `phone_verified` son los del plugin de
- * teléfono. Sus tablas propias (sesiones, cuentas OAuth, verificaciones, 2FA) se agregan en la
- * Fase 2 con una migración nueva.
+ * teléfono. Sus tablas propias (sesiones, cuentas, códigos y límites) están en `auth.ts`.
  */
 export const users = pgTable(
   'users',
   {
     id: id(),
+    /** Nombre completo «nombre apellido». Lo pide Better Auth; se compone al crear la cuenta. */
     name: text('name').notNull(),
+    /** Nombre y apellido por separado (Alan, fase 2). Obligatorios en las cuentas nuevas. */
+    firstName: text('first_name'),
+    lastName: text('last_name'),
     /** Solo si entra con Apple o Google, o en el panel. Con teléfono puede no tener correo. */
     email: text('email').unique(),
     emailVerified: boolean('email_verified').notNull().default(false),

@@ -1,3 +1,4 @@
+import { CURRENT_TERMS_VERSION } from '@billete/shared';
 import type { Database } from '../src/client';
 import {
   countries,
@@ -5,6 +6,7 @@ import {
   fraudRules,
   fraudScoreBands,
   ledgerAccounts,
+  termsVersions,
 } from '../schema';
 
 /**
@@ -109,6 +111,19 @@ export const BASE_FRAUD_SCORE_BANDS = [
   { action: 'withhold_suspicious', minScore: 70 },
 ] as const;
 
+/**
+ * Términos vigentes (Alan, 2026-12-11: «2026-12-v1» provisional). Sin país = valen para todos.
+ * La URL es provisional hasta que exista la página de los textos completos.
+ */
+export const BASE_TERMS_VERSIONS = [
+  {
+    version: CURRENT_TERMS_VERSION,
+    countryCode: null,
+    url: 'https://billete.app/terminos',
+    publishedAt: new Date('2026-12-11T00:00:00Z'),
+  },
+] as const;
+
 /** Cuentas del sistema en el ledger (ver docs/modelo-datos.md › Dinero). */
 const SYSTEM_ACCOUNT_KINDS = ['payout_clearing', 'fees', 'external'] as const;
 
@@ -129,6 +144,10 @@ export async function seedBase(db: Database): Promise<void> {
     await tx
       .insert(fraudScoreBands)
       .values([...BASE_FRAUD_SCORE_BANDS])
+      .onConflictDoNothing();
+    await tx
+      .insert(termsVersions)
+      .values([...BASE_TERMS_VERSIONS])
       .onConflictDoNothing();
     await tx
       .insert(ledgerAccounts)

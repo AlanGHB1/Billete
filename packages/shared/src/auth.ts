@@ -7,6 +7,12 @@ import { z } from 'zod';
  */
 
 /** Dígitos del código de un solo uso (decisiones.md, 2026-12-07). */
+/**
+ * Versión de los Términos que se acepta al crear la cuenta (Alan: «2026-12-v1», provisional).
+ * Debe existir en `terms_versions` (seed base). Al publicar otra, se cambia aquí y en el seed.
+ */
+export const CURRENT_TERMS_VERSION = '2026-12-v1';
+
 export const OTP_LENGTH = 6;
 
 /** Por dónde llega el código: lo elige la persona (decisiones.md, 2026-12-07). */
