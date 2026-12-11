@@ -34,7 +34,7 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 ## 2026-12-11 · La app siempre arranca en la Bienvenida
 
 - **Problema:** en Expo Go (iPhone, por el túnel) la app abría en la lista de trabajos de «Solo mirar». Expo Go la abre con una dirección sin barra final (`exp://…on.expo.app`), que no coincide con «/»; entonces Expo Router abre la primera ruta por orden alfabético, `(guest)/mirar`.
-- **Decisión:** la raíz (`app/_layout.tsx`) declara `unstable_settings.initialRouteName = '(onboarding)'` (constante en `src/lib/navigation.ts`). Un test (`start.test.tsx`) abre la app con esa dirección y comprueba que sale la Bienvenida, y que «/mirar» sigue funcionando.
+- **Decisión:** la raíz (`app/_layout.tsx`) declara `unstable_settings.anchor = '(onboarding)'` (antes `initialRouteName`, que Expo 58 da por anticuado) (constante en `src/lib/navigation.ts`). Un test (`start.test.tsx`) abre la app con esa dirección y comprueba que sale la Bienvenida, y que «/mirar» sigue funcionando.
 - **Alternativas:** declarar `(onboarding)` primero en el `Stack` (probado: no basta); renombrar los grupos para cambiar el orden alfabético (frágil).
 
 ---

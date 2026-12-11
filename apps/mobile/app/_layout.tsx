@@ -5,7 +5,7 @@ import { ROOT_INITIAL_ROUTE } from '../src/lib/navigation';
 import { ThemeProvider, useTheme } from '../src/theme';
 
 // La app siempre arranca en la entrada, aunque Expo Go la abra con una dirección rara.
-export const unstable_settings = { initialRouteName: ROOT_INITIAL_ROUTE };
+export const unstable_settings = { anchor: ROOT_INITIAL_ROUTE };
 
 function RootStack() {
   const { palette } = useTheme();
