@@ -19,8 +19,9 @@ export function WelcomeScreen() {
   const router = useRouter();
 
   return (
-    // Todo centrado y sin nada escondido abajo (Diego, 11/12), con el mismo rebote suave
-    // al deslizar que el resto de pantallas. Solo se desplaza de verdad si no cabe.
+    // Se ve entera y centrada, con el rebote suave de las demás pantallas (Diego, 11/12).
+    // Si no cabe (móvil pequeño o letra grande), encoge la tarjeta del ejemplo, nunca los textos
+    // ni los botones.
     <Screen centered className="gap-5 pt-2">
       <Text
         variant="title2"
@@ -30,14 +31,14 @@ export function WelcomeScreen() {
         {tc('brand')}
       </Text>
 
-      <View className="items-center gap-4 overflow-hidden rounded-card-large bg-card-base px-6 pb-5 pt-6">
+      <View className="min-h-0 shrink items-center gap-4 overflow-hidden rounded-card-large bg-card-base px-6 pb-5 pt-6">
         <PastelGradient />
         <Image
           source={phoneSample}
           accessible
           accessibilityRole="image"
           accessibilityLabel={t('welcome.sampleAlt')}
-          className="h-[180px] w-[119px]"
+          style={{ height: 200, aspectRatio: 132 / 200, flexShrink: 1, minHeight: 0 }}
           resizeMode="contain"
         />
         <View className="rounded-full bg-surface px-5 py-2.5">

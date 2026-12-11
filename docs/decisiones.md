@@ -33,9 +33,9 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ## 2026-12-11 · La Bienvenida va centrada y sin nada escondido abajo
 
-- **Decisión:** en R1 todo va centrado en vertical y cabe sin desplazar (tarjeta del ejemplo algo más compacta). Conserva el rebote suave al deslizar, igual que las demás pantallas (Diego: «tampoco la quiero extremadamente quieta»). Solo se desplaza de verdad si no cabe (móvil pequeño o letra grande). Se hace con `Screen centered`.
+- **Decisión:** en R1 el contenido mide justo lo que la pantalla y va centrado, así que nunca queda nada escondido abajo. Conserva el rebote suave al deslizar, igual que las demás pantallas (Diego: «tampoco la quiero extremadamente quieta»). Si falta sitio (móvil pequeño o letra grande), encoge la tarjeta del móvil de ejemplo, nunca los textos ni los botones. Se hace con `Screen centered`, que mide el alto visible.
 - **Motivo:** es una portada de tres botones; tener que bajar para ver «Solo quiero mirar» parecía un fallo, pero una pantalla rígida se siente distinta al resto.
-- **Alternativas:** pantalla fija sin desplazamiento (probada: Diego la vio demasiado quieta); quitar la tarjeta de ejemplo en móviles pequeños (pierde lo que mejor explica la app).
+- **Alternativas:** pantalla fija sin desplazamiento (probada: demasiado quieta); centrada dentro del desplazamiento normal (probada: en el iPhone de Diego seguía quedando algo abajo); quitar la tarjeta de ejemplo en móviles pequeños (pierde lo que mejor explica la app).
 
 ---
 
