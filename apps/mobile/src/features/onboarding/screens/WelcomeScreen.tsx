@@ -19,7 +19,7 @@ export function WelcomeScreen() {
   const router = useRouter();
 
   return (
-    <Screen className="gap-5 pt-2">
+    <Screen centered className="gap-5 pt-2">
       <Text
         variant="title2"
         className="text-center tracking-[7px]"
@@ -28,14 +28,14 @@ export function WelcomeScreen() {
         {tc('brand')}
       </Text>
 
-      <View className="items-center gap-4 overflow-hidden rounded-card-large bg-card-base px-6 pb-6 pt-7">
+      <View className="items-center gap-4 overflow-hidden rounded-card-large bg-card-base px-6 pb-5 pt-6">
         <PastelGradient />
         <Image
           source={phoneSample}
           accessible
           accessibilityRole="image"
           accessibilityLabel={t('welcome.sampleAlt')}
-          className="h-[200px] w-[132px]"
+          className="h-[180px] w-[119px]"
           resizeMode="contain"
         />
         <View className="rounded-full bg-surface px-5 py-2.5">
