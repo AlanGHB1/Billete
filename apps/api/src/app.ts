@@ -11,6 +11,7 @@ import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { requestLogger } from './middleware/request-logger';
 import { sessionMiddleware } from './middleware/session';
 import { authRoutes } from './modules/auth/routes';
+import { campaignRoutes, meCampaignRoutes } from './modules/campaigns/routes';
 import { countryRoutes } from './modules/countries/routes';
 import { healthRoutes } from './modules/health/routes';
 import type { AppEnv } from './types';
@@ -35,7 +36,11 @@ export function createApp({ logger, db, auth }: AppDeps) {
   // .route('/campaigns', campaignRoutes), .route('/me', meRoutes)…
   const v1 = new Hono<AppEnv>();
   if (auth) v1.use(sessionMiddleware(auth));
-  if (db) v1.route('/countries', countryRoutes(db));
+  if (db) {
+    v1.route('/countries', countryRoutes(db));
+    v1.route('/campaigns', campaignRoutes(db));
+    v1.route('/me', meCampaignRoutes(db));
+  }
 
   const app = new Hono<AppEnv>()
     .use(requestId({ limitLength: 64 }))
