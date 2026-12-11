@@ -8,14 +8,16 @@ export interface ScreenProps {
   /** Casi todas las pantallas se desplazan: con letra grande, nada debe quedar cortado. */
   scroll?: boolean;
   className?: string;
+  /** Dentro de una hoja (`presentation: 'formSheet'`): la hoja ya empieza debajo de la muesca. */
+  sheet?: boolean;
 }
 
 /** Contenedor de cada pantalla: fondo sólido, márgenes y zonas seguras (muesca, barra de gestos). */
-export function Screen({ children, scroll = true, className }: ScreenProps) {
+export function Screen({ children, scroll = true, className, sheet = false }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const contentClass = cx('gap-8 px-4 pb-10 pt-4', className);
   const safeArea = {
-    paddingTop: insets.top,
+    paddingTop: sheet ? 8 : insets.top,
     paddingLeft: insets.left,
     paddingRight: insets.right,
   };
@@ -24,6 +26,8 @@ export function Screen({ children, scroll = true, className }: ScreenProps) {
     <View className="flex-1 bg-bg" style={safeArea}>
       {scroll ? (
         <ScrollView
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
           contentContainerClassName={contentClass}
           contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
         >
