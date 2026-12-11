@@ -13,15 +13,7 @@ import {
 } from '../../../ui';
 import type { Country } from '../countries';
 
-export interface PhoneOtpFieldsProps {
-  country: Country;
-  onPressDialCode: () => void;
-  phone: string;
-  onChangePhone: (value: string) => void;
-  onBlurPhone?: () => void;
-  phoneError?: string;
-  /** Entre el teléfono y el canal: la tarjeta «¿Vives en Venezuela?» de R2. */
-  afterPhone?: ReactNode;
+export interface OtpFieldsProps {
   channel: OtpChannel;
   onChangeChannel: (value: OtpChannel) => void;
   /** Se puede pedir el código (el número es válido). */
@@ -38,15 +30,11 @@ export interface PhoneOtpFieldsProps {
   afterCode?: ReactNode;
 }
 
-/** Teléfono, canal y código: el corazón de R2 y R2b. Sin lógica de red (la pone la pantalla). */
-export function PhoneOtpFields({
-  country,
-  onPressDialCode,
-  phone,
-  onChangePhone,
-  onBlurPhone,
-  phoneError,
-  afterPhone,
+/**
+ * Canal (WhatsApp o SMS), «Mandarme el código», las 6 casillas y el reenvío. Lo comparten
+ * R2, R2b y R2e («Confirma tu número nuevo», que no vuelve a pedir el teléfono).
+ */
+export function OtpFields({
   channel,
   onChangeChannel,
   canSend,
@@ -57,27 +45,12 @@ export function PhoneOtpFields({
   onChangeCode,
   codeError,
   afterCode,
-}: PhoneOtpFieldsProps) {
+}: OtpFieldsProps) {
   const { t } = useTranslation('onboarding');
   const channelName = channel === 'whatsapp' ? t('phone.whatsapp') : t('phone.sms');
 
   return (
     <>
-      <PhoneField
-        label={t('phone.label')}
-        placeholder={t('phone.placeholder')}
-        dialCode={country.dialCode}
-        dialCodeLabel={t('phone.dialCodeLabel', {
-          dialCode: country.dialCode,
-          country: country.name,
-        })}
-        onPressDialCode={onPressDialCode}
-        value={phone}
-        onChangeText={onChangePhone}
-        onBlur={onBlurPhone}
-        error={phoneError}
-      />
-      {afterPhone}
       <ChannelPicker<OtpChannel>
         label={t('phone.channel')}
         value={channel}
@@ -125,6 +98,52 @@ export function PhoneOtpFields({
         />
       )}
       {afterCode}
+    </>
+  );
+}
+
+export interface PhoneOtpFieldsProps extends OtpFieldsProps {
+  country: Country;
+  onPressDialCode: () => void;
+  phone: string;
+  onChangePhone: (value: string) => void;
+  onBlurPhone?: () => void;
+  phoneError?: string;
+  /** Entre el teléfono y el canal: la tarjeta «¿Vives en Venezuela?» de R2. */
+  afterPhone?: ReactNode;
+}
+
+/** Teléfono, canal y código: el corazón de R2 y R2b. Sin lógica de red (la pone la pantalla). */
+export function PhoneOtpFields({
+  country,
+  onPressDialCode,
+  phone,
+  onChangePhone,
+  onBlurPhone,
+  phoneError,
+  afterPhone,
+  ...otp
+}: PhoneOtpFieldsProps) {
+  const { t } = useTranslation('onboarding');
+
+  return (
+    <>
+      <PhoneField
+        label={t('phone.label')}
+        placeholder={t('phone.placeholder')}
+        dialCode={country.dialCode}
+        dialCodeLabel={t('phone.dialCodeLabel', {
+          dialCode: country.dialCode,
+          country: country.name,
+        })}
+        onPressDialCode={onPressDialCode}
+        value={phone}
+        onChangeText={onChangePhone}
+        onBlur={onBlurPhone}
+        error={phoneError}
+      />
+      {afterPhone}
+      <OtpFields {...otp} />
     </>
   );
 }

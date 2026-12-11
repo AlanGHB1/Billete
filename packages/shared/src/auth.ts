@@ -55,6 +55,11 @@ export function detectCountry(phoneE164: string): string | undefined {
   return parsePhoneNumberFromString(phoneE164)?.country;
 }
 
+/** Número para leer: «+58 414 228 9071». Si no se entiende, lo devuelve tal cual. */
+export function formatPhone(phoneE164: string): string {
+  return parsePhoneNumberFromString(phoneE164)?.formatInternational() ?? phoneE164;
+}
+
 /**
  * Todos los países con número de teléfono y su prefijo internacional (`{ code: 'VE', dialCode: '+58' }`),
  * según libphonenumber. Sirve para elegir el prefijo al escribir el número; que un país aparezca

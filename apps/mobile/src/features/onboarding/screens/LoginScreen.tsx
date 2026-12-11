@@ -87,7 +87,7 @@ export function LoginScreen() {
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={t('login.changedNumberA11y')}
-              onPress={() => router.push('/cambie-numero')}
+              onPress={() => router.push('/recuperar')}
               className="min-h-11 justify-center self-start active:opacity-60"
             >
               <Text variant="callout" tone="link" className="font-semibold">

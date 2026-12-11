@@ -27,7 +27,7 @@ interface CountrySection {
  *
  * Arriba (título y buscador) y abajo («Listo») quedan fijos; solo se desplaza la lista.
  *
- * Parámetros: `current` (país que se ve ahora en el prefijo) y `flow` (`login` si viene de Entrar).
+ * Parámetros: `current` (país que se ve ahora en el prefijo) y `flow` (`login` si viene de Entrar, `recover` si viene de R2d).
  */
 export function CountryScreen() {
   const { t } = useTranslation('onboarding');
@@ -63,7 +63,9 @@ export function CountryScreen() {
           title={
             params.flow === 'login'
               ? t('countryPicker.sheetTitleLogin')
-              : t('countryPicker.sheetTitle')
+              : params.flow === 'recover'
+                ? t('countryPicker.sheetTitleRecover')
+                : t('countryPicker.sheetTitle')
           }
           onClose={close}
         />

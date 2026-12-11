@@ -18,8 +18,8 @@
       "login": "Entrar",
       "guest": "Solo mirar",
       "home": "Inicio",
-      "changedNumber": "¿Cambiaste de número?",
-      "job": "Detalle del trabajo"
+      "job": "Detalle del trabajo",
+      "contactUs": "Escríbenos"
     },
     "bodyPhase": "Esta pantalla llega en la fase {{phase}}.",
     "bodyLater": "Esta pantalla llega más adelante."
@@ -74,7 +74,7 @@
     "changedNumber": "¿Cambiaste de número?",
     "submit": "Entrar",
     "noAccount": "No tengo cuenta · Crear una",
-    "changedNumberA11y": "¿Cambiaste de número? Abre la ayuda para recuperar tu cuenta"
+    "changedNumberA11y": "¿Cambiaste de número? Recupera tu cuenta con tu número nuevo"
   },
   "terms": {
     "title": "Términos y privacidad",
@@ -110,7 +110,8 @@
     "allSection": "Todos los países",
     "resultsSection": "Resultados",
     "noResults": "No encontramos ningún país con ese nombre o prefijo.",
-    "notActive": "Todavía no estamos en {{country}}. Puedes escribir tu número, pero aún no podrás crear tu cuenta. Te avisaremos cuando lleguemos."
+    "notActive": "Todavía no estamos en {{country}}. Puedes escribir tu número, pero aún no podrás crear tu cuenta. Te avisaremos cuando lleguemos.",
+    "sheetTitleRecover": "Recuperar cuenta"
   },
   "howItWorks": {
     "title": "Así funciona",
@@ -136,5 +137,26 @@
     "note": "Solo te pedimos tu número de teléfono. Tarda 1 minuto.",
     "returnTo": "Después te llevamos a",
     "returnToA11y": "Después te llevamos a {{label}}"
+  },
+  "recover": {
+    "title": "¿Cambiaste de número?",
+    "subtitle": "No pasa nada. Confirma que eres tú y tu cuenta pasa a tu número nuevo, con tu dinero y tus videos.",
+    "newPhone": "Tu número nuevo",
+    "methodTitle": "¿Cómo confirmamos que eres tú?",
+    "tiktok": "Con mi TikTok",
+    "tiktokHint": "Entra a la cuenta que conectaste a Billete",
+    "document": "Con mi cédula",
+    "documentHint": "Si ya cobraste alguna vez",
+    "noneOfThem": "No tengo ninguno de los dos · Escríbenos",
+    "noneOfThemA11y": "No tengo ninguno de los dos. Escríbenos para recuperar tu cuenta",
+    "continue": "Continuar"
+  },
+  "recoverConfirm": {
+    "title": "Confirma tu número nuevo",
+    "subtitle": "Te mandamos un código por mensaje al",
+    "viaTiktok": "Confirmaremos que eres tú con tu TikTok.",
+    "viaDocument": "Confirmaremos que eres tú con tu cédula.",
+    "oldNumber": "Tu número viejo ya no podrá entrar. Tu dinero y tus videos se quedan en tu cuenta.",
+    "submit": "Confirmar y entrar"
   }
 }
