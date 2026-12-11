@@ -31,6 +31,36 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · Respuestas de Alan para la fase 2
+
+Diego le pasó a Alan un test de 25 preguntas antes de empezar la fase 2 (entrada y login). Lo que respondió:
+
+- **Git**
+  - **Decisión:** Diego trabaja en su rama `diego` y la sube a GitHub. Las tareas se hacen en ramas locales `diego-<tarea>` y se unen a `diego` sin subirlas. `diego` llega a `main` con un pull request revisado por CodeRabbit.
+  - **Motivo:** una rama por persona; `main` solo cambia con revisión.
+  - **Nota:** se llaman `diego-<tarea>` y no `diego/<tarea>` porque Git no deja tener a la vez una rama `diego` y otra `diego/…` (choca con la carpeta interna de ramas).
+- **Diseño**
+  - **Decisión:** el mapa de `docs/diseno` es el último. El móvil de ejemplo de R1 va como **imagen**, con el hashtag cambiado a `#BILLETE`: «todo es Billete, nada de Moneto». El logo es texto con la letra del sistema. El tema sigue al del teléfono. El selector WhatsApp/SMS se propone con el mismo estilo del mapa.
+  - **Alternativas:** dibujar el móvil con componentes (más trabajo, sin ganancia: es contenido de ejemplo).
+- **Nombre y apellido por separado** (se aparta del mapa, que pide «Nombre»).
+  - **Decisión:** dos campos en R2: «Tu nombre» y «Tu apellido».
+  - **Motivo:** decisión de Alan; sirve para los datos de cobro.
+  - **Cómo:** `users.first_name` y `users.last_name`; `users.name` (lo exige Better Auth) se compone en el servidor.
+- **Login**
+  - **Decisión:** código de 6 dígitos (ya decidido el 2026-12-07). Sesión de 60 días que se renueva con el uso. Varias sesiones a la vez. Límites: 5 códigos por número y 20 por IP cada hora. Solo Expo Go mientras se pueda. Si alguien intenta «Entrar» con un número sin cuenta, va a Crear cuenta con el número ya escrito.
+  - **Motivo:** decisiones del equipo (CLAUDE.md §7 deja la sesión en manos del equipo).
+- **Negocio**
+  - **Decisión:** mínimo de retiro $10 (confirma la decisión provisional). Solo países activos; para el resto, «Todavía no estamos en tu país». Basta la casilla de 18+. Versión de términos `2026-12-v1`, provisional.
+- **Orden y cierre**
+  - **Decisión:** primero las pantallas, luego el servidor. «Así funciona» (R3) se ve una vez y luego desde Ayuda. Apple y Google, al final. Resúmenes de cada tarea por WhatsApp.
+
+## 2026-12-11 · Bienvenida (R1): imagen de ejemplo y tarjeta
+
+- **Decisión:** el móvil de R1 es un recorte de la captura del mapa (`00-00-R1.webp`) con `#MONETO` cambiado por `#BILLETE`, en `apps/mobile/assets/onboarding/phone-sample.png` (@1x, @2x y @3x; 132 × 200 pt). La etiqueta «+$12.40 por este video» **no** va dentro de la imagen: es texto de la app (verde de dinero, `formatMoney`), para que se lea con letra grande y cambie con el modo oscuro.
+- **Decisión:** el degradado pastel de la Billetera pasa a un componente propio, `PastelGradient`, que usan la Billetera y la tarjeta de R1 (siempre dentro de una tarjeta, CLAUDE.md §5).
+- **Riesgo aceptado:** el contenido del video de ejemplo (colores, texto «ESTO NO PUEDE SER LEGAL») viene de la captura y no sigue la paleta Luma: es contenido de TikTok de muestra, no parte de nuestra interfaz.
+- **Alternativas:** dibujar el móvil con componentes; quitarlo. Se descartan: Alan pidió la imagen.
+
 ## 2026-12-08 · Repositorio público en GitHub
 
 - **Decisión:** el repositorio `AlanGHB1/Billete` es **público** (decidido por el equipo).
