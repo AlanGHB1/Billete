@@ -6,7 +6,8 @@ export default function GuestLayout() {
   const { palette } = useTheme();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}>
-      <Stack.Screen name="solo-mirando" options={{ presentation: 'formSheet' }} />
+      {/* Hoja estándar del sistema (`modal`): la `formSheet` salía vacía en Expo Go (decisiones.md). */}
+      <Stack.Screen name="solo-mirando" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }

@@ -24,10 +24,6 @@
     "bodyPhase": "Esta pantalla llega en la fase {{phase}}.",
     "bodyLater": "Esta pantalla llega más adelante."
   },
-  "countries": {
-    "VE": "Venezuela",
-    "US": "Estados Unidos"
-  },
   "phone": {
     "label": "Tu teléfono",
     "placeholder": "412 555 0134",
@@ -105,10 +101,16 @@
     "subtitle": "Lo detectamos por tu número. Si no es correcto, elige el tuyo.",
     "howYouGetPaid": "Cómo cobras en {{country}}",
     "alwaysUsd": "Siempre te pagamos en dólares (USD).",
-    "notListed": "¿No ves tu país? Todavía no estamos ahí. Te avisaremos.",
     "done": "Listo",
     "sheetTitleLogin": "Entrar",
-    "selectedA11y": "{{country}}, prefijo {{dialCode}}"
+    "selectedA11y": "{{country}}, prefijo {{dialCode}}",
+    "search": "Buscar país",
+    "searchPlaceholder": "Nombre o prefijo, por ejemplo +34",
+    "activeSection": "Ya estamos aquí",
+    "allSection": "Todos los países",
+    "resultsSection": "Resultados",
+    "noResults": "No encontramos ningún país con ese nombre o prefijo.",
+    "notActive": "Todavía no estamos en {{country}}. Puedes escribir tu número, pero aún no podrás crear tu cuenta. Te avisaremos cuando lleguemos."
   },
   "howItWorks": {
     "title": "Así funciona",

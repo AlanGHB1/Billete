@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { Button, FormCard, Header, Screen, Text } from '../../../ui';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
 import { ReturnToCard } from '../components/ReturnToCard';
-import { DEFAULT_COUNTRY, findActiveCountry, useCountryChoice } from '../countries';
+import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
 
 /**
@@ -28,13 +28,11 @@ export function LoginScreen() {
   const [sendCount, setSendCount] = useState(0);
   const [code, setCode] = useState('');
 
-  const chosen = findActiveCountry(chosenCode ?? undefined);
+  const chosen = findCountry(chosenCode);
   const phoneE164 = normalizePhone(phone, (chosen ?? DEFAULT_COUNTRY).code);
   // Para entrar no se confirma el país: el prefijo sale del número o de la hoja de países.
   const dialCountry =
-    chosen ??
-    findActiveCountry(phoneE164 ? detectCountry(phoneE164) : undefined) ??
-    DEFAULT_COUNTRY;
+    chosen ?? findCountry(phoneE164 ? detectCountry(phoneE164) : undefined) ?? DEFAULT_COUNTRY;
   const codeSent = sendCount > 0;
   const canEnter = phoneE164 !== null && codeSent && otpCodeSchema.safeParse(code).success;
 

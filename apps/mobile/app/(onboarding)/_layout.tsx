@@ -6,7 +6,8 @@ export default function OnboardingLayout() {
   const { palette } = useTheme();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}>
-      <Stack.Screen name="pais" options={{ presentation: 'formSheet' }} />
+      {/* Hoja estándar del sistema (`modal`): la `formSheet` salía vacía en Expo Go (decisiones.md). */}
+      <Stack.Screen name="pais" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }

@@ -6,7 +6,7 @@ import { Text } from './Text';
 
 /**
  * Arriba de una hoja (R2c Términos, R2f País, S0b): asa, título pequeño en gris y «✕».
- * La hoja en sí la abre la navegación (`presentation: 'formSheet'`).
+ * La hoja en sí la abre la navegación (`presentation: 'modal'`).
  */
 export function SheetHeader({ title, onClose }: { title: string; onClose: () => void }) {
   const { t } = useTranslation('common');

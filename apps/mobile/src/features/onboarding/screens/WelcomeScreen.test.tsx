@@ -80,7 +80,7 @@ describe('WelcomeScreen (R1)', () => {
     const { contentContainerStyle } = screen.getByTestId('screen-scroll').props as {
       contentContainerStyle: StyleProp<ViewStyle>;
     };
-    expect(StyleSheet.flatten(contentContainerStyle).height).toBe(700);
+    expect(StyleSheet.flatten(contentContainerStyle)?.height).toBe(700);
     expect(screen.getByTestId('screen-scroll').props.alwaysBounceVertical).toBe(true);
   });
 });

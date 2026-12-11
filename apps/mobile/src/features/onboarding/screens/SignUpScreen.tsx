@@ -17,7 +17,7 @@ import { Button, Checkbox, Field, FormCard, Header, Screen, Text } from '../../.
 import { CountryConfirmCard } from '../components/CountryConfirmCard';
 import { ReturnToCard } from '../components/ReturnToCard';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
-import { DEFAULT_COUNTRY, findActiveCountry, useCountryChoice } from '../countries';
+import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
 
 // Las reglas salen de @billete/shared: las mismas que aplicará la API (CLAUDE.md §0.4).
@@ -71,19 +71,19 @@ export function SignUpScreen() {
     },
   });
 
-  const confirmed = findActiveCountry(confirmedCode ?? undefined);
+  const confirmed = findCountry(confirmedCode);
   const [phone, code, isAdult, acceptsTerms] = useWatch({
     control,
     name: ['phone', 'code', 'isAdult', 'acceptsTerms'],
   });
   const phoneE164 = normalizePhone(phone, (confirmed ?? DEFAULT_COUNTRY).code);
   const detectedCode = phoneE164 ? detectCountry(phoneE164) : undefined;
-  const suggested = findActiveCountry(detectedCode);
+  const suggested = findCountry(detectedCode);
   const dialCountry = confirmed ?? suggested ?? DEFAULT_COUNTRY;
   const codeSent = sendCount > 0;
   const bothChecked = isAdult && acceptsTerms;
   // El país sale del número o lo eligió la persona; si es uno donde no estamos, no se sigue.
-  const countryReady = confirmed !== undefined;
+  const countryReady = confirmed?.active === true;
 
   useEffect(() => {
     setValue('dialCountry', dialCountry.code, { shouldValidate: true });
@@ -184,7 +184,7 @@ export function SignUpScreen() {
                   <CountryConfirmCard
                     suggested={suggested}
                     confirmed={confirmed}
-                    onConfirm={() => suggested && confirmCountry(suggested.code)}
+                    onConfirm={() => suggested?.active && confirmCountry(suggested.code)}
                     onChange={() => openCountryPicker()}
                   />
                 ) : null

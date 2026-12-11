@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Bubble, Check, cx, Text } from '../../../ui';
-import type { ActiveCountry } from '../countries';
+import type { Country } from '../countries';
 
 export interface CountryConfirmCardProps {
-  /** País que sugiere el número; `undefined` si el número es de un país donde no estamos. */
-  suggested: ActiveCountry | undefined;
+  /** País que sugiere el número; `undefined` si no se sabe. */
+  suggested: Country | undefined;
   /** País ya confirmado o elegido. */
-  confirmed: ActiveCountry | undefined;
+  confirmed: Country | undefined;
   onConfirm: () => void;
   onChange: () => void;
 }
@@ -40,7 +40,8 @@ export function CountryConfirmCard({
   const { t } = useTranslation('onboarding');
   const shown = confirmed ?? suggested;
 
-  if (!shown) {
+  // Un país donde aún no estamos (o que no se sabe): aviso y elegir otro.
+  if (!shown?.active) {
     return (
       <Bubble padded className="gap-3 bg-danger-soft">
         <Text variant="callout" tone="danger" accessibilityRole="alert">
@@ -59,7 +60,7 @@ export function CountryConfirmCard({
     );
   }
 
-  const name = t(`countries.${shown.code}`);
+  const name = shown.name;
   const isConfirmed = confirmed !== undefined;
   return (
     <Bubble padded className="gap-3 border border-separator bg-selected">
