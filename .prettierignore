@@ -21,3 +21,6 @@ packages/db/migrations/
 # Los generan Next y Expo en cada typecheck o dev
 **/next-env.d.ts
 **/expo-env.d.ts
+
+# Foto de la API para el modo demo de la app: la genera `pnpm --filter api demo:snapshot`
+apps/mobile/src/lib/demo/snapshot.json
