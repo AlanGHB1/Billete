@@ -1,3 +1,4 @@
+export * from './auth';
 export * from './count';
 export * from './enums';
 export * from './errors';
