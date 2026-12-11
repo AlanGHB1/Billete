@@ -40,6 +40,12 @@ describe('WelcomeScreen (R1)', () => {
     expect(screen.getByRole('button', { name: 'Solo quiero mirar' })).toBeOnTheScreen();
   });
 
+  it('tiene el botón para cambiar el tema a mano', async () => {
+    await renderApp('dark');
+    await fireEvent.press(screen.getByRole('button', { name: /^Tema: Oscuro/ }));
+    expect(screen.getByRole('button', { name: /^Tema: Como el teléfono/ })).toBeOnTheScreen();
+  });
+
   it('describe la imagen de ejemplo y muestra lo que ganó, con formato de dinero', async () => {
     await renderApp();
     expect(screen.getByRole('image', { name: /hashtag #BILLETE/ })).toBeOnTheScreen();

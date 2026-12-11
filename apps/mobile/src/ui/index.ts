@@ -20,8 +20,11 @@ export {
   IdCard,
   Lock,
   Message,
+  Moon,
   Search,
   Smartphone,
+  Sun,
+  ThemeAuto,
   TikTok,
   type IconProps,
 } from './icons';
@@ -36,4 +39,5 @@ export { Section } from './Section';
 export { SheetHeader } from './SheetHeader';
 export { StatusPill, type StatusTone } from './StatusPill';
 export { Text, type TextProps, type TextTone } from './Text';
+export { ThemeToggle } from './ThemeToggle';
 export { WalletCard, type WalletCardProps } from './WalletCard';
