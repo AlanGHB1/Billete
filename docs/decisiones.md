@@ -31,6 +31,19 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-11 · La hoja de país lista todos los países; las hojas pasan a `modal`
+
+- **Problema:** en Expo Go (iPhone), tocar el prefijo «+58» abría una hoja vacía (negra o gris). Lo mismo pasaba con «Solo estás mirando». Las dos usaban `presentation: 'formSheet'`. Además, la hoja solo tenía Venezuela y EE. UU.
+- **Decisión:**
+  - Las dos hojas usan `presentation: 'modal'`, la hoja estándar del sistema: en iPhone se desliza desde abajo y se cierra arrastrando; en Android ocupa la pantalla, con su margen arriba.
+  - R2f lista **todos los países** (245) con su prefijo y un buscador por nombre (sin tildes) o por prefijo. Arriba van «Ya estamos aquí» (VE, EE. UU.) y luego el resto, por orden alfabético. Lo pidió Diego.
+  - Los prefijos salen de libphonenumber (`listDialCodes` en `@billete/shared`) y los nombres de `locales/es/countries.json`, generado con los nombres en español del sistema. No se escriben a mano.
+  - Elegir un país donde aún no estamos cambia el prefijo, pero no deja crear la cuenta. La hoja avisa «Todavía no estamos en España…» y la tarjeta de Crear cuenta muestra el aviso de siempre. Así se mantiene la decisión de Alan (solo países activos), que sigue decidiendo la API en la tarea 6.
+- **Motivo:** quien vive fuera de VE/EE. UU. necesitaba poder escribir su número para ver el aviso, en vez de no encontrar su país. Con 245 países hace falta buscador, y la lista se desplaza entre una cabecera y un «Listo» fijos.
+- **Alternativas:** arreglar `formSheet` (no hay forma de comprobarlo sin el móvil, y la hoja grande es la que mejor encaja con una lista larga); escribir la lista de prefijos a mano (se desactualiza); dejar solo los países activos (Diego lo descartó).
+
+---
+
 ## 2026-12-11 · La Bienvenida va centrada y sin nada escondido abajo
 
 - **Decisión:** en R1 el contenido mide justo lo que la pantalla y va centrado, así que nunca queda nada escondido abajo. Conserva el rebote suave al deslizar, igual que las demás pantallas (Diego: «tampoco la quiero extremadamente quieta»). Si falta sitio (móvil pequeño o letra grande), encoge la tarjeta del móvil de ejemplo, nunca los textos ni los botones. Se hace con `Screen centered`, que mide el alto visible.

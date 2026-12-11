@@ -11,10 +11,10 @@ import {
   PhoneField,
   Text,
 } from '../../../ui';
-import type { ActiveCountry } from '../countries';
+import type { Country } from '../countries';
 
 export interface PhoneOtpFieldsProps {
-  country: ActiveCountry;
+  country: Country;
   onPressDialCode: () => void;
   phone: string;
   onChangePhone: (value: string) => void;
@@ -69,7 +69,7 @@ export function PhoneOtpFields({
         dialCode={country.dialCode}
         dialCodeLabel={t('phone.dialCodeLabel', {
           dialCode: country.dialCode,
-          country: t(`countries.${country.code}`),
+          country: country.name,
         })}
         onPressDialCode={onPressDialCode}
         value={phone}

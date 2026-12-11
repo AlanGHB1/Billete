@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cx } from './cx';
 
@@ -14,7 +14,10 @@ export interface ScreenProps {
    */
   centered?: boolean;
   className?: string;
-  /** Dentro de una hoja (`presentation: 'formSheet'`): la hoja ya empieza debajo de la muesca. */
+  /**
+   * Dentro de una hoja (`presentation: 'modal'`). En iPhone la hoja ya empieza debajo de la muesca;
+   * en Android ocupa toda la pantalla y necesita su margen de arriba.
+   */
   sheet?: boolean;
 }
 
@@ -31,7 +34,7 @@ export function Screen({
   const [viewportHeight, setViewportHeight] = useState(0);
   const contentClass = cx('gap-8 px-4 pb-10 pt-4', centered && 'justify-center', className);
   const safeArea = {
-    paddingTop: sheet ? 8 : insets.top,
+    paddingTop: sheet && Platform.OS === 'ios' ? 8 : insets.top,
     paddingLeft: insets.left,
     paddingRight: insets.right,
   };

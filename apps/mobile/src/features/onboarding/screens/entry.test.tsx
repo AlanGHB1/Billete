@@ -137,6 +137,42 @@ describe('Crear cuenta (R2)', () => {
     expect(screen.getByText('Vives en Estados Unidos')).toBeOnTheScreen();
   });
 
+  it('la hoja de país lista todos los países y busca por nombre o prefijo', async () => {
+    await renderApp('/crear-cuenta');
+    await press('button', 'Prefijo +58, Venezuela. Cambiar país');
+    expect(screen.getByText('Ya estamos aquí')).toBeOnTheScreen();
+    expect(screen.getByText('Todos los países')).toBeOnTheScreen();
+
+    const search = () => screen.getByLabelText('Buscar país');
+    await fireEvent.changeText(search(), 'peru');
+    expect(screen.getByRole('radio', { name: 'Perú, prefijo +51' })).toBeOnTheScreen();
+    await fireEvent.changeText(search(), '+34');
+    expect(screen.getByRole('radio', { name: 'España, prefijo +34' })).toBeOnTheScreen();
+    await fireEvent.changeText(search(), 'zzzz');
+    expect(
+      screen.getByText('No encontramos ningún país con ese nombre o prefijo.'),
+    ).toBeOnTheScreen();
+  });
+
+  it('elegir un país donde aún no estamos cambia el prefijo pero no deja crear la cuenta', async () => {
+    const app = await renderApp('/crear-cuenta');
+    await press('button', 'Prefijo +58, Venezuela. Cambiar país');
+    await fireEvent.changeText(screen.getByLabelText('Buscar país'), 'España');
+    await press('radio', 'España, prefijo +34');
+    expect(screen.getByText(/Todavía no estamos en España/)).toBeOnTheScreen();
+    await press('button', 'Listo');
+
+    expect(app.getPathname()).toBe('/crear-cuenta');
+    expect(
+      screen.getByRole('button', { name: 'Prefijo +34, España. Cambiar país' }),
+    ).toBeOnTheScreen();
+    await typePhone('612 55 50 13');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Todavía no estamos en tu país. Te avisaremos.',
+    );
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+  });
+
   it('el enlace «Términos» abre el resumen y «Entendido» vuelve', async () => {
     const app = await renderApp('/crear-cuenta');
     await fireEvent.press(screen.getByText('Términos'));

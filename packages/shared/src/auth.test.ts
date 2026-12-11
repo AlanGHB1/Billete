@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   detectCountry,
+  listDialCodes,
   normalizePhone,
   otpChannelSchema,
   otpCodeSchema,
@@ -28,6 +29,18 @@ describe('normalizePhone', () => {
     expect(normalizePhone('123')).toBeNull();
     expect(normalizePhone('+58 999')).toBeNull();
     expect(normalizePhone('hola')).toBeNull();
+  });
+});
+
+describe('listDialCodes', () => {
+  it('da todos los países con su prefijo', () => {
+    const list = listDialCodes();
+    expect(list.length).toBeGreaterThan(200);
+    const byCode = Object.fromEntries(list.map((c) => [c.code, c.dialCode]));
+    expect(byCode).toMatchObject({ VE: '+58', US: '+1', ES: '+34', CO: '+57', MX: '+52' });
+    expect(
+      list.every((c) => /^[A-Z]{2}$/.test(c.code) && /^\+[1-9][0-9]{0,3}$/.test(c.dialCode)),
+    ).toBe(true);
   });
 });
 

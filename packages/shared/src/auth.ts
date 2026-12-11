@@ -1,4 +1,9 @@
-import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/min';
+import {
+  getCountries,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+  type CountryCode,
+} from 'libphonenumber-js/min';
 import { z } from 'zod';
 
 /**
@@ -48,6 +53,15 @@ export function normalizePhone(input: string, defaultCountry?: string): string |
  */
 export function detectCountry(phoneE164: string): string | undefined {
   return parsePhoneNumberFromString(phoneE164)?.country;
+}
+
+/**
+ * Todos los países con número de teléfono y su prefijo internacional (`{ code: 'VE', dialCode: '+58' }`),
+ * según libphonenumber. Sirve para elegir el prefijo al escribir el número; que un país aparezca
+ * aquí **no** significa que Billete esté activo allí (eso lo decide la API).
+ */
+export function listDialCodes(): { code: string; dialCode: string }[] {
+  return getCountries().map((code) => ({ code, dialCode: `+${getCountryCallingCode(code)}` }));
 }
 
 /** Número ya normalizado y válido. */
