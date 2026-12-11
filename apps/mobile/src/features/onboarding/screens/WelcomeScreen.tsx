@@ -19,7 +19,7 @@ export function WelcomeScreen() {
   const router = useRouter();
 
   return (
-    <Screen className="gap-7 pt-6">
+    <Screen className="gap-5 pt-2">
       <Text
         variant="title2"
         className="text-center tracking-[7px]"
