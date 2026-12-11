@@ -31,11 +31,11 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
-## 2026-12-11 · La Bienvenida es una pantalla fija, sin desplazamiento
+## 2026-12-11 · La Bienvenida va centrada y sin nada escondido abajo
 
-- **Decisión:** R1 no se desplaza (Diego, tras verla en su iPhone: «no tiene ningún sentido scrollear»). Todo va centrado en vertical. Si no cabe (móvil pequeño o letra grande), encoge la tarjeta con el móvil de ejemplo; los textos y los botones mantienen su tamaño. Un test comprueba que no hay zona desplazable.
-- **Motivo:** es una portada de tres botones; poder arrastrarla parece un fallo. El resto de pantallas siguen desplazándose (CLAUDE.md: con letra grande nada debe quedar cortado).
-- **Alternativas:** dejarla desplazable pero centrada (probado: en un iPhone apenas cabía y se seguía notando el arrastre); quitar la tarjeta de ejemplo en móviles pequeños (pierde lo que mejor explica la app).
+- **Decisión:** en R1 todo va centrado en vertical y cabe sin desplazar (tarjeta del ejemplo algo más compacta). Conserva el rebote suave al deslizar, igual que las demás pantallas (Diego: «tampoco la quiero extremadamente quieta»). Solo se desplaza de verdad si no cabe (móvil pequeño o letra grande). Se hace con `Screen centered`.
+- **Motivo:** es una portada de tres botones; tener que bajar para ver «Solo quiero mirar» parecía un fallo, pero una pantalla rígida se siente distinta al resto.
+- **Alternativas:** pantalla fija sin desplazamiento (probada: Diego la vio demasiado quieta); quitar la tarjeta de ejemplo en móviles pequeños (pierde lo que mejor explica la app).
 
 ---
 
