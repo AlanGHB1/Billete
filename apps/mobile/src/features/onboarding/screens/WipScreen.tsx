@@ -1,26 +1,36 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Button, Screen, Text } from '../../../ui';
+import { Button, Header, Screen, Text } from '../../../ui';
 
 export interface WipScreenProps {
   /** Nombre de la pantalla que llegará aquí: «Crear cuenta». */
   screenName: string;
-  /** Número de la tarea de la fase 2 que la construye. */
-  task: number;
+  /** Tarea de la fase 2 que la construye. */
+  task?: number;
+  /** Fase del proyecto que la construye, si no es de la fase 2. */
+  phase?: number;
 }
 
 /**
- * Pantalla provisional mientras se construye la de verdad (fase 2). Solo existe para que los
- * botones de la Bienvenida lleven a algún sitio; cada tarea la sustituye por la pantalla real.
+ * Pantalla provisional mientras se construye la de verdad. Solo existe para que los botones
+ * lleven a algún sitio; cada tarea o fase la sustituye por la pantalla real.
  */
-export function WipScreen({ screenName, task }: WipScreenProps) {
+export function WipScreen({ screenName, task, phase }: WipScreenProps) {
   const { t } = useTranslation('onboarding');
   const router = useRouter();
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const body =
+    task !== undefined
+      ? t('wip.body', { task })
+      : phase !== undefined
+        ? t('wip.bodyPhase', { phase })
+        : t('wip.bodyLater');
 
   return (
-    <Screen className="justify-center pt-16">
-      <View className="gap-3">
+    <Screen>
+      <Header onBack={goBack} />
+      <View className="gap-3 pt-8">
         <Text variant="footnote" tone="secondary">
           {t('wip.title')}
         </Text>
@@ -28,14 +38,10 @@ export function WipScreen({ screenName, task }: WipScreenProps) {
           {screenName}
         </Text>
         <Text variant="body" tone="secondary">
-          {t('wip.body', { task })}
+          {body}
         </Text>
       </View>
-      <Button
-        variant="soft"
-        label={t('wip.back')}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-      />
+      <Button variant="soft" label={t('wip.back')} onPress={goBack} />
     </Screen>
   );
 }

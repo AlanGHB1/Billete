@@ -16,7 +16,109 @@
     "screens": {
       "signUp": "Crear cuenta",
       "login": "Entrar",
-      "guest": "Solo mirar"
-    }
+      "guest": "Solo mirar",
+      "home": "Inicio",
+      "changedNumber": "¿Cambiaste de número?"
+    },
+    "bodyPhase": "Esta pantalla llega en la fase {{phase}}.",
+    "bodyLater": "Esta pantalla llega más adelante."
+  },
+  "countries": {
+    "VE": "Venezuela",
+    "US": "Estados Unidos"
+  },
+  "phone": {
+    "label": "Tu teléfono",
+    "placeholder": "412 555 0134",
+    "dialCodeLabel": "Prefijo {{dialCode}}, {{country}}. Cambiar país",
+    "invalid": "Revisa el número: no parece un teléfono válido.",
+    "channel": "¿Por dónde te mandamos el código?",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "sendCode": "Mandarme el código",
+    "sentTo": "Te lo mandamos por {{channel}}. Puede tardar unos segundos.",
+    "code": "Código que te llegó por mensaje",
+    "codeProgress": "{{typed}} de {{total}} dígitos",
+    "resend": "Mandar el código otra vez",
+    "resendWaiting": "Mandar el código otra vez ({{time}})"
+  },
+  "country": {
+    "question": "¿Vives en {{country}}?",
+    "detected": "Lo vimos por tu número",
+    "yes": "Sí, vivo aquí",
+    "change": "No, cambiar",
+    "confirmed": "Vives en {{country}}",
+    "notAvailable": "Todavía no estamos en tu país. Te avisaremos.",
+    "chooseOther": "Elegir otro país"
+  },
+  "signUp": {
+    "title": "Crea tu cuenta",
+    "subtitle": "Solo necesitas tu número de teléfono.",
+    "firstName": "Tu nombre",
+    "firstNamePlaceholder": "María",
+    "lastName": "Tu apellido",
+    "lastNamePlaceholder": "Pérez",
+    "nameRequired": "Escribe tu nombre.",
+    "lastNameRequired": "Escribe tu apellido.",
+    "adultBefore": "Tengo ",
+    "adultBold": "18 años o más",
+    "adultA11y": "Tengo 18 años o más",
+    "termsBefore": "Acepto los ",
+    "termsLink": "Términos",
+    "termsMiddle": " y la ",
+    "privacyLink": "Política de privacidad",
+    "termsA11y": "Acepto los Términos y la Política de privacidad",
+    "checkboxHint": "Marca las dos casillas para seguir.",
+    "continue": "Continuar"
+  },
+  "login": {
+    "title": "Entra a tu cuenta",
+    "subtitle": "Escribe tu número y te mandamos un código por mensaje.",
+    "changedNumber": "¿Cambiaste de número?",
+    "submit": "Entrar",
+    "noAccount": "No tengo cuenta · Crear una",
+    "changedNumberA11y": "¿Cambiaste de número? Abre la ayuda para recuperar tu cuenta"
+  },
+  "terms": {
+    "title": "Términos y privacidad",
+    "subtitle": "Lo importante, en palabras simples.",
+    "useTitle": "Para usar Billete",
+    "adultTitle": "Tienes 18 años o más",
+    "adultBody": "Es obligatorio para poder cobrar.",
+    "videosTitle": "Los videos son tuyos",
+    "videosBody": "Publicas en tus redes. Solo cuentan videos que cumplan las reglas de cada trabajo.",
+    "viewsTitle": "Te pagamos por vistas reales",
+    "viewsBody": "Si hay vistas falsas o trampas, no se paga ese video.",
+    "dataTitle": "Tus datos",
+    "minimumTitle": "Solo pedimos lo necesario",
+    "minimumBody": "Tu teléfono para entrar y tus datos de cédula para mandarte el dinero.",
+    "sellTitle": "No vendemos tus datos",
+    "sellBody": "Las marcas solo ven tu foto, tu nombre y tus redes si pides acceso.",
+    "deleteTitle": "Puedes borrar tu cuenta",
+    "deleteBody": "Cuando quieras, desde Perfil. Borramos tus datos.",
+    "ok": "Entendido"
+  },
+  "countryPicker": {
+    "sheetTitle": "Crear cuenta",
+    "title": "¿En qué país vives?",
+    "subtitle": "Lo detectamos por tu número. Si no es correcto, elige el tuyo.",
+    "howYouGetPaid": "Cómo cobras en {{country}}",
+    "alwaysUsd": "Siempre te pagamos en dólares (USD).",
+    "notListed": "¿No ves tu país? Todavía no estamos ahí. Te avisaremos.",
+    "done": "Listo",
+    "sheetTitleLogin": "Entrar",
+    "selectedA11y": "{{country}}, prefijo {{dialCode}}"
+  },
+  "howItWorks": {
+    "title": "Así funciona",
+    "subtitle": "Tres pasos. Nada más.",
+    "step1Title": "Elige un trabajo",
+    "step1Body": "Artistas y marcas te pagan por subir sus videos.",
+    "step2Title": "Publica tu video",
+    "step2Body": "Súbelo a tu TikTok o Instagram y pega el link aquí.",
+    "step3Title": "Cobra",
+    "step3Body": "Te pagamos por las vistas. Lo retiras desde {{amount}}.",
+    "start": "Empezar",
+    "stepLabel": "PASO {{n}}"
   }
 }
