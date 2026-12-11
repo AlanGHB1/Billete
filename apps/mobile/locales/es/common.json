@@ -4,5 +4,9 @@
     "light": "Claro",
     "dark": "Oscuro"
   },
-  "brand": "BILLETE"
+  "brand": "BILLETE",
+  "actions": {
+    "back": "Atrás",
+    "close": "Cerrar"
+  }
 }
