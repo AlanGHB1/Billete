@@ -1,15 +1,41 @@
 import { z } from 'zod';
 
 /**
+ * Secreto fijo **solo para desarrollo y tests**: sin `.env` la API arranca igual en local.
+ * En producción no se usa nunca: allí `BETTER_AUTH_SECRET` es obligatorio (ver abajo).
+ */
+export const DEV_AUTH_SECRET = 'solo-desarrollo-no-usar-en-produccion-billete';
+
+/**
  * Variables de entorno de la API, validadas al arrancar. Si falta o sobra algo, la API no
  * arranca y dice **qué variable** falla, nunca su valor.
- * Se irán sumando las de cada fase (base de datos en la 2, proveedores después).
+ * Se irán sumando las de cada fase (proveedores de pago y redes después).
  */
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-});
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    /** Postgres (Supabase, pooler). Sin ella, en desarrollo se usa una base en memoria. */
+    DATABASE_URL: z.url().optional(),
+    BETTER_AUTH_SECRET: z.string().min(32).optional(),
+    /** Dirección pública de la API. En local: `http://localhost:<PORT>`. */
+    BETTER_AUTH_URL: z.url().optional(),
+    /** Quién manda el código. `console`: lo escribe en la consola (solo desarrollo). */
+    OTP_PROVIDER: z.enum(['console']).default('console'),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') return;
+    for (const name of ['DATABASE_URL', 'BETTER_AUTH_SECRET', 'BETTER_AUTH_URL'] as const) {
+      if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'obligatoria' });
+    }
+    // Hasta que haya proveedor de WhatsApp/SMS (CLAUDE.md §17), producción no arranca.
+    if (env.OTP_PROVIDER === 'console') {
+      ctx.addIssue({ code: 'custom', path: ['OTP_PROVIDER'], message: 'no vale en producción' });
+    }
+  });
 
 export type Env = z.infer<typeof envSchema>;
 
