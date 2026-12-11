@@ -1,38 +1,26 @@
-import type { ThemePref } from '@billete/shared';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme';
 import { IconButton } from './IconButton';
-import { Moon, Sun, ThemeAuto } from './icons';
-
-/** Orden al tocar: como el teléfono → claro → oscuro → como el teléfono. */
-const NEXT: Record<ThemePref, ThemePref> = { system: 'light', light: 'dark', dark: 'system' };
+import { Moon, Sun } from './icons';
 
 /**
- * Botón pequeño para elegir el tema a mano (Diego, 11/12). El icono dice el modo elegido:
- * medio círculo = como el teléfono, sol = claro, luna = oscuro.
+ * Botón pequeño para cambiar entre claro y oscuro (Diego, 11/12: solo esos dos). El icono dice el
+ * modo que se ve: sol = claro, luna = oscuro. Al abrir, la app empieza como el teléfono (Alan).
  *
  * Provisional: el sitio definitivo es Perfil › Ajustes (S6), que además lo guardará.
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const { t } = useTranslation('common');
-  const { preference, setPreference } = useTheme();
-  const next = NEXT[preference];
-  const icon =
-    preference === 'light' ? (
-      <Sun size={20} color="text2" />
-    ) : preference === 'dark' ? (
-      <Moon size={20} color="text2" />
-    ) : (
-      <ThemeAuto size={20} color="text2" />
-    );
+  const { scheme, setPreference } = useTheme();
+  const next = scheme === 'dark' ? 'light' : 'dark';
 
   return (
     <IconButton
       accessibilityLabel={t('theme.toggleA11y', {
-        current: t(`theme.${preference}`),
+        current: t(`theme.${scheme}`),
         next: t(`theme.${next}`),
       })}
-      icon={icon}
+      icon={scheme === 'dark' ? <Moon size={20} color="text2" /> : <Sun size={20} color="text2" />}
       onPress={() => setPreference(next)}
       className={className}
     />
