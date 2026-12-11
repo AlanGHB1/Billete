@@ -1,11 +1,13 @@
 import { detectCountry, normalizePhone, otpCodeSchema, type OtpChannel } from '@billete/shared';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Button, FormCard, Header, Screen, Text } from '../../../ui';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
+import { ReturnToCard } from '../components/ReturnToCard';
 import { DEFAULT_COUNTRY, findActiveCountry, useCountryChoice } from '../countries';
+import { readReturnTo, type ReturnToParams } from '../returnTo';
 
 /**
  * R2b · Entrar. Por ahora sin servidor (tarea 3): «Mandarme el código» solo muestra las casillas
@@ -16,6 +18,9 @@ import { DEFAULT_COUNTRY, findActiveCountry, useCountryChoice } from '../countri
 export function LoginScreen() {
   const { t } = useTranslation('onboarding');
   const router = useRouter();
+  // S0d: viene de «Solo mirar» y al entrar vuelve al trabajo que tocó.
+  const back = readReturnTo(useLocalSearchParams<ReturnToParams>());
+  const returnParams = back ? { returnTo: back.path, returnLabel: back.label } : {};
   const chosenCode = useCountryChoice((s) => s.confirmed);
   const [phone, setPhone] = useState('');
   const [phoneTouched, setPhoneTouched] = useState(false);
@@ -52,6 +57,8 @@ export function LoginScreen() {
           </Text>
         </View>
       </View>
+
+      {back ? <ReturnToCard label={back.label} /> : null}
 
       <FormCard>
         <PhoneOtpFields
@@ -99,13 +106,16 @@ export function LoginScreen() {
           disabled={!canEnter}
           // Tarea 6: aquí se verifica el código; si el número no tiene cuenta, la API responde
           // NEEDS_SIGN_UP y se va a Crear cuenta con el número ya escrito.
-          onPress={() => router.replace('/inicio')}
+          onPress={() => router.replace(back?.path ?? '/inicio')}
         />
         <Button
           variant="link"
           label={t('login.noAccount')}
           onPress={() =>
-            router.replace({ pathname: '/crear-cuenta', params: phone ? { phone } : {} })
+            router.replace({
+              pathname: '/crear-cuenta',
+              params: { ...returnParams, ...(phone ? { phone } : {}) },
+            })
           }
         />
       </View>

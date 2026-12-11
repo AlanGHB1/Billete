@@ -18,7 +18,8 @@
       "login": "Entrar",
       "guest": "Solo mirar",
       "home": "Inicio",
-      "changedNumber": "¿Cambiaste de número?"
+      "changedNumber": "¿Cambiaste de número?",
+      "job": "Detalle del trabajo"
     },
     "bodyPhase": "Esta pantalla llega en la fase {{phase}}.",
     "bodyLater": "Esta pantalla llega más adelante."
@@ -120,5 +121,18 @@
     "step3Body": "Te pagamos por las vistas. Lo retiras desde {{amount}}.",
     "start": "Empezar",
     "stepLabel": "PASO {{n}}"
+  },
+  "guest": {
+    "browseTitle": "Trabajos",
+    "browseSubtitle": "Elige uno y gana dinero con tus videos.",
+    "browseWip": "La lista de trabajos llega en la fase 3. Mientras tanto, toca el trabajo de ejemplo para ver qué pasa si no tienes cuenta.",
+    "sampleJob": "Streamer de Warzone",
+    "sampleCta": "Quiero este",
+    "sheetTitle": "Solo estás mirando",
+    "title": "Crea tu cuenta para continuar",
+    "body": "Para entrar a un trabajo, o ver las campañas privadas, inicia sesión o crea tu cuenta gratis.",
+    "note": "Solo te pedimos tu número de teléfono. Tarda 1 minuto.",
+    "returnTo": "Después te llevamos a",
+    "returnToA11y": "Después te llevamos a {{label}}"
   }
 }

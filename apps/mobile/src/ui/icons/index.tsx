@@ -157,3 +157,12 @@ export function Dollar(props: IconProps) {
     </StrokeIcon>
   );
 }
+
+/** «→»: a dónde te llevamos después (S0c, S0d). */
+export function ArrowRight(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => <Path d="M5 12h14M13 6l6 6-6 6" stroke={s} {...STROKE} />}
+    </StrokeIcon>
+  );
+}
