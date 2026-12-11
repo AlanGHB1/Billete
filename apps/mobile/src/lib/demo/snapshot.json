@@ -1,0 +1,23 @@
+{
+  "GET /v1/countries": {
+    "items": [
+      {
+        "code": "US",
+        "name": "Estados Unidos",
+        "dialCode": "+1",
+        "payoutMethods": [
+          "paypal"
+        ]
+      },
+      {
+        "code": "VE",
+        "name": "Venezuela",
+        "dialCode": "+58",
+        "payoutMethods": [
+          "paypal",
+          "binance"
+        ]
+      }
+    ]
+  }
+}
