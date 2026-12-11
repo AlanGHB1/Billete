@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Image, View } from 'react-native';
 import phoneSample from '../../../../assets/onboarding/phone-sample.png';
-import { Button, PastelGradient, Screen, Text } from '../../../ui';
+import { Button, PastelGradient, Screen, Text, ThemeToggle } from '../../../ui';
 
 // Imagen de ejemplo (decisiones.md, 2026-12-11): un video de TikTok con #BILLETE.
 // React Native elige sola @2x o @3x según la pantalla del teléfono (import de phoneSample).
@@ -23,13 +23,19 @@ export function WelcomeScreen() {
     // Si no cabe (móvil pequeño o letra grande), encoge la tarjeta del ejemplo, nunca los textos
     // ni los botones.
     <Screen centered className="gap-5 pt-2">
-      <Text
-        variant="title2"
-        className="text-center tracking-[7px]"
-        accessibilityLabel={t('welcome.brandLabel')}
-      >
-        {tc('brand')}
-      </Text>
+      {/* Logo centrado y, a su derecha, el botón del tema (un hueco igual a la izquierda lo
+          mantiene centrado). */}
+      <View className="flex-row items-center">
+        <View className="w-11" />
+        <Text
+          variant="title2"
+          className="flex-1 text-center tracking-[7px]"
+          accessibilityLabel={t('welcome.brandLabel')}
+        >
+          {tc('brand')}
+        </Text>
+        <ThemeToggle />
+      </View>
 
       <View className="min-h-0 shrink items-center gap-4 overflow-hidden rounded-card-large bg-card-base px-6 pb-5 pt-6">
         <PastelGradient />

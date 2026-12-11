@@ -196,3 +196,41 @@ export function IdCard(props: IconProps) {
     </StrokeIcon>
   );
 }
+
+/** Sol: tema claro. */
+export function Sun(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Luna: tema oscuro. */
+export function Moon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => <Path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" stroke={s} {...STROKE} />}
+    </StrokeIcon>
+  );
+}
+
+/** Círculo mitad lleno: tema automático (como el teléfono). */
+export function ThemeAuto(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <>
+          <Path d="M12 4a8 8 0 100 16 8 8 0 000-16z" stroke={s} {...STROKE} />
+          <Path d="M12 4a8 8 0 010 16z" fill={s} />
+        </>
+      )}
+    </StrokeIcon>
+  );
+}
