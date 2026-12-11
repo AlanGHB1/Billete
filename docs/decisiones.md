@@ -33,12 +33,12 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ## 2026-12-11 · Botón de tema en la Bienvenida (provisional)
 
-- **Decisión:** en la Bienvenida, a la derecha del logo, hay un botón redondo pequeño (`ThemeToggle`) para elegir el tema a mano. El icono indica el modo elegido: medio círculo es «como el teléfono», sol es claro y luna es oscuro. Cada toque pasa al siguiente, en este orden: como el teléfono → claro → oscuro. Lo pidió Diego.
+- **Decisión:** en la Bienvenida, a la derecha del logo, hay un botón redondo pequeño (`ThemeToggle`) que alterna **solo entre claro y oscuro**. El icono es el modo que se ve: sol es claro y luna es oscuro. Al abrir, la app empieza como el teléfono (Alan, #7). Diego pidió el botón y, el 12/12, quitar un tercer modo «como el teléfono» del botón.
 - **Motivo:** la app tiene modo claro y oscuro (Luma), pero solo seguía al teléfono (Alan, #7). Diego quiere poder ver los dos sin cambiar el ajuste de su iPhone. Por defecto sigue siendo «como el teléfono».
 - **Límites:**
   - La elección **no se guarda** al cerrar la app. Guardarla necesita almacenamiento local (una librería nueva) o la columna `users.theme_pref` con sesión.
   - El sitio definitivo es Perfil › Ajustes (S6). Allí se guardará y este botón se podrá quitar.
-- **Alternativas:** esperar a Ajustes (S6); un interruptor claro/oscuro sin la opción «como el teléfono» (se pierde lo que decidió Alan).
+- **Alternativas:** esperar a Ajustes (S6); un botón con tres modos (como el teléfono, claro, oscuro), que Diego descartó por confuso.
 
 ---
 

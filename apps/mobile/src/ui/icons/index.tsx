@@ -220,17 +220,3 @@ export function Moon(props: IconProps) {
     </StrokeIcon>
   );
 }
-
-/** Círculo mitad lleno: tema automático (como el teléfono). */
-export function ThemeAuto(props: IconProps) {
-  return (
-    <StrokeIcon {...props}>
-      {(s) => (
-        <>
-          <Path d="M12 4a8 8 0 100 16 8 8 0 000-16z" stroke={s} {...STROKE} />
-          <Path d="M12 4a8 8 0 010 16z" fill={s} />
-        </>
-      )}
-    </StrokeIcon>
-  );
-}

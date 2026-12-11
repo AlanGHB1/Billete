@@ -24,7 +24,6 @@ export {
   Search,
   Smartphone,
   Sun,
-  ThemeAuto,
   TikTok,
   type IconProps,
 } from './icons';

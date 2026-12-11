@@ -14,7 +14,7 @@ function SchemeProbe() {
 }
 
 describe('ThemeToggle', () => {
-  it('cada toque pasa a otro modo: como el teléfono → claro → oscuro → como el teléfono', async () => {
+  it('empieza como el teléfono y cada toque alterna entre claro y oscuro', async () => {
     // El teléfono está en oscuro.
     jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue('dark');
     await renderWithTheme(
@@ -24,20 +24,17 @@ describe('ThemeToggle', () => {
       </>,
       'system',
     );
-    const button = (name: RegExp) => screen.getByRole('button', { name });
+    const toggle = () => screen.getByRole('button', { name: /^Tema:/ });
 
-    expect(button(/^Tema: Como el teléfono\. Toca para cambiar a Claro/)).toBeOnTheScreen();
+    expect(toggle()).toHaveAccessibleName('Tema: Oscuro. Toca para cambiar a Claro.');
     expect(screen.getByTestId('scheme')).toHaveTextContent('dark');
 
-    await fireEvent.press(button(/^Tema:/));
-    expect(button(/^Tema: Claro\. Toca para cambiar a Oscuro/)).toBeOnTheScreen();
+    await fireEvent.press(toggle());
+    expect(toggle()).toHaveAccessibleName('Tema: Claro. Toca para cambiar a Oscuro.');
     expect(screen.getByTestId('scheme')).toHaveTextContent('light');
 
-    await fireEvent.press(button(/^Tema:/));
-    expect(button(/^Tema: Oscuro\. Toca para cambiar a Como el teléfono/)).toBeOnTheScreen();
+    await fireEvent.press(toggle());
+    expect(toggle()).toHaveAccessibleName('Tema: Oscuro. Toca para cambiar a Claro.');
     expect(screen.getByTestId('scheme')).toHaveTextContent('dark');
-
-    await fireEvent.press(button(/^Tema:/));
-    expect(button(/^Tema: Como el teléfono/)).toBeOnTheScreen();
   });
 });
