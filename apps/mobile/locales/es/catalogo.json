@@ -9,6 +9,8 @@
   "statesTitle": "Estados de un video",
   "noticeTitle": "Aviso de error",
   "filtersTitle": "Filtros",
+  "tabsTitle": "Pestañas",
+  "skeletonTitle": "Cargando",
   "typographyTitle": "Tipografía",
   "paletteTitle": "Paleta",
   "sample": {
@@ -34,7 +36,12 @@
     "filterAll": "Todos",
     "filterClips": "Recortar videos",
     "filterEdit": "Editar videos",
-    "typeSample": "Hola, María"
+    "typeSample": "Hola, María",
+    "tabHome": "Inicio",
+    "tabJobs": "Trabajos",
+    "tabMoney": "Mi dinero",
+    "tabHelp": "Ayuda",
+    "loading": "Cargando…"
   },
   "formTitle": "Formulario",
   "form": {

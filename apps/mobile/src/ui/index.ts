@@ -27,6 +27,20 @@ export {
   TikTok,
   type IconProps,
 } from './icons';
+export {
+  Bell,
+  Clock,
+  Film,
+  Grid,
+  Heart,
+  Home,
+  ListDoc,
+  Person,
+  Scissors,
+  Send,
+  VideoCamera,
+  Wallet,
+} from './icons/app';
 export { ChevronRight } from './icons/ChevronRight';
 export { ListRow, type ListRowProps } from './ListRow';
 export { MoneyText, type MoneyTextProps } from './MoneyText';
@@ -36,7 +50,9 @@ export { PhoneField, type PhoneFieldProps } from './PhoneField';
 export { Screen, type ScreenProps } from './Screen';
 export { Section } from './Section';
 export { SheetHeader } from './SheetHeader';
+export { Skeleton, SkeletonGroup, type SkeletonGroupProps, type SkeletonProps } from './Skeleton';
 export { StatusPill, type StatusTone } from './StatusPill';
+export { TabBar, type TabBarItem, type TabBarProps } from './TabBar';
 export { Text, type TextProps, type TextTone } from './Text';
 export { ThemeToggle } from './ThemeToggle';
 export { WalletCard, type WalletCardProps } from './WalletCard';
