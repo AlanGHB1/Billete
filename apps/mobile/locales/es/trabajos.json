@@ -65,6 +65,8 @@
   "home": {
     "greeting": "Hola",
     "notifications": "Notificaciones",
+    "notificationsUnread_one": "Notificaciones: tienes {{count}} nueva",
+    "notificationsUnread_other": "Notificaciones: tienes {{count}} nuevas",
     "profile": "Tu perfil",
     "wallet": {
       "title": "Tu Billetera",
@@ -184,7 +186,6 @@
   },
   "wip": {
     "myJob": "Mi trabajo",
-    "notifications": "Notificaciones",
     "money": "Mi dinero",
     "help": "Ayuda"
   }

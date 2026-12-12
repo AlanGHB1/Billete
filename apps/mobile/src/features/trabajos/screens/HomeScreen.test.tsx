@@ -87,11 +87,47 @@ describe('S1 · Inicio', () => {
     expect(await screen.findByText('$22.50')).toBeOnTheScreen();
   });
 
+  it('la campana tiene el punto rojo si hay notificaciones sin leer', async () => {
+    setDemoResponse('/v1/me/balance', balance());
+    setDemoResponse('/v1/me/next-step', { step: 'choose' });
+    loadMyJobs(page([]));
+    setDemoResponse('/v1/me/notifications/unread-count', { unreadCount: 3 });
+    const app = await renderApp('/inicio');
+
+    expect(
+      await screen.findByRole('button', { name: 'Notificaciones: tienes 3 nuevas' }),
+    ).toBeOnTheScreen();
+    // El punto es dibujo (oculto al lector de pantalla): lo dice la etiqueta del botón.
+    expect(screen.getByTestId('notifications-dot', { includeHiddenElements: true })).toBeTruthy();
+
+    await press('button', 'Notificaciones: tienes 3 nuevas');
+    await waitFor(() => expect(app.getPathname()).toBe('/notificaciones'));
+    expect(await screen.findByRole('header', { name: 'Notificaciones' })).toBeOnTheScreen();
+  });
+
+  it('con una sola sin leer lo dice en singular; con ninguna, sin punto', async () => {
+    setDemoResponse('/v1/me/balance', balance());
+    setDemoResponse('/v1/me/next-step', { step: 'choose' });
+    loadMyJobs(page([]));
+    setDemoResponse('/v1/me/notifications/unread-count', { unreadCount: 1 });
+    await renderApp('/inicio');
+    expect(
+      await screen.findByRole('button', { name: 'Notificaciones: tienes 1 nueva' }),
+    ).toBeOnTheScreen();
+
+    setDemoResponse('/v1/me/notifications/unread-count', { unreadCount: 0 });
+    await renderApp('/inicio');
+    await screen.findByText('Elige tu primer trabajo');
+    expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('notifications-dot', { includeHiddenElements: true })).toBeNull();
+  });
+
   it('«Ver trabajos», la campana y el avatar llevan a su sitio', async () => {
     setDemoResponse('/v1/me/balance', balance());
     setDemoResponse('/v1/me/next-step', { step: 'choose' });
     loadMyJobs(page([]));
     setDemoResponse('/v1/campaigns', page([]));
+    setDemoResponse('/v1/me/notifications/unread-count', { unreadCount: 0 });
     const app = await renderApp('/inicio');
 
     await screen.findByText('Elige tu primer trabajo');

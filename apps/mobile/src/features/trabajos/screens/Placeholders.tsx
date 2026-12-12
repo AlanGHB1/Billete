@@ -23,9 +23,3 @@ export function HelpTabPlaceholder() {
   const { t } = useTranslation('trabajos');
   return <WipScreen screenName={t('wip.help')} phase={8} inTab />;
 }
-
-/** S8 · Notificaciones (la campana de Inicio): fase 8. */
-export function NotificationsPlaceholder() {
-  const { t } = useTranslation('trabajos');
-  return <WipScreen screenName={t('wip.notifications')} phase={8} />;
-}

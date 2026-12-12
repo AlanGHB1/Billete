@@ -1,4 +1,37 @@
 {
+  "screen": {
+    "title": "Notificaciones",
+    "subtitle": "Lo que pasa con tus videos y tu dinero.",
+    "settings": "Ajustes",
+    "settingsA11y": "Ajustes de notificaciones",
+    "new": "Nuevos",
+    "earlier": "Antes",
+    "loading": "Cargando tus notificaciones…",
+    "emptyTitle": "Todavía no tienes notificaciones",
+    "emptyBody": "Aquí verás cuando aceptemos un video, te paguemos o una marca te responda.",
+    "errorTitle": "No pudimos cargar tus notificaciones",
+    "retry": "Reintentar",
+    "more": "Ver más notificaciones",
+    "loadMoreError": "No pudimos cargar más notificaciones. Prueba otra vez."
+  },
+  "row": {
+    "a11y": "{{title}}. {{body}}. {{time}}",
+    "a11yNew": "Nueva. {{title}}. {{body}}. {{time}}"
+  },
+  "time": {
+    "now": "Ahora",
+    "minutes": "Hace {{count}} min",
+    "hours": "Hace {{count}} h",
+    "yesterday": "Ayer"
+  },
+  "methods": {
+    "paypal": "PayPal",
+    "binance": "Binance"
+  },
+  "generic": {
+    "title": "Tienes una notificación nueva",
+    "body": "Actualiza Billete para verla completa"
+  },
   "types": {
     "submission_accepted": {
       "title": "Tu video fue aceptado",

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useErrorText } from '../../../lib/useErrorText';
+import { NOTIFICATIONS_HREF, useUnreadCount } from '../../notificaciones';
 import {
   Bell,
   Bubble,
@@ -166,24 +167,50 @@ function MyJobsSection() {
 }
 
 /**
+ * Campana de Notificaciones (S8) con el punto rojo si hay alguna sin leer (`unread-count` de la
+ * API). El punto es decorativo: el lector de pantalla oye cuántas hay en la etiqueta del botón.
+ * Si el contador no carga, la campana sigue funcionando, sin punto.
+ */
+function NotificationsBell() {
+  const { t } = useTranslation('trabajos');
+  const router = useRouter();
+  const unread = useUnreadCount().data?.unreadCount ?? 0;
+  return (
+    <View>
+      <IconButton
+        accessibilityLabel={
+          unread > 0 ? t('home.notificationsUnread', { count: unread }) : t('home.notifications')
+        }
+        icon={<Bell />}
+        onPress={() => router.push(NOTIFICATIONS_HREF)}
+      />
+      {unread > 0 ? (
+        <View
+          testID="notifications-dot"
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          className="absolute right-1.5 top-1.5 h-3 w-3 rounded-full border-2 border-surface bg-notification-dot"
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/**
  * S1 · Inicio (y S1·0, primera vez): campana de Notificaciones, avatar que abre Perfil, tarjeta
  * Billetera, «Tu siguiente paso» y «Tus trabajos». Cada bloque carga por su cuenta, con su
  * esqueleto y su error con reintento, para que uno lento no esconda a los demás.
  */
 export function HomeScreen() {
   const { t } = useTranslation('trabajos');
-  const router = useRouter();
   return (
     <Screen>
       <View className="flex-row items-center justify-between gap-3">
         <Text variant="largeTitle" accessibilityRole="header" className="min-w-0 flex-1">
           {t('home.greeting')}
         </Text>
-        <IconButton
-          accessibilityLabel={t('home.notifications')}
-          icon={<Bell />}
-          onPress={() => router.push('/notificaciones')}
-        />
+        <NotificationsBell />
         <ProfileButton />
       </View>
       <WalletSection />

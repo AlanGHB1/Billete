@@ -7,12 +7,8 @@ import { GuestJobsScreen } from './screens/GuestJobsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { JobDetailScreen } from './screens/JobDetailScreen';
 import { JobsScreen } from './screens/JobsScreen';
-import {
-  HelpTabPlaceholder,
-  MoneyTabPlaceholder,
-  MyJobPlaceholder,
-  NotificationsPlaceholder,
-} from './screens/Placeholders';
+import { NotificationsScreen } from '../notificaciones';
+import { HelpTabPlaceholder, MoneyTabPlaceholder, MyJobPlaceholder } from './screens/Placeholders';
 import { TabsLayout } from './screens/TabsLayout';
 
 /** Las mismas rutas que en `app/` (solo tests). Perfil y la Bienvenida son de otras tareas. */
@@ -28,7 +24,7 @@ const ROUTES = {
   'trabajo/[id]/index': JobDetailScreen,
   'trabajo/[id]/pedir-acceso': AccessRequestScreen,
   'trabajo/[id]/mi-trabajo': MyJobPlaceholder,
-  'notificaciones/index': NotificationsPlaceholder,
+  'notificaciones/index': NotificationsScreen,
   'perfil/index': () => <WipScreen screenName="Perfil" />,
 };
 

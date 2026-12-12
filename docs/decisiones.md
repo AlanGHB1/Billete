@@ -56,6 +56,22 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-12 · Notificaciones en la app (fase 8: S8)
+
+- **Decisión — ruta y código:** S8 en `app/notificaciones/index.tsx` (sustituye a `NotificationsPlaceholder`, que se quitó de `features/trabajos`), con el código en `src/features/notificaciones` (`api.ts`, `queries.ts`, `demo.ts`, `format.ts`, `routes.ts`, `components/`, `screens/`). «Ajustes» abre S6g (`/perfil/notificaciones`). Se dice «Notificaciones», nunca «Avisos» (CLAUDE.md §5).
+- **Decisión — API real:** solo las rutas que existen en `apps/api/src/modules/notifications/routes.ts`: `GET /v1/me/notifications?limit=20&cursor=` (por páginas, con «Ver más notificaciones»), `GET /v1/me/notifications/unread-count` y `POST /v1/me/notifications/read` con `{ ids }` o `{ all: true }`, todo validado con los esquemas de `@billete/shared`. Marcar como leídas es optimista (CLAUDE.md §4: no es dinero) y vuelve atrás si la API falla; el contador final es el que responde la API.
+- **Decisión — secciones:** «Nuevos» = `isNew` de la API y «Antes» = el resto; la app no decide qué es nuevo. Sin nuevas, solo «Antes»; sin ninguna, estado vacío.
+- **Decisión — al salir de S8 se marcan todas como leídas** (`{ all: true }`), como describen el esquema y la decisión de servidor del mismo día: ya se vieron, y así el punto rojo se apaga. Tocar una nueva la marca enseguida (`{ ids }`). **Alternativa:** marcar solo al tocar (el punto no se apagaría nunca sin tocar todas).
+- **Decisión — textos:** se arman con `type` + `params` en el namespace `notifications` que ya existía (se amplió con `screen`, `row`, `time`, `methods` y `generic`; no se creó otro namespace porque `titleKey` de la API ya apunta ahí). `amountCents` se muestra con `formatMoney` (la app no hace cuentas) y `method` con su nombre («PayPal»). Un tipo que esta versión no conoce muestra «Tienes una notificación nueva · Actualiza Billete para verla completa».
+- **Decisión — enlaces:** solo se abre el `deepLink` si es una ruta interna (`/…`, misma regla que `returnTo`: sin `//`, `https:`, esquemas ni query). Si no vale, tocarla solo la marca como leída. Una notificación ya leída y sin enlace válido no es un botón (no haría nada).
+- **Decisión — iconos:** un círculo por tipo con fondos suaves Luma, como los movimientos de Mi dinero (no los círculos azules del mapa): ✓ aceptado, + pagado (verde, solo dinero), candado para «te aceptó», ✕ rojo para «no se aceptó», avión de papel para «el dinero llegó», ! rojo para retiro fallido, burbuja para respuestas, cuadros para trabajos nuevos y campana para novedades o tipos desconocidos. El punto de «nueva» va en color de enlace y el lector de pantalla oye «Nueva.» (no solo color).
+- **Decisión — fecha:** «Ahora», «Hace 10 min», «Hace 2 h» (mismo día), «Ayer» y «12 oct», en la zona del teléfono.
+- **Decisión — campana de Inicio:** punto con el token `notificationDot` cuando `unread-count` es mayor que 0. El punto es dibujo; el botón dice «Notificaciones: tienes 3 nuevas» (o «1 nueva»). Si el contador no carga, la campana sigue sin punto. `HomeScreen` solo importa `useUnreadCount` y `NOTIFICATIONS_HREF` de `features/notificaciones/index.ts`.
+- **Decisión — demo:** los GET salen de la foto; `POST …/read` lo imita `features/notificaciones/demo.ts` (marca con la hora de ahora las que estaban sin leer y baja el contador) con `setDemoResponse`, en memoria.
+- **Pendiente:** «Te respondimos» abre `/ayuda/mensajes/:id`, que la app todavía no tiene (propuesta de `deepLinks.supportConversation`); push real y abrir la app desde un push; deslizar para recargar; el estado sin conexión usa la franja global de `Screen`.
+
+---
+
 ## 2026-12-12 · Pantallas de Trabajos en la app (fase 3: S0a, S1, S2, S2b, S2c, S3)
 
 - **Decisión — pestañas:** grupo `(tabs)` (como el CLAUDE.md §3.1) con Inicio, Trabajos y Mi dinero en una cápsula y **Ayuda aparte en un círculo**, como en las capturas de S1, S2 y S5. Perfil se abre desde el avatar (`/perfil`, lo construye otra tarea). Mi dinero (fase 6) y Ayuda (fase 8) son provisionales. Las rutas `/inicio` y `/trabajo/[id]` no cambian. Sin sesión, las pestañas vuelven a la Bienvenida. **Alternativas:** tres pestañas sin Ayuda (el mapa la muestra).
