@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from './api';
 import { useSession } from './session';
 
@@ -34,8 +34,14 @@ export function DataProvider({ children, client }: { children: ReactNode; client
     void hydrate();
   }, [hydrate]);
 
+  // Solo al entrar o salir de verdad (con sesión ↔ sin sesión). Al abrir la app (o pasar de
+  // «leyendo la sesión» a lo que sea) no se vacía: las consultas que ya empezaron se quedarían
+  // colgadas para siempre (`clear()` las quita de la caché sin avisarles).
+  const previous = useRef(status);
   useEffect(() => {
-    queryClient.clear();
+    const before = previous.current;
+    previous.current = status;
+    if (before !== 'loading' && before !== status) queryClient.clear();
   }, [queryClient, status]);
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
