@@ -1,0 +1,187 @@
+{
+  "title": "Mi dinero",
+  "loading": "Cargando tu dinero…",
+  "loadError": "No pudimos cargar tu dinero.",
+  "retry": "Reintentar",
+  "wallet": {
+    "title": "Tu Billetera",
+    "label": "Tu dinero",
+    "thisWeek": "{{amount}} esta semana",
+    "onTheWay": "{{amount}} en camino",
+    "firstMoney": "Tu primer dinero llega con tu primer video"
+  },
+  "withdraw": {
+    "button": "Retirar mi dinero",
+    "canWithdraw": "Puedes retirar {{amount}}",
+    "canWithdrawTo": "Puedes retirar {{amount}} · llega a tu {{method}} {{eta}}",
+    "fromMinimum": "Podrás retirar cuando tengas {{amount}} o más",
+    "noMethods": "Todavía no hay formas de cobro en tu país. Te avisaremos cuando las haya.",
+    "otherVideo": "Hacer otro video para llegar antes"
+  },
+  "missing": {
+    "title": "Te faltan {{amount}} para retirar",
+    "a11y": "Llevas {{current}} de {{minimum}}",
+    "fromMinimum": "Puedes retirar desde {{amount}}.",
+    "pendingCovers": "Puedes retirar desde {{minimum}}. Con los {{pending}} que vienen en camino ya llegas."
+  },
+  "howItArrives": {
+    "title": "Así llega tu dinero",
+    "step1": "Elige un trabajo y publica tu video",
+    "step2": "Contamos tus vistas durante 7 días",
+    "step3": "Lo que ganas aparece aquí"
+  },
+  "pending": {
+    "title": "{{amount}} en camino",
+    "subtitle": "De videos que todavía cuentan vistas.",
+    "countingUntil": "Cuenta vistas hasta el {{date}}",
+    "reviewing": "Estamos revisando sus vistas",
+    "afterWindow": "Lo estamos revisando para pasarlo a tu dinero"
+  },
+  "movements": {
+    "title": "Movimientos",
+    "empty": "Aún no hay movimientos",
+    "emptyHint": "Aquí verás lo que ganes y lo que retires.",
+    "more": "Ver más movimientos",
+    "loadMoreError": "No pudimos cargar más movimientos.",
+    "earning": "Ganaste",
+    "payoutInFlight": "Retiro a {{method}}",
+    "payoutDone": "Retiraste a {{method}}",
+    "payoutReturned": "Retiro a {{method}} · devuelto",
+    "fee": "Comisión de {{method}}",
+    "reversal": "Retiro devuelto",
+    "adjustment": "Ajuste de Billete",
+    "onTheWayDetail": "{{date}} · en camino",
+    "detail": "{{what}} · {{date}}",
+    "a11y": "{{title}}. {{subtitle}}. {{amount}}"
+  },
+  "dates": {
+    "today": "hoy",
+    "yesterday": "ayer",
+    "todayCap": "Hoy",
+    "yesterdayCap": "Ayer",
+    "at": "{{day}}, {{time}}"
+  },
+  "methods": {
+    "paypal": "PayPal",
+    "binance": "Binance",
+    "free": "sin costo",
+    "costs": "cuesta {{amount}}"
+  },
+  "eta": {
+    "eta_one_to_two_days": {
+      "arrives": "Llega en 1 o 2 días",
+      "inline": "en 1 o 2 días",
+      "mayTake": "Puede tardar 1 o 2 días"
+    },
+    "eta_minutes": {
+      "arrives": "Llega en minutos",
+      "inline": "en minutos",
+      "mayTake": "Llega en minutos"
+    }
+  },
+  "payout": {
+    "inFlightTitle": "Tu retiro va en camino",
+    "completedTitle": "Tu dinero llegó",
+    "to": "A {{method}} · {{destination}}",
+    "stepSent": "Lo enviamos",
+    "stepProcessing": "{{method}} lo está procesando",
+    "stepArrives": "Llega a tu {{method}}",
+    "stepArrived": "Llegó a tu {{method}}",
+    "noLaterThan": "A más tardar el {{date}}",
+    "stepDone": "Hecho",
+    "stepNow": "Ahora",
+    "stepNext": "Falta",
+    "notify": "Te avisamos cuando llegue.",
+    "late": "¿No llegó para el {{date}}?",
+    "write": "Escríbenos",
+    "failedTitle": "Tu retiro no llegó",
+    "failed": {
+      "destination_not_found": "{{method}} no encontró la cuenta {{destination}}. Puede que tenga una letra mal.",
+      "destination_invalid": "La cuenta {{destination}} no sirve para recibir dinero en {{method}}.",
+      "provider_rejected": "{{method}} no aceptó el envío a {{destination}}.",
+      "unknown": "No pudimos mandar el dinero a tu {{method}} {{destination}}."
+    },
+    "returned": "No perdiste nada: te devolvimos los {{amount}} a tu Billetera.",
+    "fixPaypal": "Corregir mi correo",
+    "fixBinance": "Corregir mi Pay ID",
+    "screenTitle": "Tu retiro",
+    "reversalReason": {
+      "destination_not_found": "la cuenta no existe en {{method}}",
+      "destination_invalid": "la cuenta no sirve en {{method}}",
+      "provider_rejected": "{{method}} no lo aceptó",
+      "unknown": "no se pudo mandar"
+    }
+  },
+  "flow": {
+    "label": "Retirar mi dinero",
+    "step": "Retirar mi dinero · {{current}} de {{total}}",
+    "deciding": "Preparando tu retiro…",
+    "notYet": "Todavía no puedes retirar. Vuelve a Mi dinero para ver cuánto te falta.",
+    "backToMoney": "Volver a Mi dinero",
+    "saveAndContinue": "Guardar y seguir"
+  },
+  "kyc": {
+    "title": "Antes de tu primer retiro",
+    "subtitle": "Te lo pedimos una sola vez para poder mandarte el dinero.",
+    "legalName": {
+      "cedula": "Nombre completo (como en tu cédula)",
+      "other": "Nombre completo (como en tu documento)"
+    },
+    "documentNumber": {
+      "cedula": "Número de cédula",
+      "other": "Número de documento"
+    },
+    "documentPlaceholder": {
+      "cedula": "V-27.418.553",
+      "other": "Número de tu documento"
+    },
+    "city": "Ciudad",
+    "address": "Dirección",
+    "protected": "Tus datos están protegidos. Nadie más los ve.",
+    "errors": {
+      "legalName": "Escribe tu nombre completo, como en tu documento.",
+      "documentNumber": "Revisa el número: solo letras, números, puntos y guiones.",
+      "city": "Escribe tu ciudad.",
+      "address": "Escribe tu dirección (calle y número o edificio)."
+    }
+  },
+  "account": {
+    "title": "¿A dónde te mandamos el dinero?",
+    "subtitle": "Estas funcionan en tu país. Te lo pedimos solo la primera vez.",
+    "subtitleFix": "Escribe bien tu cuenta para que el próximo retiro llegue.",
+    "titleFix": "Corrige tu cuenta para cobrar",
+    "methodsLabel": "Formas de cobro",
+    "noMethods": "Todavía no hay formas de cobro en tu país.",
+    "paypalLabel": "El correo de tu PayPal",
+    "paypalPlaceholder": "tucorreo@gmail.com",
+    "paypalHint": "Es el correo con el que entras a PayPal. Revisa que esté bien escrito: ahí llega tu dinero.",
+    "binanceLabel": "Tu Pay ID de Binance",
+    "binancePlaceholder": "382 914 557",
+    "binanceHint": "Lo ves en Binance, en Pay. Son solo números. Revisa que esté bien escrito: ahí llega tu dinero.",
+    "paypalError": "Revisa el correo: debe ser como nombre@gmail.com.",
+    "binanceError": "Revisa el Pay ID: son de 6 a 12 números.",
+    "optionA11y": "{{method}}. {{detail}}"
+  },
+  "amount": {
+    "title": "¿Cuánto quieres retirar?",
+    "quickLabel": "Cuánto retirar",
+    "minimum": "{{amount}} (mínimo)",
+    "all": "Todo",
+    "allA11y": "Todo, {{amount}}",
+    "whereTitle": "¿A dónde te lo mandamos?",
+    "optionDetail": "{{destination}} · llega {{eta}}",
+    "optionDetailFee": "{{destination}} · llega {{eta}} · {{fee}}",
+    "submit": "Retirar {{amount}}",
+    "noAccounts": "Primero guarda una cuenta para cobrar.",
+    "addAccount": "Agregar mi cuenta",
+    "completeKyc": "Completar mis datos"
+  },
+  "done": {
+    "title": "¡Listo!",
+    "sent": "Te mandamos {{amount}} a tu {{method}}.",
+    "sentEta": "Te mandamos {{amount}} a tu {{method}}. {{eta}}.",
+    "notify": "Te avisaremos cuando llegue.",
+    "home": "Volver al inicio",
+    "track": "Ver cómo va mi retiro"
+  }
+}
