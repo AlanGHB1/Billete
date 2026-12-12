@@ -1,2 +1,2 @@
-// Provisional: S5 «Mi dinero» llega en la fase 6.
-export { MoneyTabPlaceholder as default } from '../../src/features/trabajos';
+// S5 · Mi dinero (y sus estados S5·0, S5·<5, S5·→, S5·!).
+export { MoneyScreen as default } from '../../src/features/dinero';

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { isApiError } from '../../../lib/api';
 import { useErrorText } from '../../../lib/useErrorText';
 import { Button, FormCard, MoneyText, Screen, SheetHeader, Text, Trash } from '../../../ui';
+import { MONEY_HREF } from '../../dinero';
 import { LoadState } from '../components/LoadState';
 import { useDeleteAccount, useDeletionCheck } from '../queries';
 
@@ -25,6 +26,10 @@ export function DeleteAccountScreen() {
   const remove = useDeleteAccount();
   const errorText = useErrorText();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/perfil/mis-datos'));
+  const goToMoney = () => {
+    if (router.canDismiss()) router.dismissAll();
+    router.navigate(MONEY_HREF);
+  };
 
   const data = check.data;
   const hasMoney = data?.hasMoney ?? false;
@@ -115,10 +120,10 @@ export function DeleteAccountScreen() {
           ) : null}
 
           <View className="gap-3">
-            {/* Pendiente: llevar a «Mi dinero» (S5) cuando exista la pestaña; hoy cierra la hoja. */}
+            {/* Con dinero, «Primero retirar mi dinero» lleva a Mi dinero (S5); sin dinero, cierra. */}
             <Button
               label={hasMoney ? t('delete.withdrawFirst') : t('delete.keep')}
-              onPress={close}
+              onPress={hasMoney ? goToMoney : close}
               disabled={remove.isPending}
             />
             <Button

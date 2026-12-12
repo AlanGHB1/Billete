@@ -58,6 +58,7 @@ export { OfflineBanner, type OfflineBannerProps } from './OfflineBanner';
 export { OtpInput, type OtpInputProps } from './OtpInput';
 export { PastelGradient } from './PastelGradient';
 export { PhoneField, type PhoneFieldProps } from './PhoneField';
+export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { Screen, type ScreenProps } from './Screen';
 export { Section } from './Section';
 export { SheetHeader } from './SheetHeader';

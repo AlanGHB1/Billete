@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import catalogo from '../../locales/es/catalogo.json';
 import common from '../../locales/es/common.json';
+import dinero from '../../locales/es/dinero.json';
 import errors from '../../locales/es/errors.json';
 import ayuda from '../../locales/es/ayuda.json';
 import notifications from '../../locales/es/notifications.json';
@@ -16,7 +17,18 @@ import trabajos from '../../locales/es/trabajos.json';
  */
 export const defaultNS = 'common';
 export const resources = {
-  es: { common, catalogo, errors, notifications, onboarding, trabajos, perfil, ayuda, publicar },
+  es: {
+    common,
+    catalogo,
+    dinero,
+    errors,
+    notifications,
+    onboarding,
+    trabajos,
+    perfil,
+    ayuda,
+    publicar,
+  },
 } as const;
 
 void i18n.use(initReactI18next).init({

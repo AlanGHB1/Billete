@@ -22,7 +22,10 @@ export function Chip({
   return (
     <Pressable
       accessibilityRole={accessibilityRole}
-      accessibilityState={{ selected }}
+      // Como opción de un grupo (`radio`), el lector de pantalla lee «marcado», no «seleccionado».
+      accessibilityState={
+        accessibilityRole === 'radio' ? { selected, checked: selected } : { selected }
+      }
       className={cx(
         'min-h-11 flex-row items-center justify-center rounded-full px-4 py-2 active:opacity-80',
         selected ? 'bg-action' : 'bg-surface',

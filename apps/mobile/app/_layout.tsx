@@ -19,6 +19,8 @@ function RootStack() {
       {PUBLICAR_SHEETS.map((name) => (
         <Stack.Screen key={name} name={name} options={{ presentation: 'modal' }} />
       ))}
+      {/* Retirar (fase 7): todo el flujo en una hoja, con sus pasos dentro (app/retirar/_layout). */}
+      <Stack.Screen name="retirar" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
