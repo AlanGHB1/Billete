@@ -26,7 +26,7 @@ stateDiagram-v2
 
 | Estado           | Texto en la app                                          | Etiqueta        | De dónde sale                                                                                                         |
 | ---------------- | -------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `submitted`      | «En revisión · menos de 1 hora»                          | neutra          | Mapa S4e: apenas se envía, en Mi trabajo aparece «En revisión».                                                       |
+| `submitted`      | «En revisión · menos de 1 hora»                          | neutra          | Mapa S4e: apenas se envía, en Mi trabajo aparece «En revisión». Hoy la API pasa a `in_review` al enviarlo.            |
 | `in_review`      | «En revisión · menos de 1 hora»                          | neutra          | CLAUDE.md §9 · mapa S4                                                                                                |
 | `counting`       | «Contando vistas»                                        | acción (suave)  | CLAUDE.md §9 · mapa S4                                                                                                |
 | `payable`        | **Propuesta:** «Revisando tus vistas»                    | neutra          | El mapa (P2) dice «cuando termina, lo revisamos y el video pasa a «Te pagamos»», pero no le pone texto a ese momento. |
