@@ -1,6 +1,7 @@
 import '../global.css';
 import '../src/lib/i18n';
 import { Stack } from 'expo-router';
+import { PUBLICAR_SHEETS } from '../src/features/publicar';
 import { ROOT_INITIAL_ROUTE } from '../src/lib/navigation';
 import { DataProvider } from '../src/lib/query';
 import { ThemeProvider, useTheme } from '../src/theme';
@@ -11,7 +12,12 @@ export const unstable_settings = { anchor: ROOT_INITIAL_ROUTE };
 function RootStack() {
   const { palette } = useTheme();
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }} />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}>
+      {/* Hojas de Publicar (S4a, S4b, S4d, S4e, S4f, S4·?): hoja estándar del sistema. */}
+      {PUBLICAR_SHEETS.map((name) => (
+        <Stack.Screen key={name} name={name} options={{ presentation: 'modal' }} />
+      ))}
+    </Stack>
   );
 }
 
