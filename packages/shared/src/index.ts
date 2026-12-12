@@ -7,5 +7,7 @@ export * from './jobs';
 export * from './money';
 export * from './pagination';
 export * from './payouts';
+export * from './social';
 export * from './states';
+export * from './submissions';
 export * from './wallet';

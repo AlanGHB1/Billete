@@ -80,6 +80,38 @@ export const ERRORS = {
     httpStatus: 401,
     userMessageKey: 'errors:webhook_signature_invalid',
   },
+  // Publicar (fase 4).
+  /** Subir un video, o ver «Mi trabajo», sin haber tomado el trabajo («Quiero este trabajo»). */
+  CAMPAIGN_NOT_JOINED: { httpStatus: 403, userMessageKey: 'errors:campaign_not_joined' },
+  /** S4a·!: lo pegado no es un link de un video de TikTok o de Instagram. */
+  SUBMISSION_LINK_INVALID: { httpStatus: 400, userMessageKey: 'errors:submission_link_invalid' },
+  /** S4a·!!: faltan reglas por confirmar (tienen que estar todas las del trabajo). */
+  SUBMISSION_RULES_NOT_CONFIRMED: {
+    httpStatus: 400,
+    userMessageKey: 'errors:submission_rules_not_confirmed',
+  },
+  /** No tiene conectada (o venció) la red del link: primero S4b «Conecta tus redes». */
+  SOCIAL_ACCOUNT_REQUIRED: { httpStatus: 403, userMessageKey: 'errors:social_account_required' },
+  /** El video no está entre los videos de su cuenta conectada (CLAUDE.md §10.1). */
+  SUBMISSION_VIDEO_NOT_FOUND: {
+    httpStatus: 422,
+    userMessageKey: 'errors:submission_video_not_found',
+  },
+  /** El video se publicó antes de tomar el trabajo (CLAUDE.md §10.1). */
+  SUBMISSION_VIDEO_TOO_OLD: { httpStatus: 422, userMessageKey: 'errors:submission_video_too_old' },
+  /** Ese video ya se envió (a este o a otro trabajo). */
+  SUBMISSION_DUPLICATE: { httpStatus: 409, userMessageKey: 'errors:submission_duplicate' },
+  /** «Pide otra revisión» en un video que no está «No se aceptó» o que ya se apeló (una vez). */
+  APPEAL_NOT_ALLOWED: { httpStatus: 409, userMessageKey: 'errors:appeal_not_allowed' },
+  /** La red no aceptó el inicio de sesión (código vencido o cancelado). */
+  SOCIAL_AUTH_FAILED: { httpStatus: 400, userMessageKey: 'errors:social_auth_failed' },
+  /** Esa cuenta de TikTok o Instagram ya está conectada a otra persona de Billete. */
+  SOCIAL_ACCOUNT_IN_USE: { httpStatus: 409, userMessageKey: 'errors:social_account_in_use' },
+  /** Ya tiene otra cuenta de esa red conectada: primero hay que desconectarla (S6c). */
+  SOCIAL_ACCOUNT_ALREADY_CONNECTED: {
+    httpStatus: 409,
+    userMessageKey: 'errors:social_account_already_connected',
+  },
   RATE_LIMITED: { httpStatus: 429, userMessageKey: 'errors:rate_limited' },
   INTERNAL_ERROR: { httpStatus: 500, userMessageKey: 'errors:internal_error' },
 } as const satisfies Record<string, { httpStatus: number; userMessageKey: `errors:${string}` }>;
