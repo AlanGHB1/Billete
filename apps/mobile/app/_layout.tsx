@@ -11,7 +11,10 @@ export const unstable_settings = { anchor: ROOT_INITIAL_ROUTE };
 function RootStack() {
   const { palette } = useTheme();
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }} />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}>
+      {/* S2b «Pedir acceso» es una hoja, como S0b y R2f (`modal`, ver decisiones.md). */}
+      <Stack.Screen name="trabajo/[id]/pedir-acceso" options={{ presentation: 'modal' }} />
+    </Stack>
   );
 }
 

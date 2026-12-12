@@ -10,13 +10,15 @@ export interface WipScreenProps {
   task?: number;
   /** Fase del proyecto que la construye, si no es de la fase 2. */
   phase?: number;
+  /** Sin «Atrás» ni «Volver»: para una pestaña, que no tiene a dónde volver. */
+  inTab?: boolean;
 }
 
 /**
  * Pantalla provisional mientras se construye la de verdad. Solo existe para que los botones
  * lleven a algún sitio; cada tarea o fase la sustituye por la pantalla real.
  */
-export function WipScreen({ screenName, task, phase }: WipScreenProps) {
+export function WipScreen({ screenName, task, phase, inTab = false }: WipScreenProps) {
   const { t } = useTranslation('onboarding');
   const router = useRouter();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -29,7 +31,7 @@ export function WipScreen({ screenName, task, phase }: WipScreenProps) {
 
   return (
     <Screen>
-      <Header onBack={goBack} />
+      {inTab ? null : <Header onBack={goBack} />}
       <View className="gap-3 pt-8">
         <Text variant="footnote" tone="secondary">
           {t('wip.title')}
@@ -41,7 +43,7 @@ export function WipScreen({ screenName, task, phase }: WipScreenProps) {
           {body}
         </Text>
       </View>
-      <Button variant="soft" label={t('wip.back')} onPress={goBack} />
+      {inTab ? null : <Button variant="soft" label={t('wip.back')} onPress={goBack} />}
     </Screen>
   );
 }

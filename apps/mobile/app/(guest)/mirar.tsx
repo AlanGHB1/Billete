@@ -1,1 +1,1 @@
-export { GuestBrowseScreen as default } from '../../src/features/onboarding';
+export { GuestJobsScreen as default } from '../../src/features/trabajos';
