@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from './api';
 import { useSession } from './session';
 
@@ -34,7 +34,12 @@ export function DataProvider({ children, client }: { children: ReactNode; client
     void hydrate();
   }, [hydrate]);
 
+  // Solo cuando la sesión cambia de verdad: al montar no hay nada que vaciar, y vaciar entonces
+  // dejaba colgadas («cargando» para siempre) las consultas que ya habían empezado las pantallas.
+  const previousStatus = useRef(status);
   useEffect(() => {
+    if (previousStatus.current === status) return;
+    previousStatus.current = status;
     queryClient.clear();
   }, [queryClient, status]);
 
