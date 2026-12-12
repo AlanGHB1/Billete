@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DevNavigator, SHOW_DEV_NAVIGATOR } from '../../../dev/DevNavigator';
 import { Button, Chip, Grid, Skeleton, SkeletonGroup, Text } from '../../../ui';
 import { useJobList } from '../queries';
 import { JobCard, LockedJobCard, type JobCardAction } from './JobCard';
@@ -132,6 +133,8 @@ export function JobsList({ header, actionFor, onLockedPress }: JobsListProps) {
         contentContainerClassName="gap-4 px-4 pt-4"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       />
+      {/* SOLO DESARROLLO: esta lista no usa `Screen`, así que la flecha va aquí. */}
+      {SHOW_DEV_NAVIGATOR ? <DevNavigator /> : null}
     </View>
   );
 }

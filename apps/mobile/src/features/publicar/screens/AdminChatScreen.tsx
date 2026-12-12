@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DevNavigator, SHOW_DEV_NAVIGATOR } from '../../../dev/DevNavigator';
 import { newIdempotencyKey } from '../../../lib/api';
 import { useErrorText } from '../../../lib/useErrorText';
 import { useTheme } from '../../../theme';
@@ -76,6 +77,8 @@ export function AdminChatScreen() {
           onHelp={() => router.push(publicarRoutes.help)}
         />
       )}
+      {/* SOLO DESARROLLO: el chat no usa `Screen`, así que la flecha va aquí. */}
+      {SHOW_DEV_NAVIGATOR ? <DevNavigator /> : null}
     </KeyboardAvoidingView>
   );
 }
