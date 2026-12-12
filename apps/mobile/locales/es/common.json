@@ -14,5 +14,13 @@
     "banner": "Sin conexión · ves lo último que cargamos",
     "retry": "Reintentar"
   },
-  "profileA11y": "Tu perfil"
+  "profileA11y": "Tu perfil",
+  "dev": {
+    "label": "Pantallas",
+    "previous": "Desarrollo: pantalla anterior",
+    "next": "Desarrollo: pantalla siguiente",
+    "openList": "Desarrollo: ver todas las pantallas",
+    "title": "Pantallas (solo desarrollo)",
+    "subtitle": "Toca una para ir sin iniciar sesión. Esta lista no sale en la app publicada."
+  }
 }
