@@ -11,7 +11,13 @@
   "filtersTitle": "Filtros",
   "typographyTitle": "Tipografía",
   "paletteTitle": "Paleta",
+  "profileTitle": "Perfil y ajustes",
+  "offlineTitle": "Sin conexión",
   "sample": {
+    "avatarName": "María González",
+    "switchTitle": "Mi dinero",
+    "switchBody": "Cuando te pagamos y cómo van tus retiros",
+    "dangerSoft": "Cerrar sesión",
     "walletTitle": "Tu Billetera",
     "walletLabel": "Tu dinero",
     "thisWeek": "{{amount}} esta semana",

@@ -220,3 +220,164 @@ export function Moon(props: IconProps) {
     </StrokeIcon>
   );
 }
+
+/** Persona: Mis datos, avatar sin foto. */
+export function Person(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20c.8-3.4 3.8-5.5 7.5-5.5s6.7 2.1 7.5 5.5"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Eslabón: Mis redes (cuentas conectadas). */
+export function LinkIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Campana: notificaciones. */
+export function Bell(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15L6 16zM10 20.5a2 2 0 004 0"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** «Aa»: tamaño de letra. */
+export function TextSize(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M3 18l5-12 5 12M4.7 14h6.6M14 18l3.5-8 3.5 8M15.2 15.5h4.6"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Hoja con renglones: términos, documentos. */
+export function Document(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM14 3v4h4M9 12h6M9 16h6"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Puerta con flecha que sale: cerrar sesión. */
+export function SignOut(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M14 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 8l-4 4 4 4M6 12h9"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Papelera: borrar. */
+export function Trash(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Wi-Fi tachado: sin conexión. */
+export function WifiOff(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M3 3l18 18M8.5 16a5 5 0 016.2-.7M5 12.5a10 10 0 013.6-2.2M12.5 8a10 10 0 016.5 4.5M2 9a15 15 0 014-2.6M16.5 5.5A15 15 0 0122 9M12 20h.01"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Imagen: agregar una captura. */
+export function ImageIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M5 4.5h14a1.5 1.5 0 011.5 1.5v12a1.5 1.5 0 01-1.5 1.5H5A1.5 1.5 0 013.5 18V6A1.5 1.5 0 015 4.5zM3.5 16l5-5 4 4 2.5-2.5 5.5 5.5M15.5 9.5h.01"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Dedo que toca: recorrido guiado. */
+export function Tap(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path
+          d="M10 13V5.5a1.5 1.5 0 013 0V11l3.6.7a2 2 0 011.6 2.2l-.6 4.6A2.5 2.5 0 0115.1 21h-3.6a2.5 2.5 0 01-2-1l-3.3-4.4a1.4 1.4 0 012.1-1.8L10 15.5M6.5 6.5a4.5 4.5 0 019.5-1"
+          stroke={s}
+          {...STROKE}
+        />
+      )}
+    </StrokeIcon>
+  );
+}
+
+/** Media luna y sol: tema claro u oscuro. */
+export function Contrast(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => (
+        <Path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 3.5v17" stroke={s} {...STROKE} />
+      )}
+    </StrokeIcon>
+  );
+}

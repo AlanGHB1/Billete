@@ -1,6 +1,6 @@
 import { forwardRef, useId, useState, type ComponentRef } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
-import { useTheme } from '../theme';
+import { useScaledType, useTheme } from '../theme';
 import { cx } from './cx';
 import { Text } from './Text';
 
@@ -28,6 +28,8 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, FieldProps>(func
   ref,
 ) {
   const { palette } = useTheme();
+  // Tamaño de letra elegido solo para Billete (S6h); sin él, crece con el teléfono.
+  const scaled = useScaledType('body');
   const [focused, setFocused] = useState(false);
   const labelId = useId();
 
@@ -43,6 +45,8 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, FieldProps>(func
         accessibilityHint={error ?? hint}
         placeholderTextColor={palette.text2}
         className={inputBoxClass(focused, Boolean(error))}
+        style={scaled.style}
+        allowFontScaling={scaled.allowFontScaling}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);
