@@ -1,3 +1,4 @@
+import { NOTIFICATION_CATEGORIES } from '@billete/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, pgErrorCode } from './testing';
 
@@ -35,6 +36,14 @@ describe('migraciones y seguridad (CLAUDE.md §8)', () => {
     `);
     expect(rows).toHaveLength(40);
     expect(rows.filter((row) => !row.relrowsecurity).map((row) => row.relname)).toEqual([]);
+  });
+
+  it('las categorías de notificación son las de @billete/shared (0004 agrega «replies»)', async () => {
+    const { rows } = await t.client.query<{ value: string }>(`
+      SELECT e.enumlabel AS value FROM pg_enum e JOIN pg_type ty ON ty.oid = e.enumtypid
+      WHERE ty.typname = 'notification_category' ORDER BY e.enumsortorder
+    `);
+    expect(rows.map((row) => row.value)).toEqual([...NOTIFICATION_CATEGORIES]);
   });
 
   it('no hay políticas: RLS niega todo a quien no sea el dueño', async () => {

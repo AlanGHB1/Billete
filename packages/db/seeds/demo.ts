@@ -1,4 +1,4 @@
-import type { LedgerTransactionType } from '@billete/shared';
+import { deepLinks, notificationTitleKey, type LedgerTransactionType } from '@billete/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Database, Transaction } from '../src/client';
 import {
@@ -595,38 +595,92 @@ export async function seedDemo(db: Database, now = new Date()): Promise<{ skippe
         });
       }
     }
+  });
 
-    // ── Comunicación ──
-    await tx.insert(notifications).values([
-      {
-        userId: maria.id,
-        category: 'money',
-        type: 'submission_paid',
-        titleKey: 'notifications:submission_paid',
-        bodyParams: { amount_cents: 1240, campaign_title: DEMO_CAMPAIGNS.warzone.title },
-        deepLink: `/trabajo/${campaignIds.warzone}/mi-trabajo`,
-        createdAt: ago(30 * MINUTE),
-      },
-      {
-        userId: maria.id,
-        category: 'videos',
-        type: 'submission_rejected',
-        titleKey: 'notifications:submission_rejected',
-        bodyParams: { campaign_title: DEMO_CAMPAIGNS.warzone.title },
-        deepLink: `/trabajo/${campaignIds.warzone}/mi-trabajo`,
-        readAt: ago(5 * DAY),
-        createdAt: ago(6 * DAY - HOUR),
-      },
-    ]);
+  // Notificaciones, «Escríbenos» y el chat con el admin (S8, S7a, S4g).
+  await seedDemoCommunication(db, now);
 
+  return { skipped: false };
+}
+
+/**
+ * Comunicación de María, como en las capturas pero con los datos de este seed (no inventa
+ * retiros ni accesos que no existen):
+ * - S8: «Nuevos» con el pago de $12.40 y el video aceptado; «Antes» con los otros pagos, el chat,
+ *   el video no aceptado y la respuesta de «Escríbenos».
+ * - S4g: el chat con Carlos, el admin de Warzone.
+ * - S7a: una conversación de «Escríbenos» sobre el video no aceptado, ya respondida.
+ *
+ * Va aparte y al final de `seedDemo` para no mezclarse con los trabajos y los videos.
+ */
+async function seedDemoCommunication(db: Database, now: Date): Promise<void> {
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+
+  await db.transaction(async (tx) => {
+    const maria = first(
+      await tx.select({ id: users.id }).from(users).where(eq(users.phoneE164, DEMO_PHONE)),
+      'a María',
+    );
+    const carlos = first(
+      await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, 'carlos.demo@billete.app')),
+      'a Carlos',
+    );
+    const campaignId = async (title: string) =>
+      first(
+        await tx.select({ id: campaigns.id }).from(campaigns).where(eq(campaigns.title, title)),
+        `el trabajo ${title}`,
+      ).id;
+    const videoId = async (title: string) =>
+      first(
+        await tx
+          .select({ id: submissions.id })
+          .from(submissions)
+          .where(and(eq(submissions.userId, maria.id), eq(submissions.videoTitle, title))),
+        `el video ${title}`,
+      ).id;
+    const warzone = {
+      id: await campaignId(DEMO_CAMPAIGNS.warzone.title),
+      title: DEMO_CAMPAIGNS.warzone.title,
+    };
+    const podcast = {
+      id: await campaignId(DEMO_CAMPAIGNS.podcast.title),
+      title: DEMO_CAMPAIGNS.podcast.title,
+    };
+    const rejectedVideo = await videoId('Clip con música');
+
+    // Nombre y apellido por separado, como las cuentas nuevas (Alan, fase 2).
+    await tx
+      .update(users)
+      .set({ firstName: 'María', lastName: 'González' })
+      .where(eq(users.id, maria.id));
+
+    // ── Equipo de soporte («Escríbenos») ──
+    const support = first(
+      await tx
+        .insert(users)
+        .values({
+          name: 'Equipo de Billete',
+          email: 'soporte.demo@billete.app',
+          emailVerified: true,
+        })
+        .returning({ id: users.id }),
+      'al equipo de soporte',
+    );
+    await tx.insert(staffRoles).values({ userId: support.id, role: 'support' });
+
+    // ── S4g: chat con Carlos ──
     const chat = first(
       await tx
         .insert(conversations)
         .values({
           type: 'campaign_admin',
-          campaignId: campaignIds.warzone,
+          campaignId: warzone.id,
           userId: maria.id,
-          createdAt: ago(8 * DAY),
+          createdAt: ago(DAY + 3 * HOUR),
+          updatedAt: ago(5 * HOUR),
         })
         .returning({ id: conversations.id }),
       'el chat con el admin',
@@ -634,18 +688,124 @@ export async function seedDemo(db: Database, now = new Date()): Promise<{ skippe
     await tx.insert(messages).values([
       {
         conversationId: chat.id,
+        senderId: carlos.id,
+        body: '¡Hola María! Soy Carlos y llevo esta campaña. Si tienes dudas sobre qué subir, escríbeme aquí.',
+        createdAt: ago(DAY + 3 * HOUR),
+      },
+      {
+        conversationId: chat.id,
         senderId: maria.id,
-        body: '¿Puedo usar jugadas del stream de ayer?',
-        createdAt: ago(8 * DAY),
+        body: '¿Puedo usar clips de un stream de la semana pasada?',
+        createdAt: ago(DAY + 2 * HOUR + 30 * MINUTE),
       },
       {
         conversationId: chat.id,
         senderId: carlos.id,
-        body: '¡Sí! Cualquier jugada del stream sirve, mientras sea vertical y sin música con derechos.',
-        createdAt: ago(8 * DAY - 2 * HOUR),
+        body: 'Sí, mientras sean de este mes. Recuerda poner #WarzoneClips y mencionar al streamer.',
+        createdAt: ago(5 * HOUR),
+      },
+    ]);
+
+    // ── S7a: «Escríbenos» sobre el video no aceptado, ya respondida ──
+    const ticket = first(
+      await tx
+        .insert(conversations)
+        .values({
+          type: 'support',
+          topic: 'video',
+          userId: maria.id,
+          createdAt: ago(5 * DAY + 3 * HOUR),
+          updatedAt: ago(5 * DAY),
+        })
+        .returning({ id: conversations.id }),
+      'la conversación de soporte',
+    );
+    await tx.insert(messages).values([
+      {
+        conversationId: ticket.id,
+        senderId: maria.id,
+        body: 'Mi video «Clip con música» no se aceptó. ¿Qué música puedo usar?',
+        createdAt: ago(5 * DAY + 3 * HOUR),
+      },
+      {
+        conversationId: ticket.id,
+        senderId: support.id,
+        body: 'Hola, María. Usa el audio original del stream o música sin derechos de autor. Puedes subir otro video cuando quieras.',
+        createdAt: ago(5 * DAY),
+      },
+    ]);
+
+    // ── S8: notificaciones (las de «Nuevos» sin leer) ──
+    const myJob = deepLinks.myJob(warzone.id);
+    await tx.insert(notifications).values([
+      {
+        userId: maria.id,
+        category: 'money',
+        type: 'submission_paid',
+        titleKey: notificationTitleKey('submission_paid'),
+        bodyParams: { amountCents: 1240, campaignTitle: warzone.title },
+        deepLink: deepLinks.wallet(),
+        createdAt: ago(30 * MINUTE),
+      },
+      {
+        userId: maria.id,
+        category: 'videos',
+        type: 'submission_accepted',
+        titleKey: notificationTitleKey('submission_accepted'),
+        bodyParams: { campaignTitle: warzone.title, videoTitle: 'Clip de hoy' },
+        deepLink: myJob,
+        createdAt: ago(3 * HOUR),
+      },
+      {
+        userId: maria.id,
+        category: 'replies',
+        type: 'chat_reply',
+        titleKey: notificationTitleKey('chat_reply'),
+        bodyParams: { campaignTitle: warzone.title, senderName: 'Carlos' },
+        deepLink: deepLinks.campaignChat(warzone.id),
+        readAt: ago(4 * HOUR),
+        createdAt: ago(5 * HOUR),
+      },
+      {
+        userId: maria.id,
+        category: 'money',
+        type: 'submission_paid',
+        titleKey: notificationTitleKey('submission_paid'),
+        bodyParams: { amountCents: 620, campaignTitle: warzone.title },
+        deepLink: deepLinks.wallet(),
+        readAt: ago(20 * HOUR),
+        createdAt: ago(DAY - HOUR),
+      },
+      {
+        userId: maria.id,
+        category: 'replies',
+        type: 'support_reply',
+        titleKey: notificationTitleKey('support_reply'),
+        bodyParams: { topic: 'video' },
+        deepLink: deepLinks.supportConversation(ticket.id),
+        readAt: ago(4 * DAY),
+        createdAt: ago(5 * DAY),
+      },
+      {
+        userId: maria.id,
+        category: 'videos',
+        type: 'submission_rejected',
+        titleKey: notificationTitleKey('submission_rejected'),
+        bodyParams: { campaignTitle: warzone.title, reason: 'copyright_music' },
+        deepLink: deepLinks.video(rejectedVideo),
+        readAt: ago(5 * DAY + 4 * HOUR),
+        createdAt: ago(6 * DAY - HOUR),
+      },
+      {
+        userId: maria.id,
+        category: 'money',
+        type: 'submission_paid',
+        titleKey: notificationTitleKey('submission_paid'),
+        bodyParams: { amountCents: 390, campaignTitle: podcast.title },
+        deepLink: deepLinks.wallet(),
+        readAt: ago(9 * DAY),
+        createdAt: ago(10 * DAY),
       },
     ]);
   });
-
-  return { skipped: false };
 }

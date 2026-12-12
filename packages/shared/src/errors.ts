@@ -80,6 +80,21 @@ export const ERRORS = {
     httpStatus: 401,
     userMessageKey: 'errors:webhook_signature_invalid',
   },
+  // Comunicación y perfil (fase 8 y 9).
+  /** Chat con el admin (S4g) de un trabajo que la persona no tomó. */
+  CAMPAIGN_NOT_JOINED: { httpStatus: 403, userMessageKey: 'errors:campaign_not_joined' },
+  /** Responder en una conversación de «Escríbenos» que el equipo ya cerró: se escribe otra. */
+  CONVERSATION_CLOSED: { httpStatus: 409, userMessageKey: 'errors:conversation_closed' },
+  /** Borrar la cuenta (S6e) con un retiro todavía en camino: hay que esperar a que termine. */
+  ACCOUNT_DELETION_BLOCKED: {
+    httpStatus: 409,
+    userMessageKey: 'errors:account_deletion_blocked',
+  },
+  /** El dinero cambió desde que la persona vio el aviso de S6e: se le vuelve a mostrar. */
+  ACCOUNT_BALANCE_CHANGED: {
+    httpStatus: 409,
+    userMessageKey: 'errors:account_balance_changed',
+  },
   RATE_LIMITED: { httpStatus: 429, userMessageKey: 'errors:rate_limited' },
   INTERNAL_ERROR: { httpStatus: 500, userMessageKey: 'errors:internal_error' },
 } as const satisfies Record<string, { httpStatus: number; userMessageKey: `errors:${string}` }>;

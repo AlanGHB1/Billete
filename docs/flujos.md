@@ -135,6 +135,31 @@ flowchart LR
 - Cada notificación de S8 abre su pantalla (deep link).
 - **S6b · Cambiar la cuenta de cobro** pide un código por mensaje (CLAUDE.md §13).
 
+### Qué pide cada pantalla a la API (fases 8 y 9)
+
+Formas en `packages/shared/src/notifications.ts`, `conversations.ts` y `profile.ts`. Todo con sesión.
+
+| Pantalla                                | Petición                                                                                           | Extra                                 |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| S8 Notificaciones                       | `GET /v1/me/notifications?cursor=&limit=`                                                          | `isNew` = «Nuevos»; el resto, «Antes» |
+| S1 punto rojo de la campana             | `GET /v1/me/notifications/unread-count`                                                            |                                       |
+| S8 tocar una / salir                    | `POST /v1/me/notifications/read` `{ ids }` o `{ all: true }`                                       | devuelve `{ unreadCount }`            |
+| S6g Ajustes de notificaciones           | `GET` / `PUT /v1/me/notification-settings` `{ money, videos, newJobs, news }`                      | solo deciden el push                  |
+| S4d «Sí, activar» / S6f cerrar sesión   | `PUT` / `DELETE /v1/me/devices` `{ expoPushToken, platform }`                                      |                                       |
+| S7a «Enviar» → S7b                      | `POST /v1/me/conversations` `{ topic, body, attachmentPath? }`                                     | `Idempotency-Key`                     |
+| Mis conversaciones (propuesta)          | `GET /v1/me/conversations?type=&cursor=&limit=`                                                    |                                       |
+| Leer una conversación (propuesta) / S4g | `GET /v1/me/conversations/:id/messages?cursor=&limit=`                                             | del más nuevo al más viejo            |
+| Seguir una conversación                 | `POST /v1/me/conversations/:id/messages` `{ body, attachmentPath? }`                               | `Idempotency-Key`                     |
+| S4g cabecera del chat                   | `GET /v1/campaigns/:id/chat` → `{ campaign, admin, conversationId }`                               | solo si tomó el trabajo               |
+| S4g «Escribe tu pregunta…»              | `POST /v1/campaigns/:id/chat/messages` `{ body }`                                                  | `Idempotency-Key`                     |
+| S6, S6a, S6h, tema                      | `GET /v1/me` · `PATCH /v1/me` `{ firstName?, lastName?, themePref?, fontScalePref? }`              |                                       |
+| S6d Términos y privacidad               | `GET /v1/me/terms`                                                                                 |                                       |
+| S6e Borrar mi cuenta                    | `GET /v1/me/deletion` · `DELETE /v1/me` `{ acknowledgedAvailableCents, acknowledgedPendingCents }` | repite el dinero que vio              |
+
+- **Las respuestas del equipo no tienen ruta pública:** el panel (fase 5) usará `replyAsStaff` de `modules/support`, que comprueba el rol y crea la notificación (`support_reply` o `chat_reply`).
+- **Ayuda (S7):** las 4 preguntas frecuentes son recorridos sobre la app y van en la app (`locales`), sin endpoint.
+- **La respuesta de «Escríbenos»** se abre desde su notificación en `/ayuda/mensajes/:id`, una pantalla que el mapa no tiene (propuesta, pregunta #29).
+
 ## 6. Recorridos guiados (`recorrido/[id]`, con `CoachMark` sobre pantallas reales)
 
 | Recorrido                  | Pasos                                                                                      | Se abre desde                                               |
