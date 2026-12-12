@@ -1,0 +1,52 @@
+{
+  "types": {
+    "submission_accepted": {
+      "title": "Tu video fue aceptado",
+      "body": "{{campaignTitle}} · ya está contando vistas"
+    },
+    "submission_rejected": {
+      "title": "Un video no se aceptó",
+      "body": "{{campaignTitle}} · toca para ver por qué y cómo arreglarlo"
+    },
+    "submission_paid": {
+      "title": "Te pagamos {{amount}}",
+      "body": "Ya está en Mi dinero"
+    },
+    "payout_completed": {
+      "title": "Tu dinero llegó a {{method}}",
+      "body": "{{amount}}"
+    },
+    "payout_failed": {
+      "title": "Tu retiro no llegó",
+      "body": "No perdiste nada. Toca para revisar tu cuenta para cobrar."
+    },
+    "access_approved": {
+      "title": "{{campaignTitle}} te aceptó",
+      "body": "Ya puedes hacer videos para esta campaña"
+    },
+    "access_rejected": {
+      "title": "{{campaignTitle}} no te eligió esta vez",
+      "body": "Mira otros trabajos"
+    },
+    "slots_opened": {
+      "title": "Se abrieron lugares en {{campaignTitle}}",
+      "body": "Tómalo antes de que se llene"
+    },
+    "new_job": {
+      "title": "Hay un trabajo nuevo: {{campaignTitle}}",
+      "body": "Míralo y elige si te gusta"
+    },
+    "news": {
+      "title": "Novedades de Billete",
+      "body": "Toca para ver qué hay de nuevo"
+    },
+    "support_reply": {
+      "title": "Te respondimos",
+      "body": "Toca para ver la respuesta del equipo"
+    },
+    "chat_reply": {
+      "title": "{{senderName}} te respondió",
+      "body": "{{campaignTitle}}"
+    }
+  }
+}
