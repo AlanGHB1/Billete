@@ -10,6 +10,7 @@ import {
   Chip,
   ListRow,
   MoneyText,
+  ProgressBar,
   Screen,
   Section,
   StatusPill,
@@ -124,6 +125,19 @@ export function CatalogScreen() {
           <StatusPill tone="money" label={t('sample.paid')} />
           <StatusPill tone="danger" label={t('sample.rejected')} />
         </View>
+      </Section>
+
+      <Section title={t('progressTitle')}>
+        <Bubble padded className="gap-2">
+          <Text variant="headline">{t('sample.missing', { amount: formatMoney(630) })}</Text>
+          <ProgressBar
+            progress={0.37}
+            accessibilityLabel={t('sample.missingA11y', {
+              current: formatMoney(370),
+              minimum: formatMoney(1000),
+            })}
+          />
+        </Bubble>
       </Section>
 
       <Section title={t('noticeTitle')}>
