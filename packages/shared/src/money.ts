@@ -15,7 +15,7 @@ export const amountCentsSchema = z.int();
 export const positiveAmountCentsSchema = z.int().positive();
 
 export const moneySchema = z.object({
-  amount_cents: amountCentsSchema,
+  amountCents: amountCentsSchema,
   currency: currencySchema,
 });
 export type Money = z.infer<typeof moneySchema>;
