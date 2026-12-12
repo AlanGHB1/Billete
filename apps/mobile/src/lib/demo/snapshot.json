@@ -1071,5 +1071,458 @@
   "GET /v1/payouts": {
     "items": [],
     "nextCursor": null
+  },
+  "GET /v1/me/social-accounts": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000014",
+        "platform": "tiktok",
+        "handle": "@maria.clips",
+        "status": "active",
+        "followerCount": 1200,
+        "connectedAt": "2026-11-17T15:00:00.000Z"
+      }
+    ]
+  },
+  "GET /v1/me/campaigns/00000000-0000-7000-8000-000000000004": {
+    "job": {
+      "id": "00000000-0000-7000-8000-000000000004",
+      "title": "Podcast Negocios Locales",
+      "brandName": "[Podcast]",
+      "category": "clip",
+      "imageUrl": null,
+      "status": "active",
+      "endsAt": "2026-12-21T15:00:00.000Z",
+      "pay": {
+        "model": "per_1k_views",
+        "rateCents": 150,
+        "currency": "USD"
+      },
+      "requiredHashtag": "#NegociosLocales",
+      "requiredMention": "@podcast",
+      "viewWindowDays": 7
+    },
+    "joinedAt": "2026-11-22T15:00:00.000Z",
+    "earnings": {
+      "earnedCents": 390,
+      "pendingCents": 340,
+      "acceptedVideos": 2,
+      "totalVideos": 2,
+      "currency": "USD"
+    },
+    "canSubmit": true,
+    "countingUntil": "2026-12-17T16:00:00.000Z",
+    "socialConnected": true,
+    "rules": [
+      {
+        "id": "00000000-0000-7000-8000-000000000006",
+        "kind": "do",
+        "text": "Video vertical, de 15 a 45 segundos."
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000007",
+        "kind": "do",
+        "text": "Escribe #NegociosLocales y menciona al podcast."
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000008",
+        "kind": "dont",
+        "text": "No uses música con derechos de autor."
+      }
+    ],
+    "steps": [
+      {
+        "id": "00000000-0000-7000-8000-000000000015",
+        "title": "Elige un momento",
+        "body": "Escucha el episodio y busca una idea útil o una frase que enganche."
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000016",
+        "title": "Recórtalo",
+        "body": "Haz un video vertical de 15 a 45 segundos. Sin música con derechos de autor."
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000017",
+        "title": "Publícalo en TikTok",
+        "body": "Escribe #NegociosLocales en la descripción y menciona al podcast."
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000018",
+        "title": "Pega el link aquí",
+        "body": "Copia el link de tu video y pégalo en «Subir mi video»."
+      }
+    ],
+    "explainerVideo": null,
+    "admin": null
+  },
+  "GET /v1/me/submissions?campaignId=00000000-0000-7000-8000-000000000004": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000012",
+        "campaignId": "00000000-0000-7000-8000-000000000004",
+        "title": "Consejo para vender más",
+        "coverImageUrl": null,
+        "url": "https://www.tiktok.com/@maria.clips/video/demo-v7",
+        "platform": "tiktok",
+        "status": "counting",
+        "createdAt": "2026-12-10T15:00:00.000Z",
+        "views": 2267,
+        "earnedCents": 0,
+        "pendingCents": 340,
+        "currency": "USD",
+        "countingEndsAt": "2026-12-17T16:00:00.000Z",
+        "rejectionReason": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000019",
+        "campaignId": "00000000-0000-7000-8000-000000000004",
+        "title": "La idea del minuto 8",
+        "coverImageUrl": null,
+        "url": "https://www.tiktok.com/@maria.clips/video/demo-v6",
+        "platform": "tiktok",
+        "status": "paid",
+        "createdAt": "2026-11-24T15:00:00.000Z",
+        "views": 2600,
+        "earnedCents": 390,
+        "pendingCents": 0,
+        "currency": "USD",
+        "countingEndsAt": "2026-12-01T16:00:00.000Z",
+        "rejectionReason": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/me/campaigns/00000000-0000-7000-8000-000000000001": {
+    "job": {
+      "id": "00000000-0000-7000-8000-000000000001",
+      "title": "Streamer de Warzone",
+      "brandName": "[Streamer]",
+      "category": "clip",
+      "imageUrl": null,
+      "status": "active",
+      "endsAt": "2026-12-18T15:00:00.000Z",
+      "pay": {
+        "model": "per_1k_views",
+        "rateCents": 200,
+        "currency": "USD"
+      },
+      "requiredHashtag": "#WarzoneClips",
+      "requiredMention": "@streamer",
+      "viewWindowDays": 7
+    },
+    "joinedAt": "2026-12-03T15:00:00.000Z",
+    "earnings": {
+      "earnedCents": 1860,
+      "pendingCents": 680,
+      "acceptedVideos": 3,
+      "totalVideos": 5,
+      "currency": "USD"
+    },
+    "canSubmit": true,
+    "countingUntil": "2026-12-19T12:00:00.000Z",
+    "socialConnected": true,
+    "rules": [
+      {
+        "id": "00000000-0000-7000-8000-00000000000c",
+        "kind": "do",
+        "text": "Video vertical, de 15 a 45 segundos."
+      },
+      {
+        "id": "00000000-0000-7000-8000-00000000000d",
+        "kind": "do",
+        "text": "Escribe #WarzoneClips y menciona al streamer."
+      },
+      {
+        "id": "00000000-0000-7000-8000-00000000000e",
+        "kind": "dont",
+        "text": "No uses música con derechos de autor."
+      }
+    ],
+    "steps": [
+      {
+        "id": "00000000-0000-7000-8000-00000000001a",
+        "title": "Elige una jugada",
+        "body": "Mira el stream y busca un momento bueno: una jugada, una reacción o algo gracioso."
+      },
+      {
+        "id": "00000000-0000-7000-8000-00000000001b",
+        "title": "Recórtala",
+        "body": "Haz un video vertical de 15 a 45 segundos. Sin música con derechos de autor."
+      },
+      {
+        "id": "00000000-0000-7000-8000-00000000001c",
+        "title": "Publícala en TikTok",
+        "body": "Escribe #WarzoneClips en la descripción y menciona al streamer."
+      },
+      {
+        "id": "00000000-0000-7000-8000-00000000001d",
+        "title": "Pega el link aquí",
+        "body": "Copia el link de tu video y pégalo en «Subir mi video»."
+      }
+    ],
+    "explainerVideo": null,
+    "admin": {
+      "name": "Carlos"
+    }
+  },
+  "GET /v1/me/submissions?campaignId=00000000-0000-7000-8000-000000000001": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-00000000001e",
+        "campaignId": "00000000-0000-7000-8000-000000000001",
+        "title": "Clip de hace 20 min",
+        "coverImageUrl": null,
+        "url": "https://www.tiktok.com/@maria.clips/video/demo-v1",
+        "platform": "tiktok",
+        "status": "in_review",
+        "createdAt": "2026-12-12T14:40:00.000Z",
+        "views": null,
+        "earnedCents": 0,
+        "pendingCents": 0,
+        "currency": "USD",
+        "countingEndsAt": null,
+        "rejectionReason": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000013",
+        "campaignId": "00000000-0000-7000-8000-000000000001",
+        "title": "Clip de hoy",
+        "coverImageUrl": null,
+        "url": "https://www.tiktok.com/@maria.clips/video/demo-v4",
+        "platform": "tiktok",
+        "status": "counting",
+        "createdAt": "2026-12-12T11:00:00.000Z",
+        "views": 3400,
+        "earnedCents": 0,
+        "pendingCents": 680,
+        "currency": "USD",
+        "countingEndsAt": "2026-12-19T12:00:00.000Z",
+        "rejectionReason": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-00000000001f",
+        "campaignId": "00000000-0000-7000-8000-000000000001",
+        "title": "Clip con música",
+        "coverImageUrl": null,
+        "url": "https://www.tiktok.com/@maria.clips/video/demo-v5",
+        "platform": "tiktok",
+        "status": "rejected",
+        "createdAt": "2026-12-06T15:00:00.000Z",
+        "views": null,
+        "earnedCents": 0,
+        "pendingCents": 0,
+        "currency": "USD",
+        "countingEndsAt": null,
+        "rejectionReason": "copyright_music"
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000020",
+        "campaignId": "00000000-0000-7000-8000-000000000001",
+        "title": "Jugada del minuto 42",
+        "coverImageUrl": null,
+        "url": "https://www.tiktok.com/@maria.clips/video/demo-v2",
+        "platform": "tiktok",
+        "status": "paid",
+        "createdAt": "2026-12-05T13:00:00.000Z",
+        "views": 6200,
+        "earnedCents": 1240,
+        "pendingCents": 0,
+        "currency": "USD",
+        "countingEndsAt": "2026-12-12T14:00:00.000Z",
+        "rejectionReason": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000021",
+        "campaignId": "00000000-0000-7000-8000-000000000001",
+        "title": "Reacción al final",
+        "coverImageUrl": null,
+        "url": "https://www.tiktok.com/@maria.clips/video/demo-v3",
+        "platform": "tiktok",
+        "status": "paid",
+        "createdAt": "2026-12-04T13:00:00.000Z",
+        "views": 3100,
+        "earnedCents": 620,
+        "pendingCents": 0,
+        "currency": "USD",
+        "countingEndsAt": "2026-12-11T14:00:00.000Z",
+        "rejectionReason": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/submissions/00000000-0000-7000-8000-00000000001e": {
+    "id": "00000000-0000-7000-8000-00000000001e",
+    "campaignId": "00000000-0000-7000-8000-000000000001",
+    "title": "Clip de hace 20 min",
+    "coverImageUrl": null,
+    "url": "https://www.tiktok.com/@maria.clips/video/demo-v1",
+    "platform": "tiktok",
+    "status": "in_review",
+    "createdAt": "2026-12-12T14:40:00.000Z",
+    "views": null,
+    "earnedCents": 0,
+    "pendingCents": 0,
+    "currency": "USD",
+    "countingEndsAt": null,
+    "rejectionReason": null,
+    "campaign": {
+      "id": "00000000-0000-7000-8000-000000000001",
+      "title": "Streamer de Warzone",
+      "brandName": "[Streamer]",
+      "imageUrl": null
+    },
+    "rejectionNote": null,
+    "appeal": null,
+    "canAppeal": false
+  },
+  "GET /v1/submissions/00000000-0000-7000-8000-000000000020": {
+    "id": "00000000-0000-7000-8000-000000000020",
+    "campaignId": "00000000-0000-7000-8000-000000000001",
+    "title": "Jugada del minuto 42",
+    "coverImageUrl": null,
+    "url": "https://www.tiktok.com/@maria.clips/video/demo-v2",
+    "platform": "tiktok",
+    "status": "paid",
+    "createdAt": "2026-12-05T13:00:00.000Z",
+    "views": 6200,
+    "earnedCents": 1240,
+    "pendingCents": 0,
+    "currency": "USD",
+    "countingEndsAt": "2026-12-12T14:00:00.000Z",
+    "rejectionReason": null,
+    "campaign": {
+      "id": "00000000-0000-7000-8000-000000000001",
+      "title": "Streamer de Warzone",
+      "brandName": "[Streamer]",
+      "imageUrl": null
+    },
+    "rejectionNote": null,
+    "appeal": null,
+    "canAppeal": false
+  },
+  "GET /v1/submissions/00000000-0000-7000-8000-000000000021": {
+    "id": "00000000-0000-7000-8000-000000000021",
+    "campaignId": "00000000-0000-7000-8000-000000000001",
+    "title": "Reacción al final",
+    "coverImageUrl": null,
+    "url": "https://www.tiktok.com/@maria.clips/video/demo-v3",
+    "platform": "tiktok",
+    "status": "paid",
+    "createdAt": "2026-12-04T13:00:00.000Z",
+    "views": 3100,
+    "earnedCents": 620,
+    "pendingCents": 0,
+    "currency": "USD",
+    "countingEndsAt": "2026-12-11T14:00:00.000Z",
+    "rejectionReason": null,
+    "campaign": {
+      "id": "00000000-0000-7000-8000-000000000001",
+      "title": "Streamer de Warzone",
+      "brandName": "[Streamer]",
+      "imageUrl": null
+    },
+    "rejectionNote": null,
+    "appeal": null,
+    "canAppeal": false
+  },
+  "GET /v1/submissions/00000000-0000-7000-8000-000000000013": {
+    "id": "00000000-0000-7000-8000-000000000013",
+    "campaignId": "00000000-0000-7000-8000-000000000001",
+    "title": "Clip de hoy",
+    "coverImageUrl": null,
+    "url": "https://www.tiktok.com/@maria.clips/video/demo-v4",
+    "platform": "tiktok",
+    "status": "counting",
+    "createdAt": "2026-12-12T11:00:00.000Z",
+    "views": 3400,
+    "earnedCents": 0,
+    "pendingCents": 680,
+    "currency": "USD",
+    "countingEndsAt": "2026-12-19T12:00:00.000Z",
+    "rejectionReason": null,
+    "campaign": {
+      "id": "00000000-0000-7000-8000-000000000001",
+      "title": "Streamer de Warzone",
+      "brandName": "[Streamer]",
+      "imageUrl": null
+    },
+    "rejectionNote": null,
+    "appeal": null,
+    "canAppeal": false
+  },
+  "GET /v1/submissions/00000000-0000-7000-8000-00000000001f": {
+    "id": "00000000-0000-7000-8000-00000000001f",
+    "campaignId": "00000000-0000-7000-8000-000000000001",
+    "title": "Clip con música",
+    "coverImageUrl": null,
+    "url": "https://www.tiktok.com/@maria.clips/video/demo-v5",
+    "platform": "tiktok",
+    "status": "rejected",
+    "createdAt": "2026-12-06T15:00:00.000Z",
+    "views": null,
+    "earnedCents": 0,
+    "pendingCents": 0,
+    "currency": "USD",
+    "countingEndsAt": null,
+    "rejectionReason": "copyright_music",
+    "campaign": {
+      "id": "00000000-0000-7000-8000-000000000001",
+      "title": "Streamer de Warzone",
+      "brandName": "[Streamer]",
+      "imageUrl": null
+    },
+    "rejectionNote": "La canción que suena desde el segundo 0:12 tiene dueño. TikTok puede silenciar el video y la marca no puede pagarlo.",
+    "appeal": null,
+    "canAppeal": true
+  },
+  "GET /v1/submissions/00000000-0000-7000-8000-000000000019": {
+    "id": "00000000-0000-7000-8000-000000000019",
+    "campaignId": "00000000-0000-7000-8000-000000000004",
+    "title": "La idea del minuto 8",
+    "coverImageUrl": null,
+    "url": "https://www.tiktok.com/@maria.clips/video/demo-v6",
+    "platform": "tiktok",
+    "status": "paid",
+    "createdAt": "2026-11-24T15:00:00.000Z",
+    "views": 2600,
+    "earnedCents": 390,
+    "pendingCents": 0,
+    "currency": "USD",
+    "countingEndsAt": "2026-12-01T16:00:00.000Z",
+    "rejectionReason": null,
+    "campaign": {
+      "id": "00000000-0000-7000-8000-000000000004",
+      "title": "Podcast Negocios Locales",
+      "brandName": "[Podcast]",
+      "imageUrl": null
+    },
+    "rejectionNote": null,
+    "appeal": null,
+    "canAppeal": false
+  },
+  "GET /v1/submissions/00000000-0000-7000-8000-000000000012": {
+    "id": "00000000-0000-7000-8000-000000000012",
+    "campaignId": "00000000-0000-7000-8000-000000000004",
+    "title": "Consejo para vender más",
+    "coverImageUrl": null,
+    "url": "https://www.tiktok.com/@maria.clips/video/demo-v7",
+    "platform": "tiktok",
+    "status": "counting",
+    "createdAt": "2026-12-10T15:00:00.000Z",
+    "views": 2267,
+    "earnedCents": 0,
+    "pendingCents": 340,
+    "currency": "USD",
+    "countingEndsAt": "2026-12-17T16:00:00.000Z",
+    "rejectionReason": null,
+    "campaign": {
+      "id": "00000000-0000-7000-8000-000000000004",
+      "title": "Podcast Negocios Locales",
+      "brandName": "[Podcast]",
+      "imageUrl": null
+    },
+    "rejectionNote": null,
+    "appeal": null,
+    "canAppeal": false
   }
 }

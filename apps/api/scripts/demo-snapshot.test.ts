@@ -1,3 +1,9 @@
+import {
+  myWorkSchema,
+  socialAccountListSchema,
+  submissionDetailSchema,
+  submissionListResponseSchema,
+} from '@billete/shared';
 import { describe, expect, it } from 'vitest';
 import { COMMON_DEMO_ENDPOINTS } from './demo-endpoints';
 import { buildDemoSnapshot, snapshotKey, stabilizeIds, stableUuid } from './demo-snapshot';
@@ -47,6 +53,23 @@ describe('foto de demo de la app', () => {
     expect(guest.items.some((item) => item.locked)).toBe(true);
     expect(maria.items.every((item) => !item.locked)).toBe(true);
     expect(first['GET /v1/me/balance']).toMatchObject({ availableCents: 2250, pendingCents: 1020 });
+
+    // Publicar (fase 4): Mi trabajo, Tus videos y cada video, con su esquema de @billete/shared.
+    const byPrefix = (prefix: string) => keys.filter((key) => key.startsWith(prefix));
+    expect(socialAccountListSchema.safeParse(first['GET /v1/me/social-accounts']).success).toBe(
+      true,
+    );
+    const myWork = byPrefix('GET /v1/me/campaigns/');
+    expect(myWork).toHaveLength(2);
+    for (const key of myWork) expect(myWorkSchema.safeParse(first[key]).success).toBe(true);
+    for (const key of byPrefix('GET /v1/me/submissions?campaignId=')) {
+      expect(submissionListResponseSchema.safeParse(first[key]).success).toBe(true);
+    }
+    const videos = byPrefix('GET /v1/submissions/');
+    expect(videos).toHaveLength(7);
+    for (const key of videos) {
+      expect(submissionDetailSchema.safeParse(first[key]).success).toBe(true);
+    }
 
     // Sin UUID aleatorios: solo los fijos.
     const uuids = JSON.stringify(first).match(

@@ -1,6 +1,7 @@
 import type { Database } from '@billete/db';
 import { jobsDemoEndpoints } from './demo-endpoints.jobs';
 import { moneyDemoEndpoints } from './demo-endpoints.money';
+import { submissionsDemoEndpoints } from './demo-endpoints.submissions';
 
 /**
  * Rutas `GET` cuya respuesta se guarda en la foto de demo de la app
@@ -30,5 +31,10 @@ export const COMMON_DEMO_ENDPOINTS: readonly DemoEndpoint[] = [
  * sembrada (trabajos, videos).
  */
 export async function demoEndpoints(db: Database): Promise<DemoEndpoint[]> {
-  return [...COMMON_DEMO_ENDPOINTS, ...(await jobsDemoEndpoints(db)), ...moneyDemoEndpoints];
+  return [
+    ...COMMON_DEMO_ENDPOINTS,
+    ...(await jobsDemoEndpoints(db)),
+    ...moneyDemoEndpoints,
+    ...(await submissionsDemoEndpoints(db)),
+  ];
 }
