@@ -15,8 +15,11 @@ import { campaignRoutes, meCampaignRoutes } from './modules/campaigns/routes';
 import { countryRoutes } from './modules/countries/routes';
 import { healthRoutes } from './modules/health/routes';
 import { kycRoutes } from './modules/kyc/routes';
+import { notificationRoutes } from './modules/notifications/routes';
 import { payoutAccountRoutes } from './modules/payout-accounts/routes';
 import { payoutRoutes, payoutWebhookRoutes } from './modules/payouts/routes';
+import { campaignChatRoutes, conversationRoutes } from './modules/support/routes';
+import { profileRoutes } from './modules/users/routes';
 import { walletRoutes } from './modules/wallet/routes';
 import { createDevMoneyDeps, type MoneyDeps } from './money-deps';
 import type { AppEnv } from './types';
@@ -59,6 +62,14 @@ export function createApp({ logger, db, auth, money }: AppDeps) {
     v1.route('/me', payoutAccountRoutes(db, moneyDeps));
     v1.route('/payouts', payoutRoutes(db, moneyDeps));
     v1.route('/webhooks', payoutWebhookRoutes(db, moneyDeps));
+  }
+  if (db && auth) {
+    // Comunicación y perfil (fases 8 y 9), todo con sesión. Las respuestas del equipo no tienen
+    // ruta: entran por `support/service.replyAsStaff` (panel, fase 5).
+    v1.route('/me', profileRoutes(db));
+    v1.route('/me', notificationRoutes(db));
+    v1.route('/me', conversationRoutes(db));
+    v1.route('/campaigns', campaignChatRoutes(db));
   }
 
   const app = new Hono<AppEnv>()
