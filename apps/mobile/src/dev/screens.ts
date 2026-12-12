@@ -26,7 +26,13 @@ export const DEV_SCREENS: DevScreen[] = [
   { id: 'R2f', name: 'País', href: '/pais', session: 'out' },
   { id: 'R2b', name: 'Entrar', href: '/entrar', session: 'out' },
   { id: 'R2d', name: '¿Cambiaste de número?', href: '/recuperar', session: 'out' },
-  { id: 'R2e', name: 'Confirma tu número nuevo', href: '/recuperar/confirmar', session: 'out' },
+  // R2e necesita el número nuevo y el método (si no, vuelve a R2d): van de ejemplo (número 555).
+  {
+    id: 'R2e',
+    name: 'Confirma tu número nuevo',
+    href: '/recuperar/confirmar?phone=%2B584125550123&method=tiktok',
+    session: 'out',
+  },
   { id: 'R3', name: 'Así funciona', href: '/asi-funciona', session: 'out' },
   { id: 'S0a', name: 'Trabajos · solo mirar', href: '/mirar', session: 'out' },
   { id: 'S0b', name: 'Solo estás mirando', href: '/solo-mirando', session: 'out' },
@@ -64,11 +70,11 @@ export const DEV_SCREENS: DevScreen[] = [
   },
   // Mi dinero y Retirar (fases 6 y 7)
   { id: 'S5', name: 'Mi dinero', href: '/mi-dinero', session: 'in' },
-  { id: 'S5a…', name: 'Retirar mi dinero', href: '/retirar', session: 'in' },
+  // Sin `/retirar` (salta solo al paso que toca) ni S5c `/retirar/listo` (necesita un retiro
+  // hecho; si no, vuelve a Mi dinero): S5c se ve retirando de verdad en S5b, en modo demo.
   { id: 'S5a', name: 'Tus datos', href: '/retirar/datos', session: 'in' },
   { id: 'S5a2', name: 'Cuenta para cobrar', href: '/retirar/cuenta', session: 'in' },
   { id: 'S5b', name: '¿Cuánto y a dónde?', href: '/retirar/monto', session: 'in' },
-  { id: 'S5c', name: '¡Listo!', href: '/retirar/listo', session: 'in' },
   // Comunicación, Perfil y Ayuda (fases 8 y 9)
   { id: 'S8', name: 'Notificaciones', href: '/notificaciones', session: 'in' },
   { id: 'S6', name: 'Perfil', href: '/perfil', session: 'in' },
@@ -88,7 +94,7 @@ export const DEV_SCREENS: DevScreen[] = [
   { id: 'UI', name: 'Catálogo de componentes', href: '/catalogo' },
 ];
 
-/** Posición de la pantalla actual en la lista (o -1 si no está). */
+/** Posición de la pantalla actual en la lista (o -1 si no está). Compara sin los parámetros. */
 export function devIndexOf(pathname: string): number {
-  return DEV_SCREENS.findIndex((s) => s.href === pathname);
+  return DEV_SCREENS.findIndex((s) => s.href.split('?')[0] === pathname);
 }
