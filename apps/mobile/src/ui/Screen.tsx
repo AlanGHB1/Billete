@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DevNavigator, SHOW_DEV_NAVIGATOR } from '../dev/DevNavigator';
 import { useConnection } from '../lib/network';
 import { cx } from './cx';
 import { OfflineBanner } from './OfflineBanner';
@@ -75,6 +76,8 @@ export function Screen({
           {children}
         </View>
       )}
+      {/* SOLO DESARROLLO: flecha para recorrer las pantallas en Expo Go. Se quita antes de publicar. */}
+      {SHOW_DEV_NAVIGATOR ? <DevNavigator /> : null}
     </View>
   );
 }

@@ -1,0 +1,94 @@
+/**
+ * SOLO PARA DESARROLLO. Lista de pantallas que recorre la flecha de desarrollador (`DevNavigator`),
+ * en el orden del mapa de diseño. Se quita antes de publicar la app (ver docs/decisiones.md).
+ *
+ * `session`: 'out' = la flecha cierra la sesión antes de ir (pantallas de entrada y «Solo mirar»);
+ * 'in' = entra con la sesión demo de María sin pedir código; sin valor = da igual.
+ * Los IDs son los fijos de la foto de demo (src/lib/demo/snapshot.json).
+ */
+const WARZONE = '00000000-0000-7000-8000-000000000001';
+const FULL = '00000000-0000-7000-8000-000000000002';
+const PRIVATE = '00000000-0000-7000-8000-000000000003';
+const REJECTED_VIDEO = '00000000-0000-7000-8000-00000000001f';
+
+export interface DevScreen {
+  id: string;
+  name: string;
+  href: string;
+  session?: 'in' | 'out';
+}
+
+export const DEV_SCREENS: DevScreen[] = [
+  // Entrada (fase 2)
+  { id: 'R1', name: 'Bienvenida', href: '/', session: 'out' },
+  { id: 'R2', name: 'Crear cuenta', href: '/crear-cuenta', session: 'out' },
+  { id: 'R2c', name: 'Términos', href: '/terminos', session: 'out' },
+  { id: 'R2f', name: 'País', href: '/pais', session: 'out' },
+  { id: 'R2b', name: 'Entrar', href: '/entrar', session: 'out' },
+  { id: 'R2d', name: '¿Cambiaste de número?', href: '/recuperar', session: 'out' },
+  { id: 'R2e', name: 'Confirma tu número nuevo', href: '/recuperar/confirmar', session: 'out' },
+  { id: 'R3', name: 'Así funciona', href: '/asi-funciona', session: 'out' },
+  { id: 'S0a', name: 'Trabajos · solo mirar', href: '/mirar', session: 'out' },
+  { id: 'S0b', name: 'Solo estás mirando', href: '/solo-mirando', session: 'out' },
+  // Trabajos (fase 3)
+  { id: 'S1', name: 'Inicio', href: '/inicio', session: 'in' },
+  { id: 'S2', name: 'Trabajos', href: '/trabajos', session: 'in' },
+  { id: 'S3', name: 'Detalle del trabajo', href: `/trabajo/${WARZONE}`, session: 'in' },
+  { id: 'S3·lleno', name: 'Trabajo lleno', href: `/trabajo/${FULL}`, session: 'in' },
+  { id: 'S2b', name: 'Pedir acceso', href: `/trabajo/${PRIVATE}/pedir-acceso`, session: 'in' },
+  // Publicar (fase 4)
+  { id: 'S4', name: 'Mi trabajo', href: `/trabajo/${WARZONE}/mi-trabajo`, session: 'in' },
+  { id: 'S4f', name: 'Cómo hacer tu video', href: `/trabajo/${WARZONE}/video`, session: 'in' },
+  { id: 'S4g', name: 'Chat con el admin', href: `/trabajo/${WARZONE}/chat`, session: 'in' },
+  { id: 'S4b', name: 'Conecta tus redes', href: '/perfil/redes/conectar', session: 'in' },
+  { id: 'S4a', name: 'Subir mi video', href: `/subir/${WARZONE}`, session: 'in' },
+  {
+    id: 'S4d',
+    name: '¿Activamos las notificaciones?',
+    href: '/subir/permiso-notificaciones',
+    session: 'in',
+  },
+  { id: 'S4e', name: '¡Video enviado!', href: '/subir/enviado', session: 'in' },
+  { id: 'S4·✕', name: 'Video no aceptado', href: `/video/${REJECTED_VIDEO}`, session: 'in' },
+  {
+    id: 'S4·?',
+    name: 'Pide otra revisión',
+    href: `/video/${REJECTED_VIDEO}/apelar`,
+    session: 'in',
+  },
+  {
+    id: 'S4·✓',
+    name: 'Lo revisamos otra vez',
+    href: `/video/${REJECTED_VIDEO}/revision`,
+    session: 'in',
+  },
+  // Mi dinero y Retirar (fases 6 y 7)
+  { id: 'S5', name: 'Mi dinero', href: '/mi-dinero', session: 'in' },
+  { id: 'S5a…', name: 'Retirar mi dinero', href: '/retirar', session: 'in' },
+  { id: 'S5a', name: 'Tus datos', href: '/retirar/datos', session: 'in' },
+  { id: 'S5a2', name: 'Cuenta para cobrar', href: '/retirar/cuenta', session: 'in' },
+  { id: 'S5b', name: '¿Cuánto y a dónde?', href: '/retirar/monto', session: 'in' },
+  { id: 'S5c', name: '¡Listo!', href: '/retirar/listo', session: 'in' },
+  // Comunicación, Perfil y Ayuda (fases 8 y 9)
+  { id: 'S8', name: 'Notificaciones', href: '/notificaciones', session: 'in' },
+  { id: 'S6', name: 'Perfil', href: '/perfil', session: 'in' },
+  { id: 'S6a', name: 'Mis datos', href: '/perfil/mis-datos', session: 'in' },
+  { id: 'S6b', name: 'Cómo cobro', href: '/perfil/como-cobro', session: 'in' },
+  { id: 'S6c', name: 'Mis redes', href: '/perfil/redes', session: 'in' },
+  { id: 'S6d', name: 'Términos y privacidad', href: '/perfil/terminos', session: 'in' },
+  { id: 'S6g', name: 'Ajustes de notificaciones', href: '/perfil/notificaciones', session: 'in' },
+  { id: 'S6h', name: 'Tamaño de letra', href: '/perfil/tamano-letra', session: 'in' },
+  { id: 'Tema', name: 'Tema', href: '/perfil/tema', session: 'in' },
+  { id: 'S6e', name: 'Borrar mi cuenta', href: '/perfil/borrar-cuenta', session: 'in' },
+  { id: 'S6f', name: '¿Cerrar sesión?', href: '/perfil/cerrar-sesion', session: 'in' },
+  { id: 'S7', name: 'Ayuda', href: '/ayuda', session: 'in' },
+  { id: 'S7a', name: 'Escríbenos', href: '/ayuda/escribenos', session: 'in' },
+  { id: 'S7b', name: '¡Mensaje enviado!', href: '/ayuda/enviado', session: 'in' },
+  // Catálogo de componentes
+  { id: 'UI', name: 'Catálogo de componentes', href: '/catalogo' },
+];
+
+/** Posición de la pantalla actual en la lista (o -1 si no está). */
+export function devIndexOf(pathname: string): number {
+  return DEV_SCREENS.findIndex((s) => s.href === pathname);
+}

@@ -56,6 +56,15 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-12 · Flecha de desarrollador para recorrer las pantallas (TEMPORAL)
+
+- **Decisión:** en modo desarrollo (Expo Go) sale abajo a la derecha de cada pantalla una cápsula «‹ S1 · 11/46 ›». Las flechas van a la pantalla anterior o siguiente del mapa, y el centro abre la lista para saltar a cualquiera. En modo demo entra con la sesión de María sin pedir código (o la cierra para ver la entrada). Archivos: `apps/mobile/src/dev/` (`screens.ts` con la lista, `DevNavigator.tsx`) y una línea en `src/ui/Screen.tsx`.
+- **Motivo:** Diego quiere revisar todas las pantallas en Expo Go sin repetir el login ni el recorrido completo.
+- **Seguridad:** solo se dibuja con `__DEV__` (falso en las builds publicadas) y nunca en los tests. **Se quita antes de publicar:** borrar `src/dev/`, la línea de `Screen.tsx` y las claves `dev` de `locales/es/common.json`.
+- **Alternativas:** un menú oculto con gesto (más difícil de descubrir para Diego) o enlaces profundos `exp://…/--/ruta` (no evitan el login).
+
+---
+
 ## 2026-12-12 · Notificaciones en la app (fase 8: S8)
 
 - **Decisión — ruta y código:** S8 en `app/notificaciones/index.tsx` (sustituye a `NotificationsPlaceholder`, que se quitó de `features/trabajos`), con el código en `src/features/notificaciones` (`api.ts`, `queries.ts`, `demo.ts`, `format.ts`, `routes.ts`, `components/`, `screens/`). «Ajustes» abre S6g (`/perfil/notificaciones`). Se dice «Notificaciones», nunca «Avisos» (CLAUDE.md §5).
