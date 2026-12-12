@@ -5,10 +5,5 @@ export { GuestJobsScreen } from './screens/GuestJobsScreen';
 export { HomeScreen } from './screens/HomeScreen';
 export { JobDetailScreen } from './screens/JobDetailScreen';
 export { JobsScreen } from './screens/JobsScreen';
-export {
-  HelpTabPlaceholder,
-  MoneyTabPlaceholder,
-  MyJobPlaceholder,
-  NotificationsPlaceholder,
-} from './screens/Placeholders';
+export { HelpTabPlaceholder, MoneyTabPlaceholder, MyJobPlaceholder } from './screens/Placeholders';
 export { TabsLayout } from './screens/TabsLayout';
