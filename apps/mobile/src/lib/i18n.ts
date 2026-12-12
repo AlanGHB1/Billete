@@ -7,6 +7,7 @@ import ayuda from '../../locales/es/ayuda.json';
 import notifications from '../../locales/es/notifications.json';
 import onboarding from '../../locales/es/onboarding.json';
 import perfil from '../../locales/es/perfil.json';
+import publicar from '../../locales/es/publicar.json';
 import trabajos from '../../locales/es/trabajos.json';
 
 /**
@@ -15,7 +16,7 @@ import trabajos from '../../locales/es/trabajos.json';
  */
 export const defaultNS = 'common';
 export const resources = {
-  es: { common, catalogo, errors, notifications, onboarding, trabajos, perfil, ayuda },
+  es: { common, catalogo, errors, notifications, onboarding, trabajos, perfil, ayuda, publicar },
 } as const;
 
 void i18n.use(initReactI18next).init({

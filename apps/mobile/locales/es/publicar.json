@@ -1,0 +1,205 @@
+{
+  "state": {
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "untitledVideo": "Video del {{date}}",
+    "today": "Hoy",
+    "yesterday": "Ayer"
+  },
+  "status": {
+    "submitted": "En revisión · menos de 1 hora",
+    "in_review": "En revisión · menos de 1 hora",
+    "counting": "Contando vistas",
+    "payable": "Revisando tus vistas",
+    "paid": "Te pagamos",
+    "rejected": "No se aceptó",
+    "appealed": "Lo revisamos otra vez",
+    "rejected_final": "No se aceptó"
+  },
+  "platform": {
+    "tiktok": "TikTok",
+    "instagram": "Instagram"
+  },
+  "reason": {
+    "copyright_music": {
+      "title": "Tiene música con derechos de autor",
+      "short": "usaste música con derechos de autor",
+      "fix": "Súbelo otra vez con música de la biblioteca libre de TikTok o sin música."
+    },
+    "missing_hashtag": {
+      "title": "Le falta el hashtag del trabajo",
+      "short": "le faltaba el hashtag del trabajo",
+      "fix": "Súbelo otra vez con el hashtag del trabajo en la descripción."
+    },
+    "not_vertical": {
+      "title": "El video no es vertical",
+      "short": "el video no era vertical",
+      "fix": "Grábalo con el teléfono de pie y súbelo otra vez."
+    },
+    "other": {
+      "title": "No cumple las reglas del trabajo",
+      "short": "no cumplía las reglas del trabajo",
+      "fix": "Revisa las reglas del trabajo y súbelo otra vez."
+    }
+  },
+  "myWork": {
+    "joined": "Estás dentro",
+    "endedOn": "Terminó el {{date}}",
+    "earnedLabel": "Ganaste en este trabajo",
+    "videos_one": "con {{count}} video",
+    "videos_other": "con {{count}} videos",
+    "pending": "Y {{amount}} en camino",
+    "upload": "Subir mi video",
+    "uploadClosed": "Ya no se pueden subir videos",
+    "countingUntilBefore": "Tus videos siguen contando vistas hasta el ",
+    "countingUntilAfter": ". Te pagamos lo que ganen hasta ese día.",
+    "endedNoCounting": "Este trabajo terminó. Mira otros trabajos para seguir ganando.",
+    "howTo": "Cómo hacer tu video",
+    "watch": "Mira cómo se hace",
+    "watchDuration": "Mira cómo se hace · {{duration}}",
+    "stepA11y": "Paso {{number}}: {{title}}. {{body}}",
+    "adminTitle": "¿Dudas? Escríbele al admin",
+    "adminBody": "{{name}} lleva esta campaña y te responde en unas horas.",
+    "videosTitle": "Tus videos",
+    "videosEmpty": "Todavía no subiste videos. Toca «Subir mi video» para enviar el primero.",
+    "videosMore": "Ver más videos",
+    "videosError": "No pudimos cargar tus videos.",
+    "titleWithViews": "{{title}} · {{views}} vistas",
+    "rejectedHint": "«No se aceptó»: {{reason}}. Toca el video para ver qué hacer.",
+    "videoA11y": "{{title}}. {{status}}.",
+    "videoMoneyA11y": "{{title}}. {{status}}. {{amount}}.",
+    "videoOpenA11y": "{{title}}. {{status}}. Toca para ver qué hacer."
+  },
+  "connect": {
+    "sheetTitle": "Antes de tu primer video",
+    "sheetTitleProfile": "Mis redes",
+    "title": "Conecta tu TikTok o Instagram",
+    "body": "Solo la primera vez. Así contamos las vistas de tus videos y sabemos que son tuyos.",
+    "enter": "Entra con tu cuenta",
+    "connect": "Conectar",
+    "connectA11y": "Conectar {{platform}}",
+    "privacyPosts": "No publicamos nada por ti ni vemos tus mensajes.",
+    "privacyViews": "Solo vemos cuántas vistas tiene cada video.",
+    "notNow": "Ahora no",
+    "doneTitle": "¡Tu {{platform}} ya está conectado!",
+    "doneBody": "Ya puedes subir tus videos.",
+    "connected": "{{platform}} · conectado",
+    "expired": "{{platform}} · vuelve a conectarlo",
+    "connectedA11y": "{{handle}}, {{platform}} conectado",
+    "optional": "Opcional · puedes hacerlo luego",
+    "upload": "Subir mi video",
+    "done": "Listo"
+  },
+  "submit": {
+    "sheetTitle": "Subir mi video",
+    "title": "Pega el link de tu video",
+    "body": "Copia el link desde TikTok o Instagram con el botón «Compartir».",
+    "missingTitle_one": "Te falta {{count}} cosa por confirmar",
+    "missingTitle_other": "Te faltan {{count}} cosas por confirmar",
+    "missingBody": "Marca cada regla solo si tu video la cumple. Si no, arréglalo en TikTok antes de enviarlo.",
+    "linkLabel": "Link de tu video",
+    "linkPlaceholder": "tiktok.com/@tu.usuario/video/…",
+    "paste": "Pegar",
+    "pasteA11y": "Pegar el link que copiaste",
+    "pasteEmpty": "No hay nada copiado. Copia el link en TikTok o Instagram y vuelve a tocar «Pegar».",
+    "linkErrorTitle": "Esto no es un link de video",
+    "linkErrorBody": "Tiene que empezar con tiktok.com o instagram.com.",
+    "howToCopyTitle": "Cómo copiarlo bien",
+    "howToCopyBefore": "En TikTok abre tu video, toca ",
+    "howToCopyShare": "Compartir",
+    "howToCopyMiddle": " y luego ",
+    "howToCopyLink": "Copiar enlace",
+    "howToCopyAfter": ". Vuelve aquí y toca «Pegar».",
+    "rulesTitle": "Antes de enviar, confirma que tu video:",
+    "ruleMissingHint": "Si tu video no lo cumple, arréglalo antes de enviarlo.",
+    "reviewNote": "Una persona del equipo revisa tu video en menos de 1 hora.",
+    "reviewNoteMissing": "Una persona revisa cada video. Si no cumple las reglas, no se acepta.",
+    "send": "Enviar mi video"
+  },
+  "notify": {
+    "sheetTitle": "Subir mi video",
+    "title": "¡Video enviado! ¿Activamos las notificaciones?",
+    "body": "Te mandamos una notificación y no tienes que estar entrando a revisar.",
+    "listTitle": "Recibe una notificación cuando",
+    "accepted": "Aceptemos tu video",
+    "paid": "Te paguemos",
+    "brand": "Una marca te acepte",
+    "note": "Puedes cambiarlo cuando quieras en Perfil › Notificaciones.",
+    "yes": "Sí, activar notificaciones",
+    "notNow": "Ahora no"
+  },
+  "sent": {
+    "sheetTitle": "Subir mi video",
+    "title": "¡Video enviado!",
+    "body": "Lo revisamos en menos de 1 hora. Te avisamos cuando empiece a contar vistas.",
+    "done": "Listo",
+    "another": "Subir otro video"
+  },
+  "explainer": {
+    "title": "Cómo hacer tu video · {{job}}",
+    "minutes": "{{count}} min",
+    "seconds": "{{count}} s",
+    "open": "Ver el video",
+    "openA11y": "Ver el video «{{title}}». Se abre fuera de Billete.",
+    "openNote": "El video se abre en tu navegador o en la app donde está publicado.",
+    "openError": "No pudimos abrir el video. Inténtalo otra vez.",
+    "emptyTitle": "Este trabajo todavía no tiene video",
+    "emptyBody": "Mientras tanto, sigue estos pasos para hacer tu video.",
+    "back": "Volver a Mi trabajo"
+  },
+  "chat": {
+    "adminOf": "Admin de {{job}}",
+    "noAdmin": "Admin del trabajo",
+    "notice": "Solo para preguntas de este trabajo. Para tu dinero o tu cuenta, usa ",
+    "noticeLink": "Ayuda",
+    "noticeAfter": ".",
+    "empty": "Escríbele a {{name}} tu primera pregunta.",
+    "emptyNoAdmin": "Escribe tu pregunta. Quien lleva este trabajo te responde aquí.",
+    "placeholder": "Escribe tu pregunta…",
+    "inputA11y": "Escribe tu pregunta",
+    "send": "Enviar mensaje",
+    "older": "Ver mensajes anteriores",
+    "theyWrote": "{{name}} escribió: {{body}}. {{time}}",
+    "iWrote": "Tú escribiste: {{body}}. {{time}}",
+    "deleted": "Mensaje borrado"
+  },
+  "video": {
+    "subtitle": "{{job}} · {{date}}",
+    "whatCanIDo": "¿Qué puedo hacer?",
+    "appealStep": "Si crees que nos equivocamos, pide que lo revise una persona.",
+    "uploadAnother": "Subir otro video",
+    "disagree": "No estoy de acuerdo",
+    "appealedTitle": "Pediste otra revisión",
+    "appealedBody": "Una persona mira tu video y te responde en 2 días como máximo.",
+    "finalTitle": "Lo revisamos otra vez y no se aceptó",
+    "finalBody": "Puedes subir otro video cuando quieras.",
+    "views": "{{views}} vistas",
+    "noViews": "Todavía no contamos vistas de este video.",
+    "earned": "Ganaste con este video",
+    "back": "Volver a Mi trabajo"
+  },
+  "appeal": {
+    "title": "Pide otra revisión",
+    "body": "Una persona del equipo mira tu video otra vez. Puedes pedirlo una vez por video.",
+    "question": "¿Por qué crees que está bien?",
+    "reasons": {
+      "royalty_free_music": "La música es libre",
+      "has_hashtag": "Sí tiene {{hashtag}}",
+      "is_vertical": "Sí es vertical",
+      "other": "Otra razón"
+    },
+    "hasHashtagGeneric": "Sí tiene el hashtag del trabajo",
+    "noteLabel": "Cuéntanos más (opcional)",
+    "notePlaceholder": "Por ejemplo, de dónde sacaste la música.",
+    "send": "Pedir otra revisión",
+    "chooseReason": "Elige un motivo para seguir.",
+    "notAllowed": "Ya pediste otra revisión de este video. Solo se puede una vez.",
+    "close": "Volver"
+  },
+  "appealSent": {
+    "title": "Lo revisamos otra vez",
+    "body": "Una persona mira tu video y te responde en 2 días como máximo.",
+    "note": "Si te damos la razón, empieza a contar vistas desde el día que lo subiste.",
+    "back": "Volver a Mi trabajo"
+  }
+}

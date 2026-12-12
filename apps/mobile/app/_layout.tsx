@@ -1,6 +1,7 @@
 import '../global.css';
 import '../src/lib/i18n';
 import { Stack } from 'expo-router';
+import { PUBLICAR_SHEETS } from '../src/features/publicar';
 import { ROOT_INITIAL_ROUTE } from '../src/lib/navigation';
 import { DataProvider } from '../src/lib/query';
 import { ThemeProvider, useTheme } from '../src/theme';
@@ -14,6 +15,10 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}>
       {/* S2b «Pedir acceso» es una hoja, como S0b y R2f (`modal`, ver decisiones.md). */}
       <Stack.Screen name="trabajo/[id]/pedir-acceso" options={{ presentation: 'modal' }} />
+      {/* Hojas de Publicar (S4a, S4b, S4d, S4e, S4f, S4·?): hoja estándar del sistema. */}
+      {PUBLICAR_SHEETS.map((name) => (
+        <Stack.Screen key={name} name={name} options={{ presentation: 'modal' }} />
+      ))}
     </Stack>
   );
 }

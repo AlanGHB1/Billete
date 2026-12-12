@@ -1,2 +1,2 @@
-// Provisional: S4 «Mi trabajo» llega en la fase 4.
-export { MyJobPlaceholder as default } from '../../../src/features/trabajos';
+// S4 · Mi trabajo (y S4·fin).
+export { MyWorkScreen as default } from '../../../src/features/publicar';
