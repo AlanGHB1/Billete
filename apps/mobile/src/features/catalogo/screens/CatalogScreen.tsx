@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useTheme } from '../../../theme';
 import {
+  Avatar,
   Bubble,
   Button,
   ChatBubble,
@@ -13,12 +14,14 @@ import {
   Home,
   ListRow,
   MoneyText,
+  OfflineBanner,
   Screen,
   Section,
   Skeleton,
   SkeletonGroup,
   StatusPill,
   TabBar,
+  SwitchRow,
   Text,
   Wallet,
   WalletCard,
@@ -51,6 +54,7 @@ export function CatalogScreen() {
     icon: (color) => <ChatBubble color={color} />,
   };
   const [loading, setLoading] = useState(false);
+  const [switchOn, setSwitchOn] = useState(true);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -151,6 +155,27 @@ export function CatalogScreen() {
             {t('sample.payoutFailed')}
           </Text>
         </View>
+      </Section>
+
+      <Section title={t('profileTitle')}>
+        <View className="flex-row items-center gap-4">
+          <Avatar name={t('sample.avatarName')} size={88} />
+          <Avatar name={t('sample.avatarName')} />
+          <Avatar />
+        </View>
+        <Bubble>
+          <SwitchRow
+            title={t('sample.switchTitle')}
+            subtitle={t('sample.switchBody')}
+            value={switchOn}
+            onValueChange={setSwitchOn}
+          />
+        </Bubble>
+        <Button variant="dangerSoft" label={t('sample.dangerSoft')} />
+      </Section>
+
+      <Section title={t('offlineTitle')}>
+        <OfflineBanner onRetry={() => undefined} />
       </Section>
 
       <Section title={t('filtersTitle')}>

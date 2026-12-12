@@ -1,0 +1,149 @@
+import { useCanGoBack, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, View } from 'react-native';
+import { useSessionStatus } from '../../auth';
+import { useMe } from '../../perfil';
+import {
+  Avatar,
+  Bubble,
+  Button,
+  ChatBubble,
+  ChevronDown,
+  cx,
+  Header,
+  ListRow,
+  Screen,
+  Smartphone,
+  Tap,
+  Text,
+} from '../../../ui';
+import { FAQ, type FaqKey } from '../faq';
+
+/**
+ * S7 · Ayuda: preguntas frecuentes y «Escríbenos». En el mapa cada pregunta abre su recorrido
+ * guiado sobre la app; los recorridos llegan en la fase 9, así que por ahora cada pregunta se
+ * despliega con la respuesta escrita y un botón al recorrido (provisional).
+ *
+ * Arriba a la derecha, el avatar abre Perfil (con sesión). En la barra de pestañas (otro agente)
+ * esta pantalla será la pestaña «Ayuda»; mientras tanto vive en `/ayuda` con «Atrás».
+ */
+export function HelpScreen() {
+  const { t } = useTranslation('ayuda');
+  const { t: tc } = useTranslation('common');
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const status = useSessionStatus();
+  const me = useMe();
+  const [open, setOpen] = useState<FaqKey | null>(null);
+
+  return (
+    <Screen className="gap-6">
+      {canGoBack ? <Header onBack={() => router.back()} /> : null}
+
+      <View className="flex-row items-start gap-3">
+        <View className="min-w-0 flex-1 gap-2">
+          <Text variant="largeTitle" accessibilityRole="header">
+            {t('help.title')}
+          </Text>
+          <Text variant="body" tone="secondary">
+            {t('help.subtitle')}
+          </Text>
+        </View>
+        {status === 'signedIn' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tc('profileA11y')}
+            hitSlop={4}
+            onPress={() => router.push('/perfil')}
+            className="active:opacity-70"
+          >
+            <Avatar name={me.data?.name} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      <View className="gap-4">
+        <View className="gap-1">
+          <Text variant="title2" accessibilityRole="header">
+            {t('help.faqTitle')}
+          </Text>
+          <Text variant="subhead" tone="secondary">
+            {t('help.faqSubtitle')}
+          </Text>
+        </View>
+        <Bubble>
+          {FAQ.map((item, index) => {
+            const expanded = open === item.key;
+            const question = t(`faq.${item.key}.question`);
+            return (
+              <View
+                key={item.key}
+                className={cx(index < FAQ.length - 1 && 'border-b border-separator')}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={question}
+                  accessibilityHint={t('help.expandHint')}
+                  accessibilityState={{ expanded }}
+                  onPress={() => setOpen(expanded ? null : item.key)}
+                  className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-fill"
+                >
+                  <View className="h-11 w-11 items-center justify-center rounded-field bg-selected">
+                    <Tap size={22} color="link" />
+                  </View>
+                  <View className="min-w-0 flex-1 gap-0.5">
+                    <Text variant="headline">{question}</Text>
+                    <Text variant="subhead" tone="secondary">
+                      {t('help.steps', { count: item.steps })}
+                    </Text>
+                  </View>
+                  <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+                    <ChevronDown size={20} color="text2" />
+                  </View>
+                </Pressable>
+                {expanded ? (
+                  <View className="gap-2 px-4 pb-4">
+                    <Text variant="body">{t(`faq.${item.key}.answer`)}</Text>
+                    <Button
+                      variant="link"
+                      label={t('help.tour')}
+                      className="self-start px-0"
+                      onPress={() => router.push(`/recorrido/${item.tour}`)}
+                    />
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+        </Bubble>
+      </View>
+
+      <Bubble>
+        <ListRow
+          title={t('help.howItWorksTitle')}
+          subtitle={t('help.howItWorksBody')}
+          leading={
+            <View className="h-11 w-11 items-center justify-center rounded-field bg-selected">
+              <Smartphone size={22} color="link" />
+            </View>
+          }
+          onPress={() => router.push('/asi-funciona?from=help')}
+        />
+      </Bubble>
+
+      <Bubble>
+        <ListRow
+          title={t('help.contactTitle')}
+          subtitle={t('help.contactBody')}
+          leading={
+            <View className="h-11 w-11 items-center justify-center rounded-field bg-selected">
+              <ChatBubble size={22} color="link" />
+            </View>
+          }
+          onPress={() => router.push('/ayuda/escribenos')}
+        />
+      </Bubble>
+    </Screen>
+  );
+}

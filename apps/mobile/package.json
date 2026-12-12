@@ -14,6 +14,7 @@
     "@billete/shared": "workspace:*",
     "@billete/ui-tokens": "workspace:*",
     "@hookform/resolvers": "^7.0.13",
+    "@react-native-community/netinfo": "12.0.1",
     "@tanstack/react-query": "^5.108.7",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",

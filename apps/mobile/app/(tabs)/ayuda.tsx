@@ -1,2 +1,2 @@
-// Provisional: S7 «Ayuda» llega en la fase 8.
-export { HelpTabPlaceholder as default } from '../../src/features/trabajos';
+// S7 · Ayuda, como pestaña (CLAUDE.md §6: `(tabs)/ayuda`). Escríbenos y Enviado siguen en `ayuda/`.
+export { HelpScreen as default } from '../../src/features/ayuda';

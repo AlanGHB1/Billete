@@ -1,3 +1,4 @@
+export { Avatar, initials, type AvatarProps } from './Avatar';
 export { Bubble, type BubbleProps } from './Bubble';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { ChannelPicker, type ChannelOption, type ChannelPickerProps } from './ChannelPicker';
@@ -12,30 +13,39 @@ export { IconButton, type IconButtonProps } from './IconButton';
 export {
   ArrowLeft,
   ArrowRight,
+  Bell,
   ChatBubble,
   Check,
   ChevronDown,
   Close,
+  Contrast,
+  Document,
   Dollar,
   IdCard,
+  ImageIcon,
+  LinkIcon,
   Lock,
   Message,
   Moon,
+  Person,
   Search,
+  SignOut,
   Smartphone,
   Sun,
+  Tap,
+  TextSize,
   TikTok,
+  Trash,
+  WifiOff,
   type IconProps,
 } from './icons';
 export {
-  Bell,
   Clock,
   Film,
   Grid,
   Heart,
   Home,
   ListDoc,
-  Person,
   Scissors,
   Send,
   VideoCamera,
@@ -44,6 +54,7 @@ export {
 export { ChevronRight } from './icons/ChevronRight';
 export { ListRow, type ListRowProps } from './ListRow';
 export { MoneyText, type MoneyTextProps } from './MoneyText';
+export { OfflineBanner, type OfflineBannerProps } from './OfflineBanner';
 export { OtpInput, type OtpInputProps } from './OtpInput';
 export { PastelGradient } from './PastelGradient';
 export { PhoneField, type PhoneFieldProps } from './PhoneField';
@@ -53,6 +64,7 @@ export { SheetHeader } from './SheetHeader';
 export { Skeleton, SkeletonGroup, type SkeletonGroupProps, type SkeletonProps } from './Skeleton';
 export { StatusPill, type StatusTone } from './StatusPill';
 export { TabBar, type TabBarItem, type TabBarProps } from './TabBar';
+export { SwitchRow, type SwitchRowProps } from './SwitchRow';
 export { Text, type TextProps, type TextTone } from './Text';
 export { ThemeToggle } from './ThemeToggle';
 export { WalletCard, type WalletCardProps } from './WalletCard';

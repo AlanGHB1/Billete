@@ -9,5 +9,10 @@
   "actions": {
     "back": "Atrás",
     "close": "Cerrar"
-  }
+  },
+  "offline": {
+    "banner": "Sin conexión · ves lo último que cargamos",
+    "retry": "Reintentar"
+  },
+  "profileA11y": "Tu perfil"
 }

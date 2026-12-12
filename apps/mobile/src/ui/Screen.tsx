@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useConnection } from '../lib/network';
 import { cx } from './cx';
+import { OfflineBanner } from './OfflineBanner';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -19,6 +21,11 @@ export interface ScreenProps {
    * en Android ocupa toda la pantalla y necesita su margen de arriba.
    */
   sheet?: boolean;
+  /**
+   * Franja «Sin conexión» arriba (X3) cuando el teléfono pierde la conexión. Va en todas las
+   * pantallas salvo que se apague (las que ya muestran su propio aviso de conexión).
+   */
+  offlineBanner?: boolean;
 }
 
 /** Contenedor de cada pantalla: fondo sólido, márgenes y zonas seguras (muesca, barra de gestos). */
@@ -28,8 +35,11 @@ export function Screen({
   centered = false,
   className,
   sheet = false,
+  offlineBanner = true,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const { offline, retry } = useConnection();
+  const banner = offlineBanner && offline ? <OfflineBanner onRetry={retry} /> : null;
   // Alto visible de la zona desplazable (solo hace falta en las portadas centradas).
   const [viewportHeight, setViewportHeight] = useState(0);
   const contentClass = cx('gap-8 px-4 pb-10 pt-4', centered && 'justify-center', className);
@@ -56,10 +66,12 @@ export function Screen({
               : { paddingBottom: insets.bottom + 40 }
           }
         >
+          {banner}
           {children}
         </ScrollView>
       ) : (
         <View className={cx('flex-1', contentClass)} style={{ paddingBottom: insets.bottom }}>
+          {banner}
           {children}
         </View>
       )}
