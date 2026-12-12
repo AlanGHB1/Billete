@@ -35,6 +35,8 @@ const envSchema = z
       .optional(),
     /** Quién paga los retiros. `fake`: proveedores falsos, sin red (solo desarrollo). */
     PAYOUT_PROVIDER: z.enum(['fake']).default('fake'),
+    /** Redes sociales (TikTok, Instagram). `fake`: sin red (solo desarrollo; TikTok aún no aprobó la app). */
+    SOCIAL_PROVIDER: z.enum(['fake']).default('fake'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
@@ -53,6 +55,10 @@ const envSchema = z
     // Hasta conectar PayPal y Binance de verdad (fase 7), producción no arranca con los falsos.
     if (env.PAYOUT_PROVIDER === 'fake') {
       ctx.addIssue({ code: 'custom', path: ['PAYOUT_PROVIDER'], message: 'no vale en producción' });
+    }
+    // Hasta conectar TikTok de verdad (CLAUDE.md §18), producción no arranca con las redes falsas.
+    if (env.SOCIAL_PROVIDER === 'fake') {
+      ctx.addIssue({ code: 'custom', path: ['SOCIAL_PROVIDER'], message: 'no vale en producción' });
     }
   });
 

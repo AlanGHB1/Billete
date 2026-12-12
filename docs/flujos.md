@@ -93,6 +93,26 @@ Formas de respuesta en `packages/shared/src/jobs.ts`. Dinero en centavos, calcul
 - **Con sesión**, cada trabajo trae `viewer` (`joined`, `access`, `slotAlert`). Una privada sin acceso muestra tarjeta, pago y requisitos, pero `content` (descripción, hashtag, reglas) llega `null`.
 - **El botón de S2/S3 sale de los datos:** `status: 'full'` → «Ver detalles» / «Avísame»; `access: 'none' | 'rejected'` → «Pedir acceso»; `access: 'pending'` → pedido enviado; `joined` → ir a Mi trabajo.
 
+### Qué pide cada pantalla a la API (Fase 4 · Publicar)
+
+Formas en `packages/shared/src/submissions.ts`, `social.ts` y `myWorkSchema` (`jobs.ts`). Todo con sesión.
+
+| Pantalla                          | Petición                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| S4 Mi trabajo / S4·fin            | `GET /v1/me/campaigns/:id`                                                           |
+| S4 «Tus videos»                   | `GET /v1/me/submissions?campaignId=&cursor=&limit=`                                  |
+| S4b / S4c / S6c Mis redes         | `GET /v1/me/social-accounts`                                                         |
+| S4b «Conectar»                    | `POST /v1/me/social-accounts` `{ platform, code, redirectUri? }` + `Idempotency-Key` |
+| S6c «Desconectar TikTok»          | `DELETE /v1/me/social-accounts/:platform`                                            |
+| S4a «Enviar mi video» → S4d o S4e | `POST /v1/submissions` `{ campaignId, url, confirmedRuleIds }` + `Idempotency-Key`   |
+| S4·✕ Video no aceptado            | `GET /v1/submissions/:id`                                                            |
+| S4·? «Pedir otra revisión» → S4·✓ | `POST /v1/submissions/:id/appeal` `{ reason, note? }` + `Idempotency-Key`            |
+
+- **«Subir mi video»:** si `socialConnected` es `false`, abre antes S4b. Si `canSubmit` es `false` (trabajo terminado), el botón sale apagado con «Ya no se pueden subir videos» y `countingUntil`.
+- **Errores de S4a:** `SUBMISSION_LINK_INVALID` → S4a·!; `SUBMISSION_RULES_NOT_CONFIRMED` → S4a·!!; `SOCIAL_ACCOUNT_REQUIRED` → S4b. La app puede revisar el link antes con `parseVideoLink` de `@billete/shared`.
+- **Después de enviar:** `isFirstSubmission: true` → S4d «¿Activamos las notificaciones?»; si no, S4e. El video queda `in_review` («En revisión · menos de 1 hora»).
+- **«No estoy de acuerdo»** solo si `canAppeal`. La revisión del equipo no tiene ruta todavía (panel, fase 5).
+
 ## 4. Cobra
 
 ```mermaid
@@ -110,6 +130,21 @@ flowchart LR
 
 - **Estados de Mi dinero:** S5·0 en $0 («Retirar» apagado, «Así llega tu dinero»); S5·<5 por debajo del mínimo (barra de progreso, «Te faltan $X»); S5·→ en camino; S5·! retiro fallido.
 - El mínimo ($10, guardado en la base) y el «te faltan» **los devuelve la API** (CLAUDE.md §11); ningún texto lleva el monto escrito. Los botones rápidos de S5b son la pregunta abierta #1.
+
+### Qué pide cada pantalla a la API (Mi dinero y retiros)
+
+Formas en `packages/shared/src/wallet.ts` y `payouts.ts`, en camelCase. Todo con sesión.
+
+| Pantalla                            | Petición                                                                            |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| S1 tarjeta Billetera / S5 Mi dinero | `GET /v1/me/balance` (`availableCents`, `pendingCents`, `missingCents`, `notice`…)  |
+| S5 «Movimientos»                    | `GET /v1/me/movements?cursor=&limit=`                                               |
+| S5 «en camino»                      | `GET /v1/me/pending-earnings`                                                       |
+| S5a / S6a Tus datos                 | `GET` / `PUT /v1/me/kyc` `{ legalName, documentNumber, city, address }`             |
+| S5a2 / S5b métodos del país         | `GET /v1/me/payout-methods`                                                         |
+| S5a2 / S6b cuentas para cobrar      | `GET /v1/me/payout-accounts` · `POST` `{ method, destination }` + `Idempotency-Key` |
+| S5b «Retirar» → S5c                 | `POST /v1/payouts` `{ payoutAccountId, amountCents }` + `Idempotency-Key`           |
+| S5·→ / S5·! / S6b «Tus retiros»     | `GET /v1/payouts/:id` · `GET /v1/payouts?cursor=&limit=`                            |
 
 ## 5. Perfil, ayuda y notificaciones
 

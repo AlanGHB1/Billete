@@ -12,7 +12,8 @@ import {
 import type { ZodType } from 'zod';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createMoneyTestbed, type MoneyTestbed } from '../src/test-utils/money';
-import { comunicacionDemoEndpoints, type DemoEndpoint } from './demo-endpoints.comunicacion';
+import type { DemoEndpoint } from './demo-endpoints';
+import { comunicacionDemoEndpoints } from './demo-endpoints.comunicacion';
 
 /** Cada ruta de la foto de demo responde 200 para María con la forma que espera la app. */
 function schemaFor(path: string): ZodType {

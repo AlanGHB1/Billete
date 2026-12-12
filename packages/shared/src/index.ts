@@ -10,5 +10,7 @@ export * from './notifications';
 export * from './pagination';
 export * from './payouts';
 export * from './profile';
+export * from './social';
 export * from './states';
+export * from './submissions';
 export * from './wallet';

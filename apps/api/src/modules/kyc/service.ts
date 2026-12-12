@@ -27,13 +27,13 @@ function toResponse(row: repo.KycRow | undefined, deps: MoneyDeps): Kyc {
   return {
     status: row.verifiedAt ? 'verified' : 'pending',
     kyc: {
-      legal_name: row.legalName,
-      document_type: row.documentType,
-      document_number_masked: maskTail(deps.cipher.decrypt(row.documentNumberEnc), 3),
+      legalName: row.legalName,
+      documentType: row.documentType,
+      documentNumberMasked: maskTail(deps.cipher.decrypt(row.documentNumberEnc), 3),
       city: row.city,
-      country_code: row.countryCode,
-      verified_at: row.verifiedAt?.toISOString() ?? null,
-      updated_at: row.updatedAt.toISOString(),
+      countryCode: row.countryCode,
+      verifiedAt: row.verifiedAt?.toISOString() ?? null,
+      updatedAt: row.updatedAt.toISOString(),
     },
   };
 }
@@ -66,19 +66,19 @@ export async function upsertKyc(
   }
 
   const documentType = documentTypeFor(holder.countryCode);
-  const documentNumber = input.document_number.toUpperCase();
+  const documentNumber = input.documentNumber.toUpperCase();
   const result = await deps.kycVerifier.verify({
     userId,
     countryCode: holder.countryCode,
     documentType,
     documentNumber,
-    legalName: input.legal_name,
+    legalName: input.legalName,
   });
   if (result.status === 'rejected') throw new AppError('KYC_REJECTED');
 
   const row = await repo.upsertKyc(db, {
     userId,
-    legalName: input.legal_name,
+    legalName: input.legalName,
     documentType,
     documentNumberEnc: deps.cipher.encrypt(documentNumber),
     city: input.city,

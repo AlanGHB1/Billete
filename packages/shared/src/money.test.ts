@@ -54,7 +54,7 @@ describe('esquemas de dinero', () => {
   });
 
   it('moneySchema solo acepta USD', () => {
-    expect(moneySchema.safeParse({ amount_cents: 1000, currency: 'USD' }).success).toBe(true);
-    expect(moneySchema.safeParse({ amount_cents: 1000, currency: 'VES' }).success).toBe(false);
+    expect(moneySchema.safeParse({ amountCents: 1000, currency: 'USD' }).success).toBe(true);
+    expect(moneySchema.safeParse({ amountCents: 1000, currency: 'VES' }).success).toBe(false);
   });
 });

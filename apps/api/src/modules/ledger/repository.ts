@@ -67,6 +67,25 @@ export async function findSystemAccountId(
   return row?.id;
 }
 
+/** Cuenta `campaign_budget` del trabajo (de ahí sale lo que gana cada persona). */
+export async function findCampaignBudgetAccountId(
+  db: Database,
+  campaignId: string,
+): Promise<string | undefined> {
+  const [row] = await db
+    .select({ id: ledgerAccounts.id })
+    .from(ledgerAccounts)
+    .where(
+      and(
+        eq(ledgerAccounts.ownerType, 'campaign'),
+        eq(ledgerAccounts.ownerId, campaignId),
+        eq(ledgerAccounts.kind, 'campaign_budget'),
+        eq(ledgerAccounts.currency, 'USD'),
+      ),
+    );
+  return row?.id;
+}
+
 /**
  * Bloquea la fila de la cuenta hasta el final de la transacción (`SELECT … FOR UPDATE`). Dos
  * retiros a la vez de la misma persona esperan uno al otro: así no se gasta dos veces el saldo.

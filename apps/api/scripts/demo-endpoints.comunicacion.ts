@@ -1,6 +1,7 @@
 import { campaignMembers, conversations, users, type Database } from '@billete/db';
 import { DEMO_PHONE } from '@billete/db/seeds';
 import { and, asc, eq } from 'drizzle-orm';
+import type { DemoEndpoint } from './demo-endpoints';
 
 /**
  * Rutas GET de Notificaciones, «Escríbenos», chat con el admin y Perfil (fases 8 y 9) que la app
@@ -12,10 +13,6 @@ import { and, asc, eq } from 'drizzle-orm';
  * `?cursor=&limit=` (el límite por defecto es 20): si la app las pide con query, hay que añadirla
  * aquí igual.
  */
-export interface DemoEndpoint {
-  path: string;
-  auth: boolean;
-}
 
 export async function comunicacionDemoEndpoints(db: Database): Promise<DemoEndpoint[]> {
   const [maria] = await db

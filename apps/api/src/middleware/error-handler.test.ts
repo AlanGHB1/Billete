@@ -21,7 +21,7 @@ function setup() {
     .get('/crash', () => {
       throw new Error('detalle interno con datos: +584125550134');
     })
-    .post('/validated', validate('json', z.object({ amount_cents: z.int().positive() })), (c) =>
+    .post('/validated', validate('json', z.object({ amountCents: z.int().positive() })), (c) =>
       c.json(c.req.valid('json')),
     );
   app.onError(errorHandler(logger));
@@ -67,24 +67,24 @@ describe('validate', () => {
     const { app } = setup();
     const res = await app.request('/validated', {
       method: 'POST',
-      body: JSON.stringify({ amount_cents: 1000 }),
+      body: JSON.stringify({ amountCents: 1000 }),
       headers: { 'Content-Type': 'application/json' },
     });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ amount_cents: 1000 });
+    expect(await res.json()).toEqual({ amountCents: 1000 });
   });
 
   it('responde VALIDATION_ERROR nombrando el campo, sin repetir el valor', async () => {
     const { app } = setup();
     const res = await app.request('/validated', {
       method: 'POST',
-      body: JSON.stringify({ amount_cents: 10.5 }),
+      body: JSON.stringify({ amountCents: 10.5 }),
       headers: { 'Content-Type': 'application/json' },
     });
     expect(res.status).toBe(400);
     const error = await errorOf(res);
     expect(error.code).toBe('VALIDATION_ERROR');
-    expect(error.message).toContain('amount_cents');
+    expect(error.message).toContain('amountCents');
     expect(error.message).not.toContain('10.5');
   });
 });

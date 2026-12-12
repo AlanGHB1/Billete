@@ -10,7 +10,11 @@ import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { z } from 'zod';
 import { currentUserId } from '../../lib/account-holder';
-import { readIdempotencyKey, runIdempotent } from '../../lib/idempotency';
+import {
+  IDEMPOTENT_REPLAYED_HEADER,
+  readIdempotencyKey,
+  runIdempotent,
+} from '../../lib/idempotency';
 import { validate } from '../../lib/validate';
 import { requireSession } from '../../middleware/session';
 import type { MoneyDeps } from '../../money-deps';
@@ -48,7 +52,7 @@ export function payoutRoutes(db: Database, deps: MoneyDeps) {
         );
       }
 
-      if (result.replayed) c.header('Idempotent-Replayed', 'true');
+      if (result.replayed) c.header(IDEMPOTENT_REPLAYED_HEADER, 'true');
       return c.json(result.body, result.status as ContentfulStatusCode);
     })
     .get('/', validate('query', paginationQuerySchema), async (c) =>

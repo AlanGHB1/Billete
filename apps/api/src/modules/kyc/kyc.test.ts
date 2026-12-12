@@ -6,8 +6,8 @@ import { createFakeKycVerifier } from '../../providers/kyc';
 import { createMoneyTestbed, errorCode, type MoneyTestbed } from '../../test-utils/money';
 
 const DATA = {
-  legal_name: 'María José González',
-  document_number: 'V-27.418.553',
+  legalName: 'María José González',
+  documentNumber: 'V-27.418.553',
   city: 'Caracas',
   address: 'Av. Francisco de Miranda, Edif. Sol',
 };
@@ -42,11 +42,11 @@ describe('/v1/me/kyc', () => {
     const body = kycSchema.parse(await res.json());
     expect(body.status).toBe('verified');
     expect(body.kyc).toMatchObject({
-      legal_name: 'María José González',
-      document_type: 'cedula',
-      document_number_masked: '•••••553',
+      legalName: 'María José González',
+      documentType: 'cedula',
+      documentNumberMasked: '•••••553',
       city: 'Caracas',
-      country_code: 'VE',
+      countryCode: 'VE',
     });
     // Ni el documento ni la dirección vuelven en claro.
     const raw = JSON.stringify(body);
@@ -70,10 +70,10 @@ describe('/v1/me/kyc', () => {
     await bed.call('PUT', '/v1/me/kyc', { token, body: DATA });
     const res = await bed.call('PUT', '/v1/me/kyc', {
       token,
-      body: { ...DATA, city: 'Valencia', document_number: 'V-12.345.678' },
+      body: { ...DATA, city: 'Valencia', documentNumber: 'V-12.345.678' },
     });
     const body = kycSchema.parse(await res.json());
-    expect(body.kyc).toMatchObject({ city: 'Valencia', document_number_masked: '•••••678' });
+    expect(body.kyc).toMatchObject({ city: 'Valencia', documentNumberMasked: '•••••678' });
     const rows = await bed.db.select().from(userKyc).where(eq(userKyc.userId, userId));
     expect(rows).toHaveLength(1);
   });
@@ -82,7 +82,7 @@ describe('/v1/me/kyc', () => {
     const token = await bed.sessionFor(await bed.createUser());
     const res = await bed.call('PUT', '/v1/me/kyc', {
       token,
-      body: { ...DATA, document_number: '<script>' },
+      body: { ...DATA, documentNumber: '<script>' },
     });
     expect(res.status).toBe(400);
     const body = JSON.stringify(await res.json());
@@ -113,7 +113,7 @@ describe('/v1/me/kyc', () => {
       const res = await bed.call('PUT', '/v1/me/kyc', { token, body: DATA });
       const body = kycSchema.parse(await res.json());
       expect(body.status).toBe('pending');
-      expect(body.kyc?.verified_at).toBeNull();
+      expect(body.kyc?.verifiedAt).toBeNull();
     } finally {
       bed.deps.kycVerifier = original;
     }

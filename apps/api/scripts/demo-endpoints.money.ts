@@ -1,3 +1,5 @@
+import type { DemoEndpoint } from './demo-endpoints';
+
 /**
  * Rutas GET de «Mi dinero» y retiros que la app necesita en **modo demo** (sin API). El script
  * de la foto (`demo:snapshot`) las pide con la sesión de María sobre el seed demo y guarda cada
@@ -14,4 +16,4 @@ export const moneyDemoEndpoints = [
   { path: '/v1/me/payout-methods', auth: true },
   { path: '/v1/me/payout-accounts', auth: true },
   { path: '/v1/payouts', auth: true },
-] as const;
+] as const satisfies readonly DemoEndpoint[];

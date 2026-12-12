@@ -250,3 +250,64 @@ export const nextStepResponseSchema = z.discriminatedUnion('step', [
   }),
 ]);
 export type NextStepResponse = z.infer<typeof nextStepResponseSchema>;
+
+/** Un paso de «Cómo hacer tu video» (S4): «1 · Elige una jugada · Mira el stream y…». */
+export const jobStepSchema = z.object({
+  id: idSchema,
+  title: z.string(),
+  body: z.string(),
+});
+export type JobStep = z.infer<typeof jobStepSchema>;
+
+/**
+ * `GET /v1/me/campaigns/:id`: «Mi trabajo» (S4 y S4·fin). Solo si la persona tomó el trabajo.
+ * «Tus videos» va aparte, paginado: `GET /v1/me/submissions?campaignId=`.
+ */
+export const myWorkSchema = z.object({
+  job: z.object({
+    id: idSchema,
+    title: z.string(),
+    brandName: z.string(),
+    category: campaignCategorySchema,
+    imageUrl: z.string().nullable(),
+    status: jobStatusSchema,
+    endsAt: isoDateTimeSchema,
+    pay: jobPaySchema,
+    requiredHashtag: z.string(),
+    requiredMention: z.string().nullable(),
+    viewWindowDays: z.int().positive(),
+  }),
+  joinedAt: isoDateTimeSchema,
+  /** «Ganaste en este trabajo $18.60 · con 3 videos». */
+  earnings: z.object({
+    /** Lo que ya pasó a «Tu dinero» por los videos de este trabajo. */
+    earnedCents: z.int(),
+    /** Lo que sigue «en camino». */
+    pendingCents: z.int(),
+    /** Videos aceptados: contando vistas, por pagar o pagados. */
+    acceptedVideos: z.int().nonnegative(),
+    totalVideos: z.int().nonnegative(),
+    currency: currencySchema,
+  }),
+  /** «Subir mi video». `false` si el trabajo terminó (S4·fin «Ya no se pueden subir videos»). */
+  canSubmit: z.boolean(),
+  /** S4·fin: «Tu video sigue contando vistas hasta el 19 de octubre». `null` si no cuenta ninguno. */
+  countingUntil: isoDateTimeSchema.nullable(),
+  /** Tiene alguna red conectada. Si no, «Subir mi video» abre antes S4b «Conecta tus redes». */
+  socialConnected: z.boolean(),
+  /** Las reglas: el checklist de S4a sale de aquí (todas, en este orden). */
+  rules: z.array(jobRuleSchema),
+  /** «Cómo hacer tu video»: los pasos, en orden. */
+  steps: z.array(jobStepSchema),
+  /** «Mira cómo se hace · 1 min» (S4f). `null` si el trabajo no tiene video explicativo. */
+  explainerVideo: z
+    .object({
+      title: z.string(),
+      url: z.string(),
+      durationSeconds: z.int().nonnegative().nullable(),
+    })
+    .nullable(),
+  /** «¿Dudas? Escríbele al admin · Carlos lleva esta campaña» (S4g). `null` si no hay admin. */
+  admin: z.object({ name: z.string() }).nullable(),
+});
+export type MyWork = z.infer<typeof myWorkSchema>;

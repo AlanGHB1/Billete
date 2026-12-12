@@ -9,13 +9,16 @@ import { pino } from 'pino';
 import { createApp } from '../app';
 import { createDevMoneyDeps, type MoneyDeps } from '../money-deps';
 import { postTransaction } from '../modules/ledger/service';
+import type { PublishDeps } from '../publish-deps';
 import { createFakePayoutProvider, type FakeOutcome } from '../providers/payouts';
 
 /**
  * Banco de pruebas de los módulos de dinero: PGlite con migraciones + seed base y demo, la API
  * completa con proveedores falsos (sin red) y sesiones creadas directo en la base.
  */
-export async function createMoneyTestbed(options: { now?: () => Date } = {}) {
+export async function createMoneyTestbed(
+  options: { now?: () => Date; publish?: PublishDeps } = {},
+) {
   const t = await createTestDb();
   await seedBase(t.db);
   await seedDemo(t.db);
@@ -38,7 +41,13 @@ export async function createMoneyTestbed(options: { now?: () => Date } = {}) {
     },
     ...(options.now ? { now: options.now } : {}),
   });
-  const app = createApp({ logger: pino({ level: 'silent' }), db: t.db, auth, money: deps });
+  const app = createApp({
+    logger: pino({ level: 'silent' }),
+    db: t.db,
+    auth,
+    money: deps,
+    publish: options.publish,
+  });
 
   /** Abre una sesión como la de Better Auth y devuelve el token del `Authorization: Bearer`. */
   async function sessionFor(userId: string): Promise<string> {

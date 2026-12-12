@@ -16,6 +16,7 @@ describe('loadEnv', () => {
       LOG_LEVEL: 'info',
       OTP_PROVIDER: 'console',
       PAYOUT_PROVIDER: 'fake',
+      SOCIAL_PROVIDER: 'fake',
     });
   });
 
@@ -52,5 +53,9 @@ describe('loadEnv', () => {
 
   it('en producción no arranca con los proveedores de pago falsos', () => {
     expect(() => loadEnv(PRODUCTION)).toThrow(/PAYOUT_PROVIDER/);
+  });
+
+  it('en producción no arranca con las redes sociales falsas', () => {
+    expect(() => loadEnv(PRODUCTION)).toThrow(/SOCIAL_PROVIDER/);
   });
 });
