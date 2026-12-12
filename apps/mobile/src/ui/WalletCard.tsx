@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { MoneyText } from './MoneyText';
 import { PastelGradient } from './PastelGradient';
+import { Skeleton } from './Skeleton';
 import { Text } from './Text';
 
 export interface WalletCardProps {
@@ -10,8 +11,11 @@ export interface WalletCardProps {
   brand?: string;
   /** Etiqueta sobre el monto: «Tu dinero». */
   label: string;
-  /** Saldo disponible en centavos, tal como lo devuelve la API. */
-  amountCents: number;
+  /**
+   * Saldo disponible en centavos, tal como lo devuelve la API. Sin él (cargando o sin datos) se
+   * muestra un bloque gris en su sitio: nunca un monto inventado.
+   */
+  amountCents?: number;
   /** Debajo del monto: fichas («+$4.20 esta semana», «$10.20 en camino»). */
   children?: ReactNode;
 }
@@ -39,7 +43,11 @@ export function WalletCard({ title, brand, label, amountCents, children }: Walle
           <Text variant="footnote" tone="secondary">
             {label}
           </Text>
-          <MoneyText cents={amountCents} variant="display" />
+          {amountCents === undefined ? (
+            <Skeleton className="my-2 h-10 w-40 rounded-field" />
+          ) : (
+            <MoneyText cents={amountCents} variant="display" />
+          )}
         </View>
         {children ? <View className="flex-row flex-wrap gap-2">{children}</View> : null}
       </View>

@@ -1,0 +1,191 @@
+{
+  "tabs": {
+    "home": "Inicio",
+    "jobs": "Trabajos",
+    "money": "Mi dinero",
+    "help": "Ayuda"
+  },
+  "state": {
+    "loadingJobs": "Cargando trabajos…",
+    "loadingJob": "Cargando el trabajo…",
+    "errorTitle": "No pudimos cargar esto",
+    "retry": "Reintentar"
+  },
+  "categories": {
+    "all": "Todos",
+    "clip": "Recortar videos",
+    "edit": "Editar videos",
+    "fan_page": "Página de fans",
+    "on_camera": "Salir en cámara"
+  },
+  "pay": {
+    "per_1k_views": "Gana {{amount}} por cada 1.000 vistas",
+    "per_video": "Gana {{amount}} por cada video"
+  },
+  "payShort": {
+    "per_1k_views": "{{amount}} por cada 1.000 vistas",
+    "per_video": "{{amount}} por cada video"
+  },
+  "card": {
+    "private": "Privada · por invitación",
+    "privateShort": "Privada",
+    "endsIn_one": "Termina en {{count}} día",
+    "endsIn_other": "Termina en {{count}} días",
+    "endsToday": "Termina hoy",
+    "slotsLeft_one": "Queda {{count}} lugar",
+    "slotsLeft_other": "Quedan {{count}} lugares",
+    "full": "Se llenó · sin lugares por ahora",
+    "ended": "Terminó",
+    "joined": "Estás dentro",
+    "accessPending": "Pediste acceso · te avisamos",
+    "want": "Quiero este",
+    "details": "Ver detalles",
+    "requestAccess": "Pedir acceso",
+    "goToMyJob": "Ir a mi trabajo",
+    "ctaA11y": "{{cta}}: {{title}}"
+  },
+  "locked": {
+    "title": "Campaña privada",
+    "body": "Inicia sesión para ver de qué se trata y cuánto paga.",
+    "cta": "Inicia sesión para verla"
+  },
+  "list": {
+    "title": "Trabajos",
+    "subtitle": "Elige uno y gana dinero con tus videos.",
+    "filters": "Tipo de trabajo",
+    "emptyTitle": "No hay trabajos aquí por ahora",
+    "emptyBody": "Prueba con otro tipo de trabajo o vuelve más tarde: salen trabajos nuevos seguido.",
+    "emptyAll": "Ver todos los trabajos",
+    "more": "Ver más trabajos",
+    "loadingMore": "Cargando más trabajos…"
+  },
+  "guest": {
+    "subtitle": "Mira los trabajos. Para tomar uno, crea tu cuenta."
+  },
+  "home": {
+    "greeting": "Hola",
+    "notifications": "Notificaciones",
+    "profile": "Tu perfil",
+    "wallet": {
+      "title": "Tu Billetera",
+      "label": "Tu dinero",
+      "thisWeek": "{{amount}} esta semana",
+      "onTheWay": "{{amount}} en camino",
+      "first": "Tu primer dinero llega con tu primer video",
+      "error": "No pudimos cargar tu saldo.",
+      "loading": "Cargando tu saldo…"
+    },
+    "nextStep": {
+      "title": "Tu siguiente paso",
+      "loading": "Cargando tu siguiente paso…",
+      "steps": {
+        "choose": "Elige",
+        "publish": "Publica",
+        "collect": "Cobra"
+      },
+      "stepA11y": "Paso {{number}} de 3, {{label}}: {{state}}",
+      "stepState": {
+        "done": "hecho",
+        "current": "ahora",
+        "next": "después"
+      },
+      "choose": {
+        "title": "Elige tu primer trabajo",
+        "body": "Mira los trabajos y quédate con uno que te guste.",
+        "cta": "Ver trabajos"
+      },
+      "publish": {
+        "title": "Sube tu video",
+        "body": "Ya estás en «{{title}}». Publica tu video y pega el link aquí.",
+        "cta": "Subir mi video"
+      }
+    },
+    "myJobs": {
+      "title": "Tus trabajos",
+      "loading": "Cargando tus trabajos…",
+      "videos_one": "{{count}} video",
+      "videos_other": "{{count}} videos",
+      "noVideos": "Sin videos todavía",
+      "ended": "Terminó",
+      "earned": "ganaste ",
+      "emptyTitle": "Todavía no tienes trabajos",
+      "emptyBody": "Cuando elijas uno, aparece aquí con tus videos y lo que ganas.",
+      "emptyCta": "Ver trabajos",
+      "more": "Buscar más trabajos"
+    }
+  },
+  "detail": {
+    "section": "{{number}}. {{title}}",
+    "payTitle": "Cuánto te pagan",
+    "rulesTitle": "Las reglas",
+    "ifReaches": "Si tu video llega a…",
+    "youEarn": "…ganas",
+    "viewsOption": "{{views}} vistas",
+    "window_one": "Contamos las vistas de cada video durante {{count}} día.",
+    "window_other": "Contamos las vistas de cada video durante {{count}} días.",
+    "ruleDo": "Sí",
+    "ruleDont": "No",
+    "join": "Quiero este trabajo",
+    "goToMyJob": "Ir a mi trabajo",
+    "joinedTitle": "Estás dentro",
+    "joinedBody": "Sube tu video desde «Mi trabajo».",
+    "otherJobs": "Ver otros trabajos",
+    "full": {
+      "title": "Este trabajo se llenó",
+      "body": "Ya no hay lugares por ahora. A veces se abren más: te podemos avisar.",
+      "alertOn": "Avísame si se abren lugares",
+      "alertSet": "Listo: te avisamos si se abre un lugar.",
+      "alertOff": "Ya no quiero el aviso"
+    },
+    "ended": {
+      "title": "Este trabajo terminó",
+      "body": "Ya no se puede tomar. Mira otros trabajos."
+    },
+    "private": {
+      "noneTitle": "Esta campaña es privada",
+      "noneBody": "La marca elige quién participa. Pide acceso para ver de qué se trata.",
+      "pendingTitle": "Pediste acceso",
+      "pendingBody": "La marca va a ver tu perfil. Te avisamos cuando decida.",
+      "rejectedTitle": "La marca no te eligió esta vez",
+      "rejectedBody": "Si te dan un código de invitación, puedes entrar con él.",
+      "requestAccess": "Pedir acceso",
+      "haveCode": "Tengo un código"
+    },
+    "notFoundTitle": "No encontramos este trabajo",
+    "notFoundBody": "Puede que ya no esté disponible."
+  },
+  "access": {
+    "sheetTitle": "Campaña privada",
+    "title": "Pide acceso",
+    "body": "En esta campaña la marca elige quién participa. Pide acceso y te avisamos.",
+    "requirements": "Lo que piden",
+    "requirementsMet": "Lo que piden · ya lo cumples",
+    "socialConnected": "Tener tu TikTok o Instagram conectado",
+    "minFollowers": "Tener {{count}} seguidores o más",
+    "reqMet": "ya lo cumples",
+    "reqNotMet": "todavía no",
+    "codeLabel": "¿Te dieron un código de invitación? (opcional)",
+    "codePlaceholder": "Escríbelo aquí",
+    "codeHint": "Con código entras al momento, sin esperar.",
+    "codeFormat": "Revisa el código: solo letras, números y guiones, de 4 a 32.",
+    "rejectedNote": "La marca no te eligió esta vez. Puedes entrar con un código de invitación.",
+    "submit": "Pedir acceso",
+    "sent": {
+      "title": "¡Pedido enviado!",
+      "body": "{{brand}} va a ver tu perfil. Te avisamos cuando decida.",
+      "note": "Mientras tanto, puedes hacer otros trabajos.",
+      "cta": "Ver otros trabajos"
+    },
+    "approved": {
+      "title": "¡Ya tienes acceso!",
+      "body": "Con tu código ya puedes entrar a «{{title}}».",
+      "cta": "Ver el trabajo"
+    }
+  },
+  "wip": {
+    "myJob": "Mi trabajo",
+    "notifications": "Notificaciones",
+    "money": "Mi dinero",
+    "help": "Ayuda"
+  }
+}

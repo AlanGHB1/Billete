@@ -37,6 +37,21 @@ describe('modo demo (sin EXPO_PUBLIC_API_URL)', () => {
     await expect(apiRequest('/v1/algo', { method: 'POST' })).rejects.toBeInstanceOf(ApiError);
   });
 
+  it('la foto tiene lo que piden Inicio, Trabajos, Mi dinero y Perfil', () => {
+    const withSession = [
+      '/v1/campaigns?limit=20',
+      '/v1/campaigns?category=clip&limit=20',
+      '/v1/me/campaigns?limit=20',
+      '/v1/me/next-step',
+      '/v1/me/balance',
+      '/v1/me/movements',
+      '/v1/me/notifications',
+      '/v1/me',
+    ];
+    for (const path of withSession) expect(readDemo(path, { guest: false })).toBeDefined();
+    expect(readDemo('/v1/campaigns?limit=20', { guest: true })).toBeDefined();
+  });
+
   it('las claves de la foto distinguen invitado y sesión', () => {
     expect(demoKey('/v1/campaigns', { guest: true })).toBe('GUEST GET /v1/campaigns');
     expect(demoKey('/v1/campaigns', { guest: false })).toBe('GET /v1/campaigns');

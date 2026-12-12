@@ -5,7 +5,7 @@ import { renderRouter, screen } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 import { ROOT_INITIAL_ROUTE } from '../../../lib/navigation';
 import { TestProviders } from '../../../test-utils';
-import { GuestBrowseScreen } from './GuestBrowseScreen';
+import { GuestJobsScreen } from '../../trabajos';
 import { WelcomeScreen } from './WelcomeScreen';
 
 // La raíz como en app/_layout.tsx (sin los estilos globales, que Jest no carga).
@@ -15,7 +15,7 @@ const ROUTES = {
     unstable_settings: { anchor: ROOT_INITIAL_ROUTE },
   },
   '(onboarding)/index': WelcomeScreen,
-  '(guest)/mirar': GuestBrowseScreen,
+  '(guest)/mirar': GuestJobsScreen,
 };
 
 function renderApp(initialUrl: string) {

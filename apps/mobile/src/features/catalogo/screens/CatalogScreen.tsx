@@ -7,14 +7,22 @@ import { useTheme } from '../../../theme';
 import {
   Bubble,
   Button,
+  ChatBubble,
   Chip,
+  Grid,
+  Home,
   ListRow,
   MoneyText,
   Screen,
   Section,
+  Skeleton,
+  SkeletonGroup,
   StatusPill,
+  TabBar,
   Text,
+  Wallet,
   WalletCard,
+  type TabBarItem,
 } from '../../../ui';
 import { FormSample } from './FormSample';
 
@@ -31,6 +39,17 @@ export function CatalogScreen() {
   const { t: tc } = useTranslation('common');
   const { preference, setPreference, palette } = useTheme();
   const [filter, setFilter] = useState<Filter>('filterAll');
+  const [tab, setTab] = useState('home');
+  const tabs: TabBarItem[] = [
+    { key: 'home', label: t('sample.tabHome'), icon: (color) => <Home color={color} /> },
+    { key: 'jobs', label: t('sample.tabJobs'), icon: (color) => <Grid color={color} /> },
+    { key: 'money', label: t('sample.tabMoney'), icon: (color) => <Wallet color={color} /> },
+  ];
+  const helpTab: TabBarItem = {
+    key: 'help',
+    label: t('sample.tabHelp'),
+    icon: (color) => <ChatBubble color={color} />,
+  };
   const [loading, setLoading] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -145,6 +164,22 @@ export function CatalogScreen() {
             />
           ))}
         </View>
+      </Section>
+
+      <Section title={t('tabsTitle')}>
+        <View className="-mx-4">
+          <TabBar items={tabs} aside={helpTab} activeKey={tab} onSelect={setTab} />
+        </View>
+      </Section>
+
+      <Section title={t('skeletonTitle')}>
+        <Bubble padded>
+          <SkeletonGroup label={t('sample.loading')}>
+            <Skeleton className="h-14 w-14 rounded-tile" />
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="w-1/2" />
+          </SkeletonGroup>
+        </Bubble>
       </Section>
 
       <Section title={t('typographyTitle')}>

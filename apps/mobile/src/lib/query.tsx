@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from './api';
 import { useSession } from './session';
 
@@ -34,8 +34,14 @@ export function DataProvider({ children, client }: { children: ReactNode; client
     void hydrate();
   }, [hydrate]);
 
+  // Solo cuando la sesión cambia, no al montar. `resetQueries` borra lo que había y vuelve a pedir
+  // lo que está en pantalla, ya con la sesión nueva; `clear()` cancelaba en silencio las peticiones
+  // en curso y las pantallas se quedaban «cargando» para siempre.
+  const previousStatus = useRef(status);
   useEffect(() => {
-    queryClient.clear();
+    if (previousStatus.current === status) return;
+    previousStatus.current = status;
+    void queryClient.resetQueries();
   }, [queryClient, status]);
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;

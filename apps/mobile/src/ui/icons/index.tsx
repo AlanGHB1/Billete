@@ -14,7 +14,7 @@ export interface IconProps {
  * Iconos SVG de trazo, en una caja de 24 × 24 (CLAUDE.md §5: iconos SVG, sin emojis).
  * Son decorativos: quien los usa pone el texto o el `accessibilityLabel`.
  */
-function StrokeIcon({
+export function StrokeIcon({
   size = 24,
   color = 'text',
   children,
@@ -34,7 +34,11 @@ function StrokeIcon({
   );
 }
 
-const STROKE = { strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+export const STROKE = {
+  strokeWidth: 2.2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
 
 /** «‹» del botón Atrás. */
 export function ArrowLeft(props: IconProps) {
