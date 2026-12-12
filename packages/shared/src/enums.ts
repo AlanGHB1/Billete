@@ -140,8 +140,12 @@ export type LedgerTransactionType = z.infer<typeof ledgerTransactionTypeSchema>;
 
 // ── Comunicación ────────────────────────────────────────────────────────────
 
-/** Los cuatro interruptores de S6g. */
-export const NOTIFICATION_CATEGORIES = ['money', 'videos', 'new_jobs', 'news'] as const;
+/**
+ * De qué trata cada notificación. Las cuatro primeras son los interruptores de S6g;
+ * `replies` (respuestas del equipo, del admin de un trabajo o de una marca a lo que pediste)
+ * no tiene interruptor: siempre se avisa, porque la persona está esperando esa respuesta.
+ */
+export const NOTIFICATION_CATEGORIES = ['money', 'videos', 'new_jobs', 'news', 'replies'] as const;
 export const notificationCategorySchema = z.enum(NOTIFICATION_CATEGORIES);
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
 
