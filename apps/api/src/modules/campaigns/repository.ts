@@ -1,5 +1,6 @@
 import {
   campaignAccessRequests,
+  campaignAssets,
   campaignInviteCodes,
   campaignMembers,
   campaignRules,
@@ -11,7 +12,9 @@ import {
   ledgerTransactions,
   rateLimits,
   socialAccounts,
+  staffRoles,
   submissions,
+  users,
   type Database,
   type Transaction,
 } from '@billete/db';
@@ -404,4 +407,64 @@ export function earningsByCampaign(db: Db, userId: string, campaignIds: string[]
       ),
     )
     .groupBy(submissions.campaignId, ledgerAccounts.kind);
+}
+
+// ── Mi trabajo (S4) ─────────────────────────────────────────────────────────
+
+/** «Cómo hacer tu video»: los pasos en orden. */
+export function listSteps(db: Db, campaignId: string) {
+  return db
+    .select({ id: campaignSteps.id, title: campaignSteps.title, body: campaignSteps.body })
+    .from(campaignSteps)
+    .where(eq(campaignSteps.campaignId, campaignId))
+    .orderBy(asc(campaignSteps.sortOrder));
+}
+
+/** El primer video explicativo del trabajo (S4f), si tiene. */
+export async function findExplainer(db: Db, campaignId: string) {
+  const [row] = await db
+    .select({
+      title: campaignAssets.title,
+      storagePath: campaignAssets.storagePath,
+      externalUrl: campaignAssets.externalUrl,
+      durationSeconds: campaignAssets.durationSeconds,
+    })
+    .from(campaignAssets)
+    .where(
+      and(eq(campaignAssets.campaignId, campaignId), eq(campaignAssets.kind, 'explainer_video')),
+    )
+    .orderBy(asc(campaignAssets.sortOrder), asc(campaignAssets.id))
+    .limit(1);
+  return row;
+}
+
+/** Quien lleva el trabajo (rol `campaign_admin` de ese trabajo): «Carlos lleva esta campaña». */
+export async function findCampaignAdmin(db: Db, campaignId: string) {
+  const [row] = await db
+    .select({ name: users.name, firstName: users.firstName })
+    .from(staffRoles)
+    .innerJoin(users, eq(users.id, staffRoles.userId))
+    .where(and(eq(staffRoles.campaignId, campaignId), eq(staffRoles.role, 'campaign_admin')))
+    .orderBy(asc(staffRoles.id))
+    .limit(1);
+  return row;
+}
+
+/** Hasta cuándo sigue contando vistas el último de sus videos que cuenta (S4·fin). */
+export async function countingUntil(db: Db, userId: string, campaignId: string) {
+  const [row] = await db
+    .select({
+      until: sql<Date | null>`max(${submissions.countingEndsAt})`.mapWith(
+        submissions.countingEndsAt,
+      ),
+    })
+    .from(submissions)
+    .where(
+      and(
+        eq(submissions.userId, userId),
+        eq(submissions.campaignId, campaignId),
+        eq(submissions.status, 'counting'),
+      ),
+    );
+  return row?.until ?? null;
 }

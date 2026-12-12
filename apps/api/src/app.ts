@@ -17,8 +17,11 @@ import { healthRoutes } from './modules/health/routes';
 import { kycRoutes } from './modules/kyc/routes';
 import { payoutAccountRoutes } from './modules/payout-accounts/routes';
 import { payoutRoutes, payoutWebhookRoutes } from './modules/payouts/routes';
+import { socialRoutes } from './modules/social/routes';
+import { meSubmissionRoutes, submissionRoutes } from './modules/submissions/routes';
 import { walletRoutes } from './modules/wallet/routes';
 import { createDevMoneyDeps, type MoneyDeps } from './money-deps';
+import { createDevPublishDeps, type PublishDeps } from './publish-deps';
 import type { AppEnv } from './types';
 
 /** Tamaño máximo de un cuerpo JSON. Los archivos van directo a Storage con URL firmada. */
@@ -36,6 +39,11 @@ export interface AppDeps {
    */
   money?: MoneyDeps;
   /**
+   * Redes sociales y cifrado de los módulos de Publicar. Si faltan, redes falsas sin red y el
+   * mismo cifrado que el dinero.
+   */
+  publish?: PublishDeps;
+  /**
    * Reloj de la API. Por defecto, la hora real. La foto de demo y algunos tests lo fijan para que
    * las respuestas («Termina en 6 días», «esta semana») no dependan del día en que se generan.
    */
@@ -46,7 +54,7 @@ export interface AppDeps {
  * Arma la app de Hono: middlewares globales y módulos. Sin efectos al importarla (no escucha
  * ningún puerto): `index.ts` la sirve y los tests la llaman con `app.request()`.
  */
-export function createApp({ logger, db, auth, money, now = () => new Date() }: AppDeps) {
+export function createApp({ logger, db, auth, money, publish, now = () => new Date() }: AppDeps) {
   // Rutas públicas de la API (CLAUDE.md §11). Cada fase monta aquí sus módulos:
   // .route('/campaigns', campaignRoutes), .route('/me', meRoutes)…
   const v1 = new Hono<AppEnv>();
@@ -64,6 +72,12 @@ export function createApp({ logger, db, auth, money, now = () => new Date() }: A
     v1.route('/me', payoutAccountRoutes(db, moneyDeps));
     v1.route('/payouts', payoutRoutes(db, moneyDeps));
     v1.route('/webhooks', payoutWebhookRoutes(db, moneyDeps));
+
+    // Publicar (fase 4): redes conectadas, videos y apelaciones.
+    const publishDeps = publish ?? createDevPublishDeps({ cipher: moneyDeps.cipher, now });
+    v1.route('/me/social-accounts', socialRoutes(db, publishDeps));
+    v1.route('/me', meSubmissionRoutes(db));
+    v1.route('/submissions', submissionRoutes(db, publishDeps));
   }
 
   const app = new Hono<AppEnv>()

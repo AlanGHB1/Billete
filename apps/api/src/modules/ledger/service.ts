@@ -80,7 +80,15 @@ export async function systemAccountId(db: Database, kind: repo.SystemAccountKind
   return id;
 }
 
-/** Saldos de la persona en centavos. Si todavía no tiene cuentas, todo es 0. */
+/** Cuenta del presupuesto del trabajo. Sin ella no se puede pagar nada de ese trabajo. */
+export async function campaignBudgetAccountId(db: Database, campaignId: string): Promise<string> {
+  const id = await repo.findCampaignBudgetAccountId(db, campaignId);
+  if (!id) throw new Error('ledger: el trabajo no tiene cuenta de presupuesto');
+  return id;
+}
+
+/** Saldos de la persona en centavos.
+ Si todavía no tiene cuentas, todo es 0. */
 export async function userBalances(
   db: Database,
   userId: string,

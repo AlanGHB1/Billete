@@ -238,6 +238,9 @@ const DEMO_SUBMISSIONS = [
     status: 'rejected',
     createdAgo: 6 * DAY,
     rejectionReason: 'copyright_music',
+    // Texto de S4·✕ en el mapa.
+    rejectionNote:
+      'La canción que suena desde el segundo 0:12 tiene dueño. TikTok puede silenciar el video y la marca no puede pagarlo.',
   },
   {
     key: 'v6',
@@ -268,6 +271,7 @@ const DEMO_SUBMISSIONS = [
   earningsCents?: number;
   releasedAgo?: number;
   rejectionReason?: 'copyright_music';
+  rejectionNote?: string;
 }[];
 
 function first<T>(rows: T[], what: string): T {
@@ -536,6 +540,7 @@ export async function seedDemo(db: Database, now = new Date()): Promise<{ skippe
             checklistConfirmed: checklists[seed.campaign],
             status: seed.status,
             rejectionReasonCode: 'rejectionReason' in seed ? seed.rejectionReason : null,
+            rejectionNote: 'rejectionNote' in seed ? seed.rejectionNote : null,
             reviewedBy: seed.status === 'in_review' ? null : reviewer.id,
             reviewedAt: seed.status === 'in_review' ? null : new Date(createdAt.getTime() + HOUR),
             countingStartedAt,

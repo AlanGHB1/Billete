@@ -7,6 +7,7 @@ import { DEV_AUTH_SECRET, loadEnv } from './env';
 import { createCipher, DEV_ENCRYPTION_KEY } from './lib/crypto';
 import { createLogger } from './lib/logger';
 import { createDevMoneyDeps } from './money-deps';
+import { createDevPublishDeps } from './publish-deps';
 
 const env = loadEnv();
 const logger = createLogger(env);
@@ -43,7 +44,9 @@ const auth = createAuth({
 const money = createDevMoneyDeps({
   cipher: createCipher(env.ENCRYPTION_KEY ?? DEV_ENCRYPTION_KEY),
 });
-const app = createApp({ logger, db: database.db, auth, money });
+// Redes: solo existen las falsas hasta que TikTok apruebe la app; producción no arranca con ellas.
+const publish = createDevPublishDeps({ cipher: money.cipher });
+const app = createApp({ logger, db: database.db, auth, money, publish });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   logger.info({ port: info.port }, `API lista en http://localhost:${info.port}`);

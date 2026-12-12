@@ -14,6 +14,7 @@ import {
   type JobSummary,
   type JobViewer,
   type MyJobListResponse,
+  type MyWork,
   type NextStepResponse,
   type SlotAlertResponse,
 } from '@billete/shared';
@@ -433,4 +434,74 @@ export async function disableSlotAlert(
   if (!campaign) throw new AppError('NOT_FOUND', 'Trabajo no encontrado');
   await repo.deleteSlotAlert(db, campaign.id, input.userId);
   return { campaignId: campaign.id, slotAlert: false };
+}
+
+// ── Mi trabajo (S4) ─────────────────────────────────────────────────────────
+
+/**
+ * «Mi trabajo» (S4 y S4·fin): lo ganado en ese trabajo, si todavía se puede subir, reglas, pasos,
+ * video explicativo y quién lo lleva. Solo para quien lo tomó (`CAMPAIGN_NOT_JOINED`).
+ * «Tus videos» va aparte y paginado (`GET /v1/me/submissions?campaignId=`).
+ */
+export async function getMyWork(
+  db: Database,
+  input: { userId: string; campaignId: string },
+  now: Date,
+): Promise<MyWork> {
+  const campaign = await repo.findCampaign(db, input.campaignId, now);
+  if (!campaign) throw new AppError('NOT_FOUND', 'Trabajo no encontrado');
+  const member = await repo.findMember(db, campaign.id, input.userId);
+  if (member?.status !== 'active') throw new AppError('CAMPAIGN_NOT_JOINED');
+
+  const [rules, steps, explainer, admin, counts, earnings, until, social] = await Promise.all([
+    repo.listRules(db, campaign.id),
+    repo.listSteps(db, campaign.id),
+    repo.findExplainer(db, campaign.id),
+    repo.findCampaignAdmin(db, campaign.id),
+    repo.submissionCounts(db, input.userId, [campaign.id]),
+    repo.earningsByCampaign(db, input.userId, [campaign.id]),
+    repo.countingUntil(db, input.userId, campaign.id),
+    repo.socialSummary(db, input.userId),
+  ]);
+  const cents = (kind: 'available' | 'pending') =>
+    earnings.find((row) => row.kind === kind)?.totalCents ?? 0;
+  const status = jobStatus(campaign, now);
+
+  return {
+    job: {
+      id: campaign.id,
+      title: campaign.title,
+      brandName: campaign.brandName,
+      category: campaign.category,
+      imageUrl: campaign.imageUrl,
+      status,
+      endsAt: campaign.endsAt.toISOString(),
+      pay: { model: campaign.payModel, rateCents: campaign.rateCents, currency: campaign.currency },
+      requiredHashtag: campaign.requiredHashtag,
+      requiredMention: campaign.requiredMention,
+      viewWindowDays: campaign.viewWindowDays,
+    },
+    joinedAt: member.joinedAt.toISOString(),
+    earnings: {
+      earnedCents: cents('available'),
+      pendingCents: cents('pending'),
+      acceptedVideos: counts[0]?.accepted ?? 0,
+      totalVideos: counts[0]?.total ?? 0,
+      currency: campaign.currency,
+    },
+    canSubmit: status !== 'ended',
+    countingUntil: until?.toISOString() ?? null,
+    socialConnected: social.connected,
+    rules,
+    steps,
+    // Los videos guardados en Storage necesitan URL firmada (pendiente): solo enlaces externos.
+    explainerVideo: explainer?.externalUrl
+      ? {
+          title: explainer.title,
+          url: explainer.externalUrl,
+          durationSeconds: explainer.durationSeconds,
+        }
+      : null,
+    admin: admin ? { name: admin.firstName ?? admin.name } : null,
+  };
 }

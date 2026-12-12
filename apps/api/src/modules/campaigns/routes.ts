@@ -107,6 +107,7 @@ export function campaignRoutes(db: Database, now: () => Date = () => new Date())
  * Lo de la persona en Inicio (S1), montado en `/v1/me` (sesión obligatoria):
  *
  * - `GET /campaigns`   «Tus trabajos» (`?cursor=&limit=`)
+ * - `GET /campaigns/:id`  «Mi trabajo» (S4 y S4·fin), solo si lo tomó
  * - `GET /next-step`   «Tu siguiente paso»
  */
 export function meCampaignRoutes(db: Database, now: () => Date = () => new Date()) {
@@ -116,6 +117,15 @@ export function meCampaignRoutes(db: Database, now: () => Date = () => new Date(
       const body = await service.listMyJobs(
         db,
         { userId: sessionUserId(c.get('user')), ...query },
+        now(),
+      );
+      return c.json(body);
+    })
+    .get('/campaigns/:id', requireSession, validate('param', idParamSchema), async (c) => {
+      const { id } = c.req.valid('param');
+      const body = await service.getMyWork(
+        db,
+        { userId: sessionUserId(c.get('user')), campaignId: id },
         now(),
       );
       return c.json(body);
