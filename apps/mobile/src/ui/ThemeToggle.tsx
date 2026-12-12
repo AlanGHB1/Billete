@@ -7,7 +7,9 @@ import { Moon, Sun } from './icons';
  * Botón pequeño para cambiar entre claro y oscuro (Diego, 11/12: solo esos dos). El icono dice el
  * modo que se ve: sol = claro, luna = oscuro. Al abrir, la app empieza como el teléfono (Alan).
  *
- * Provisional: el sitio definitivo es Perfil › Ajustes (S6), que además lo guardará.
+ * Lo elegido se guarda en el teléfono (igual que en Perfil › Tema). Se queda en la Bienvenida
+ * mientras Diego quiera ver los dos modos sin entrar (decisiones.md, 2026-12-12); el sitio
+ * definitivo, con «Como el teléfono», es Perfil › Tema.
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const { t } = useTranslation('common');

@@ -1,0 +1,62 @@
+{
+  "help": {
+    "title": "Ayuda",
+    "subtitle": "Te enseñamos paso a paso.",
+    "faqTitle": "Preguntas frecuentes",
+    "faqSubtitle": "Cada respuesta es un recorrido: te mostramos en la app dónde tocar.",
+    "steps": "Recorrido · {{count}} pasos",
+    "tour": "Ver el recorrido paso a paso",
+    "expandHint": "Toca para ver la respuesta.",
+    "howItWorksTitle": "Así funciona Billete",
+    "howItWorksBody": "Los 3 pasos: elige, publica y cobra",
+    "contactTitle": "¿No encuentras tu respuesta?",
+    "contactBody": "Escríbenos. Te responde una persona en menos de 24 horas."
+  },
+  "faq": {
+    "firstVideo": {
+      "question": "¿Cómo hago mi primer video?",
+      "answer": "Elige un trabajo y toca «Quiero este». Mira cuánto ganarías según las vistas. Publica tu video en TikTok o Instagram y pega el link en Billete: la primera vez te pedimos conectar tu TikTok. Cuando llegues al mínimo para retirar, cobra tu dinero: la primera vez te pedimos tus datos y tu cuenta para cobrar."
+    },
+    "copyLink": {
+      "question": "¿Cómo copio el link de TikTok?",
+      "answer": "En TikTok abre tu video, toca «Compartir» y luego «Copiar enlace». Vuelve a Billete y toca «Pegar»: el link aparece solo, no tienes que escribir nada. Marca las reglas si tu video las cumple y envíalo. Una persona lo revisa en menos de 1 hora."
+    },
+    "whenPaid": {
+      "question": "¿Cuándo me pagan?",
+      "answer": "Contamos las vistas de tu video durante 7 días. Mientras dice «Contando vistas», sigue sumando dinero: es tu dinero en camino. Cuando termina, lo revisamos y el video pasa a «Te pagamos». Desde el mínimo para retirar lo mandas a tu cuenta para cobrar; si tienes menos, te decimos cuánto te falta."
+    },
+    "rejected": {
+      "question": "¿Por qué no se aceptó mi video?",
+      "answer": "Si un video no cumple las reglas, aparece en rojo en «Tus videos» con el motivo. Lo más común: música con derechos de autor, falta el hashtag del trabajo o el video no es vertical. Puedes subir otro cuando quieras: antes de enviarlo, confirma que cumple las reglas."
+    }
+  },
+  "wip": {
+    "tour": "Recorrido guiado"
+  },
+  "contact": {
+    "title": "Escríbenos",
+    "subtitle": "Una persona del equipo te responde en menos de 24 horas.",
+    "topicTitle": "¿Sobre qué es?",
+    "topics": {
+      "money": "Mi dinero",
+      "video": "Mi video",
+      "account": "Mi cuenta",
+      "other": "Otra cosa"
+    },
+    "topicError": "Elige sobre qué es.",
+    "messageLabel": "Cuéntanos qué pasó",
+    "messagePlaceholder": "Escribe aquí tu duda o lo que pasó.",
+    "messageError": "Cuéntanos un poco más: al menos {{min}} letras.",
+    "attach": "Agregar una captura (opcional)",
+    "attachSoon": "Pronto podrás agregar una captura de pantalla.",
+    "phoneLabel": "Te respondemos por mensaje al",
+    "phoneError": "Revisa el número: escríbelo con el código de tu país (+58…).",
+    "send": "Enviar"
+  },
+  "sent": {
+    "title": "¡Mensaje enviado!",
+    "body": "Te respondemos en menos de 24 horas por mensaje al {{phone}}.",
+    "inApp": "También verás la respuesta en Notificaciones.",
+    "back": "Volver a Ayuda"
+  }
+}
