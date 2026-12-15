@@ -9,6 +9,7 @@ export function findEnabledCountriesWithMethods(db: Database) {
       name: countries.name,
       dialCode: countries.dialCode,
       method: countryPayoutMethods.method,
+      minPayoutCents: countryPayoutMethods.minPayoutCents,
     })
     .from(countries)
     .leftJoin(

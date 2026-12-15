@@ -15,6 +15,11 @@ export const countrySchema = z.object({
   dialCode: z.string().regex(/^\+[0-9]{1,4}$/),
   /** Cómo se cobra allí, solo los métodos activos. */
   payoutMethods: z.array(payoutMethodSchema),
+  /**
+   * Desde cuánto se puede retirar (el más bajo de sus métodos activos), en centavos de USD.
+   * `null` si aún no tiene métodos. Lo muestra «Así funciona» (R3).
+   */
+  minPayoutCents: z.number().int().positive().nullable(),
 });
 export type Country = z.infer<typeof countrySchema>;
 

@@ -1,10 +1,11 @@
 import { formatMoney } from '@billete/shared';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, useWindowDimensions, View } from 'react-native';
 import phoneSample from '../../../../assets/onboarding/phone-sample.png';
 import { Button, PastelGradient, Screen, Text, ThemeToggle } from '../../../ui';
+import { useSessionStore } from '../../auth';
 
 // Imagen de ejemplo (decisiones.md, 2026-12-11): un video de TikTok con #BILLETE.
 // React Native elige sola @2x o @3x según la pantalla del teléfono (import de phoneSample).
@@ -18,11 +19,15 @@ const SAMPLE_HEIGHT = 200;
 /** Más chica ya no se entiende: a partir de aquí, mejor desplazar que encoger. */
 const SAMPLE_MIN_HEIGHT = 96;
 
-/** R1 · Bienvenida: lo primero que ve alguien sin sesión. Una sola acción principal. */
+/**
+ * R1 · Bienvenida: lo primero que ve alguien sin sesión. Una sola acción principal.
+ * Con la sesión abierta no se ve: pasa directo a Inicio.
+ */
 export function WelcomeScreen() {
   const { t } = useTranslation('onboarding');
   const { t: tc } = useTranslation('common');
   const router = useRouter();
+  const signedIn = useSessionStore((s) => s.signedIn);
 
   // Si no cabe (móvil pequeño o letra grande), se encoge la imagen del ejemplo justo lo que falta,
   // nunca los textos ni los botones. Si cambia la pantalla o la letra, se mide de nuevo.
@@ -34,6 +39,8 @@ export function WelcomeScreen() {
     if (overflow < 1 || sampleHeight <= SAMPLE_MIN_HEIGHT) return;
     setFit({ key: sizeKey, height: Math.max(SAMPLE_MIN_HEIGHT, sampleHeight - overflow) });
   };
+
+  if (signedIn) return <Redirect href="/inicio" />;
 
   return (
     // Se ve entera y centrada, con el rebote suave de las demás pantallas (Diego, 11/12). Si ni

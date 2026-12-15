@@ -1,4 +1,4 @@
-import { listDialCodes } from '@billete/shared';
+import { listDialCodes, type Country as ApiCountry, type PayoutMethod } from '@billete/shared';
 import { create } from 'zustand';
 import countryNames from '../../../locales/es/countries.json';
 
@@ -9,60 +9,69 @@ export interface Country {
   name: string;
   /** Prefijo internacional: «+58». Sale de libphonenumber (`listDialCodes`), no se escribe a mano. */
   dialCode: string;
-  /** Billete ya funciona allí: se puede crear cuenta. */
+  /** Billete ya funciona allí: se puede crear cuenta. Lo dice la API. */
   active: boolean;
   /** Cómo se cobra en ese país (R2f). Vacío si aún no estamos allí. */
-  payoutMethods: readonly string[];
+  payoutMethods: readonly PayoutMethod[];
+  /** Desde cuánto se retira allí, en centavos (R3). `null` si aún no estamos. */
+  minPayoutCents: number | null;
 }
 
 /**
- * Países activos en el lanzamiento (CLAUDE.md §12), copiados del seed base
- * (`packages/db/seeds/base.ts`: VE con PayPal y Binance, EE. UU. solo con PayPal).
- * El orden es el de la hoja de países: primero el mercado principal.
- *
- * Provisional: en la tarea 6 esta lista la da la API (`GET /v1/countries`), que es quien decide.
+ * País que se propone antes de escribir el número: el mercado principal (CLAUDE.md §1). Solo
+ * elige el prefijo de partida; si está activo o no, lo dice la API.
  */
-const ACTIVE_PAYOUTS: Readonly<Record<string, readonly string[]>> = {
-  VE: ['PayPal', 'Binance'],
-  US: ['PayPal'],
-};
+export const DEFAULT_COUNTRY_CODE = 'VE';
 
 const dialCodes = new Map(listDialCodes().map((c) => [c.code, c.dialCode]));
 const names: Readonly<Record<string, string>> = countryNames;
 
 /**
- * Todos los países con prefijo, en orden alfabético (Diego, 11/12: «añade todos los países»).
- * Que un país esté aquí solo sirve para escribir el número: crear cuenta exige `active`.
+ * Todos los países con prefijo, en orden alfabético (Diego, 11/12: «añade todos los países»), sin
+ * activar. Sirven para escribir el número; cuáles están activos lo dice `GET /v1/countries`.
  */
 export const ALL_COUNTRIES: readonly Country[] = Object.entries(names).flatMap(([code, name]) => {
   const dialCode = dialCodes.get(code);
   if (!dialCode) return [];
-  const payoutMethods = ACTIVE_PAYOUTS[code];
-  return [
-    {
-      code,
-      name,
-      dialCode,
-      active: payoutMethods !== undefined,
-      payoutMethods: payoutMethods ?? [],
-    },
-  ];
+  return [{ code, name, dialCode, active: false, payoutMethods: [], minPayoutCents: null }];
 });
 
-const byCode = new Map(ALL_COUNTRIES.map((c) => [c.code, c]));
-
-export function findCountry(code: string | null | undefined): Country | undefined {
-  return code ? byCode.get(code) : undefined;
+export interface CountryCatalog {
+  /** Todos, en orden alfabético, con los datos de la API en los activos. */
+  all: readonly Country[];
+  /** Los activos: primero el mercado principal y luego el resto, en orden alfabético. */
+  active: readonly Country[];
+  find: (code: string | null | undefined) => Country | undefined;
+  /** El país del prefijo de partida (`DEFAULT_COUNTRY_CODE`). */
+  defaultCountry: Country;
 }
 
-/** Los activos, en el orden de `ACTIVE_PAYOUTS`. */
-export const ACTIVE_COUNTRIES: readonly Country[] = Object.keys(ACTIVE_PAYOUTS).flatMap((code) => {
-  const country = byCode.get(code);
-  return country ? [country] : [];
-});
-
-/** País que se propone antes de escribir el número: el mercado principal. */
-export const DEFAULT_COUNTRY = ACTIVE_COUNTRIES[0]!;
+/**
+ * Junta la lista local con la de la API. Sin datos de la API (cargando o sin conexión), ningún
+ * país está activo: eso no lo decide la app (CLAUDE.md §0.3).
+ */
+export function buildCatalog(apiCountries: readonly ApiCountry[] | undefined): CountryCatalog {
+  const fromApi = new Map((apiCountries ?? []).map((c) => [c.code, c]));
+  const all = ALL_COUNTRIES.map((country): Country => {
+    const api = fromApi.get(country.code);
+    if (!api) return country;
+    return {
+      ...country,
+      active: true,
+      payoutMethods: api.payoutMethods,
+      minPayoutCents: api.minPayoutCents,
+    };
+  });
+  const byCode = new Map(all.map((c) => [c.code, c]));
+  const isDefault = (c: Country) => (c.code === DEFAULT_COUNTRY_CODE ? 1 : 0);
+  const active = all.filter((c) => c.active).sort((a, b) => isDefault(b) - isDefault(a));
+  return {
+    all,
+    active,
+    find: (code) => (code ? byCode.get(code) : undefined),
+    defaultCountry: byCode.get(DEFAULT_COUNTRY_CODE)!,
+  };
+}
 
 /** Tildes y demás marcas que `normalize('NFD')` separa de la letra (U+0300 a U+036F). */
 const ACCENT_MARKS = new RegExp(
@@ -75,13 +84,13 @@ function simplify(text: string): string {
   return text.normalize('NFD').replace(ACCENT_MARKS, '').toLowerCase().trim();
 }
 
-/** Busca por nombre («espa»), por código («ES») o por prefijo («+34» o «34»). */
-export function searchCountries(query: string): readonly Country[] {
+/** Busca en `countries` por nombre («espa»), por código («ES») o por prefijo («+34» o «34»). */
+export function searchCountries(countries: readonly Country[], query: string): readonly Country[] {
   const q = simplify(query);
-  if (!q) return ALL_COUNTRIES;
+  if (!q) return countries;
   const digits = q.replace(/^\+/, '');
   const byDial = /^[0-9]+$/.test(digits);
-  return ALL_COUNTRIES.filter((c) =>
+  return countries.filter((c) =>
     byDial
       ? c.dialCode.slice(1).startsWith(digits)
       : simplify(c.name).includes(q) || c.code.toLowerCase() === q,

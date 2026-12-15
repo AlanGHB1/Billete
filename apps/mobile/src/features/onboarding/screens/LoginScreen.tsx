@@ -3,43 +3,87 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
+import { errorCodeOf, errorMessageKey } from '../../../lib/errors';
 import { Button, FormCard, Header, Screen, Text } from '../../../ui';
+import { useRequestCode, useVerifyCode } from '../../auth';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
 import { ReturnToCard } from '../components/ReturnToCard';
-import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
+import { useCountryChoice } from '../countries';
+import { isCodeError } from '../otpErrors';
+import { useCountryCatalog } from '../queries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
 import { useCodeRequest } from '../useCodeRequest';
 
 /**
- * R2b · Entrar. Por ahora sin servidor (tarea 3): «Mandarme el código» solo muestra las casillas
- * y «Entrar» lleva a Inicio (provisional). La tarea 6 conecta los dos con la API.
+ * R2b · Entrar. «Mandarme el código» lo pide a la API y «Entrar» lo verifica y abre la sesión;
+ * después va a Inicio o al trabajo del que venía. Si el número no tiene cuenta (NEEDS_SIGN_UP),
+ * pasa a Crear cuenta con el número ya escrito.
  *
  * Tres campos y ninguna regla cruzada: no hace falta un formulario con react-hook-form.
  */
 export function LoginScreen() {
-  const { t } = useTranslation('onboarding');
+  const { t } = useTranslation(['onboarding', 'errors']);
   const router = useRouter();
   // S0d: viene de «Solo mirar» y al entrar vuelve al trabajo que tocó.
   const back = readReturnTo(useLocalSearchParams<ReturnToParams>());
   const returnParams = back ? { returnTo: back.path, returnLabel: back.label } : {};
   const chosenCode = useCountryChoice((s) => s.confirmed);
+  const catalog = useCountryCatalog();
+  const requestCode = useRequestCode();
+  const verify = useVerifyCode();
   const [phone, setPhone] = useState('');
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [code, setCode] = useState('');
 
-  const chosen = findCountry(chosenCode);
-  const phoneE164 = normalizePhone(phone, (chosen ?? DEFAULT_COUNTRY).code);
+  const chosen = catalog.find(chosenCode);
+  const phoneE164 = normalizePhone(phone, (chosen ?? catalog.defaultCountry).code);
   // Para entrar no se confirma el país: el prefijo sale del número o de la hoja de países.
   const dialCountry =
-    chosen ?? findCountry(phoneE164 ? detectCountry(phoneE164) : undefined) ?? DEFAULT_COUNTRY;
+    chosen ??
+    catalog.find(phoneE164 ? detectCountry(phoneE164) : undefined) ??
+    catalog.defaultCountry;
   // El código vale solo para el número al que se mandó (también si cambia el país).
-  const request = useCodeRequest(phoneE164);
+  const request = useCodeRequest(phoneE164, (to, channel) =>
+    requestCode.mutateAsync({ phoneE164: to, channel }),
+  );
   const canEnter = request.codeSent && otpCodeSchema.safeParse(code).success;
+  // Un código equivocado o vencido se dice debajo de las casillas; lo demás, sobre «Entrar».
+  // Sin cuenta (NEEDS_SIGN_UP) no hay aviso aquí: se pasa a Crear cuenta, que lo explica.
+  const codeError = isCodeError(verify.error) ? t(errorMessageKey(verify.error)) : undefined;
+  const submitError =
+    verify.error && !codeError && errorCodeOf(verify.error) !== 'NEEDS_SIGN_UP'
+      ? t(errorMessageKey(verify.error))
+      : undefined;
 
-  const sendCode = () => {
-    // Tarea 6: aquí se pide el código a la API (POST /api/auth/phone-number/send-otp).
-    setCode('');
-    request.send();
+  const goToSignUp = (withNotice: boolean) =>
+    router.replace({
+      pathname: '/crear-cuenta',
+      params: {
+        ...returnParams,
+        // Tal como lo escribió: Crear cuenta lo lee con el mismo país (`useCountryChoice`).
+        ...(phone ? { phone } : {}),
+        ...(withNotice ? { notice: 'needs-sign-up' } : {}),
+      },
+    });
+
+  const sendCode = async () => {
+    if (await request.send()) {
+      setCode('');
+      verify.reset();
+    }
+  };
+
+  const enter = () => {
+    if (!phoneE164) return;
+    verify.mutate(
+      { intent: 'login', phoneE164, code },
+      {
+        onSuccess: () => router.replace(back?.path ?? '/inicio'),
+        onError: (error) => {
+          if (errorCodeOf(error) === 'NEEDS_SIGN_UP') goToSignUp(true);
+        },
+      },
+    );
   };
 
   return (
@@ -73,9 +117,15 @@ export function LoginScreen() {
           canSend={phoneE164 !== null}
           sentChannel={request.sentChannel}
           sendCount={request.sendCount}
-          onSendCode={sendCode}
+          onSendCode={() => void sendCode()}
+          sending={request.sending}
+          sendError={request.error ? t(errorMessageKey(request.error)) : undefined}
           code={code}
-          onChangeCode={setCode}
+          onChangeCode={(value) => {
+            if (verify.error) verify.reset();
+            setCode(value);
+          }}
+          codeError={codeError}
           afterCode={
             <Pressable
               accessibilityRole="link"
@@ -92,23 +142,18 @@ export function LoginScreen() {
       </FormCard>
 
       <View className="gap-2">
+        {submitError ? (
+          <Text variant="footnote" tone="danger" accessibilityRole="alert" className="px-2">
+            {submitError}
+          </Text>
+        ) : null}
         <Button
           label={t('login.submit')}
           disabled={!canEnter}
-          // Tarea 6: aquí se verifica el código; si el número no tiene cuenta, la API responde
-          // NEEDS_SIGN_UP y se va a Crear cuenta con el número ya escrito.
-          onPress={() => router.replace(back?.path ?? '/inicio')}
+          loading={verify.isPending}
+          onPress={enter}
         />
-        <Button
-          variant="link"
-          label={t('login.noAccount')}
-          onPress={() =>
-            router.replace({
-              pathname: '/crear-cuenta',
-              params: { ...returnParams, ...(phone ? { phone } : {}) },
-            })
-          }
-        />
+        <Button variant="link" label={t('login.noAccount')} onPress={() => goToSignUp(false)} />
       </View>
     </Screen>
   );

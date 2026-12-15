@@ -11,14 +11,21 @@ import { z } from 'zod';
  * la app las usa para avisar antes de enviar; la API, para decidir.
  */
 
-/** Dígitos del código de un solo uso (decisiones.md, 2026-12-07). */
 /**
  * Versión de los Términos que se acepta al crear la cuenta (Alan: «2026-12-v1», provisional).
  * Debe existir en `terms_versions` (seed base). Al publicar otra, se cambia aquí y en el seed.
  */
 export const CURRENT_TERMS_VERSION = '2026-12-v1';
 
+/** Dígitos del código de un solo uso (decisiones.md, 2026-12-07). */
 export const OTP_LENGTH = 6;
+
+/** Dónde se monta Better Auth en la API (CLAUDE.md §7). */
+export const AUTH_BASE_PATH = '/api/auth';
+/** Por dónde se manda el código: `whatsapp` o `sms`. Better Auth no deja campos extra en el cuerpo. */
+export const OTP_CHANNEL_HEADER = 'x-otp-channel';
+/** `login` desde «Entrar» (R2b): si el número no tiene cuenta, no se crea (NEEDS_SIGN_UP). */
+export const AUTH_INTENT_HEADER = 'x-auth-intent';
 
 /** Por dónde llega el código: lo elige la persona (decisiones.md, 2026-12-07). */
 export const OTP_CHANNELS = ['whatsapp', 'sms'] as const;
@@ -97,3 +104,19 @@ export const signUpSchema = z.object({
   termsVersionAccepted: z.string().min(1),
 });
 export type SignUpInput = z.infer<typeof signUpSchema>;
+
+/**
+ * Lo que la app usa de `GET /api/auth/get-session`. Better Auth manda más campos; estos son los
+ * que necesita la app. `null`: el token no vale (caducó o se cerró la sesión).
+ */
+export const authSessionSchema = z
+  .object({
+    user: z.object({
+      id: z.string(),
+      name: z.string(),
+      firstName: z.string().nullish(),
+      countryCode: z.string().nullish(),
+    }),
+  })
+  .nullable();
+export type AuthSession = z.infer<typeof authSessionSchema>;

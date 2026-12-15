@@ -27,16 +27,24 @@ export interface AppDeps {
 }
 
 /**
+ * Rutas públicas de la API (CLAUDE.md §11). Van **encadenadas** para que su tipo llegue al
+ * cliente tipado (`hono/client`) de la app y el panel. Cada fase suma aquí sus módulos:
+ * .route('/campaigns', campaignRoutes(db)), .route('/me', meRoutes(db))…
+ */
+function v1Routes(db: Database, auth: Auth) {
+  return new Hono<AppEnv>().use(sessionMiddleware(auth)).route('/countries', countryRoutes(db));
+}
+
+/** La API con base de datos y login: `/health` y `/v1`. Su tipo es `AppType`. */
+function apiRoutes(db: Database, auth: Auth) {
+  return new Hono<AppEnv>().route('/health', healthRoutes(db)).route('/v1', v1Routes(db, auth));
+}
+
+/**
  * Arma la app de Hono: middlewares globales y módulos. Sin efectos al importarla (no escucha
  * ningún puerto): `index.ts` la sirve y los tests la llaman con `app.request()`.
  */
 export function createApp({ logger, db, auth }: AppDeps) {
-  // Rutas públicas de la API (CLAUDE.md §11). Cada fase monta aquí sus módulos:
-  // .route('/campaigns', campaignRoutes), .route('/me', meRoutes)…
-  const v1 = new Hono<AppEnv>();
-  if (auth) v1.use(sessionMiddleware(auth));
-  if (db) v1.route('/countries', countryRoutes(db));
-
   const app = new Hono<AppEnv>()
     .use(requestId({ limitLength: 64 }))
     .use(requestLogger(logger))
@@ -49,14 +57,18 @@ export function createApp({ logger, db, auth }: AppDeps) {
           return c.json(error.toResponse(), error.httpStatus as ContentfulStatusCode);
         },
       }),
-    )
-    .route('/health', healthRoutes(db))
-    .route('/v1', v1);
-  if (auth) app.route(AUTH_BASE_PATH, authRoutes(auth));
+    );
+  if (db && auth) {
+    app.route('/', apiRoutes(db, auth));
+    app.route(AUTH_BASE_PATH, authRoutes(auth));
+  } else {
+    app.route('/health', healthRoutes(db));
+  }
 
   app.onError(errorHandler(logger));
   app.notFound(notFoundHandler);
   return app;
 }
 
-export type App = ReturnType<typeof createApp>;
+/** Tipo de la API para `hono/client` (lo exporta `app-type.ts`). */
+export type App = ReturnType<typeof apiRoutes>;

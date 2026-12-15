@@ -8,6 +8,11 @@
   "brand": "BILLETE",
   "actions": {
     "back": "Atrás",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "retry": "Reintentar"
+  },
+  "payoutMethods": {
+    "paypal": "PayPal",
+    "binance": "Binance"
   }
 }
