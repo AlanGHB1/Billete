@@ -1,4 +1,4 @@
-import type { Auth } from '@billete/auth';
+import { AUTH_BASE_PATH, type Auth } from '@billete/auth';
 import type { Database } from '@billete/db';
 import { AppError } from '@billete/shared';
 import { Hono } from 'hono';
@@ -52,7 +52,7 @@ export function createApp({ logger, db, auth }: AppDeps) {
     )
     .route('/health', healthRoutes(db))
     .route('/v1', v1);
-  if (auth) app.route('/api/auth', authRoutes(auth));
+  if (auth) app.route(AUTH_BASE_PATH, authRoutes(auth));
 
   app.onError(errorHandler(logger));
   app.notFound(notFoundHandler);

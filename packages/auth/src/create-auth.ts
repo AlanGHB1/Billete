@@ -24,7 +24,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware, getIP } from 'better-auth/api';
 import { bearer } from 'better-auth/plugins/bearer';
 import { phoneNumber } from 'better-auth/plugins/phone-number';
-import { and, desc, eq, gt } from 'drizzle-orm';
+import { and, desc, eq, gt, sql } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 import type { OtpSender } from './otp-sender';
 
@@ -45,8 +45,37 @@ export const OTP_CHANNEL_HEADER = 'x-otp-channel';
 /** `login` desde «Entrar» (R2b): si el número no tiene cuenta, no se crea (NEEDS_SIGN_UP). */
 export const AUTH_INTENT_HEADER = 'x-auth-intent';
 
+/** Dónde se monta Better Auth en la API (CLAUDE.md §7). */
+export const AUTH_BASE_PATH = '/api/auth';
+
 const SEND_OTP_PATH = '/phone-number/send-otp';
 const VERIFY_PATH = '/phone-number/verify';
+
+/**
+ * Las únicas rutas de Better Auth que existen para la app (método y ruta). Las demás que trae
+ * Better Auth (cambiar los datos, cambiar el número sin el flujo de recuperación, contraseñas…)
+ * responden NOT_FOUND. Apple y Google (tarea 8) se suman aquí.
+ */
+export const AUTH_ALLOWED_ROUTES: ReadonlySet<string> = new Set([
+  `POST ${SEND_OTP_PATH}`,
+  `POST ${VERIFY_PATH}`,
+  'GET /get-session',
+  'POST /sign-out',
+]);
+
+/**
+ * Se fijan al crear la cuenta. Cambiarlos tendrá su propio camino en la API (Perfil › Mis
+ * datos, con sus reglas), nunca a través de Better Auth.
+ */
+const SIGN_UP_ONLY_FIELDS = [
+  'firstName',
+  'lastName',
+  'countryCode',
+  'isAdultConfirmed',
+  'termsVersionAccepted',
+  'termsAcceptedAt',
+] as const;
+
 const HOUR_MS = 3_600_000;
 const DAY_SECONDS = 86_400;
 
@@ -76,7 +105,7 @@ export function createAuth({ db, otpSender, secret, baseURL, isProduction }: Cre
 
   return betterAuth({
     appName: 'Billete',
-    basePath: '/api/auth',
+    basePath: AUTH_BASE_PATH,
     baseURL,
     secret,
     trustedOrigins: isProduction ? ['billete://'] : ['billete://', 'exp://'],
@@ -120,6 +149,14 @@ export function createAuth({ db, otpSender, secret, baseURL, isProduction }: Cre
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // Cambiar el número con la sesión abierta salta el flujo de recuperación (R2d–R2e,
+        // CLAUDE.md §7), que verifica a la persona y desactiva el número viejo.
+        if (
+          ctx.path === VERIFY_PATH &&
+          (ctx.body as { updatePhoneNumber?: unknown } | undefined)?.updatePhoneNumber
+        ) {
+          throw authError('FORBIDDEN', 'El número se cambia con el flujo de recuperación');
+        }
         if (ctx.path !== SEND_OTP_PATH) return;
 
         const channel = otpChannelSchema.safeParse(ctx.headers?.get(OTP_CHANNEL_HEADER));
@@ -131,35 +168,39 @@ export function createAuth({ db, otpSender, secret, baseURL, isProduction }: Cre
 
         // Límite por número (Better Auth solo cuenta por IP) y espera entre envíos.
         const phoneHash = hash(phone.data);
-        const now = Date.now();
-        const recent = await db
-          .select({ createdAt: otpRequests.createdAt })
-          .from(otpRequests)
-          .where(
-            and(
-              eq(otpRequests.phoneHash, phoneHash),
-              gt(otpRequests.createdAt, new Date(now - HOUR_MS)),
-            ),
-          )
-          .orderBy(desc(otpRequests.createdAt));
-        const last = recent[0]?.createdAt.getTime();
-        if (last !== undefined && now - last < AUTH_LIMITS.resendSeconds * 1000) {
-          const wait = Math.ceil((last + AUTH_LIMITS.resendSeconds * 1000 - now) / 1000);
-          throw authError('OTP_RESEND_TOO_SOON', undefined, { 'Retry-After': String(wait) });
-        }
-        if (recent.length >= AUTH_LIMITS.codesPerPhonePerHour) {
-          const oldest = recent[recent.length - 1]!.createdAt.getTime();
-          const wait = Math.ceil((oldest + HOUR_MS - now) / 1000);
-          throw authError('RATE_LIMITED', 'Límite de códigos por número', {
-            'Retry-After': String(wait),
-          });
-        }
-
         const ip = ctx.request ? getIP(ctx.request, ctx.context.options) : null;
-        await db.insert(otpRequests).values({
-          phoneHash,
-          ipHash: ip ? hash(ip) : null,
-          channel: channel.data,
+        await db.transaction(async (tx) => {
+          // Un candado por número mientras dura la transacción: dos pedidos a la vez se atienden
+          // de uno en uno, así ninguno se salta la espera ni el máximo por hora.
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${phoneHash}, 0))`);
+          const now = Date.now();
+          const recent = await tx
+            .select({ createdAt: otpRequests.createdAt })
+            .from(otpRequests)
+            .where(
+              and(
+                eq(otpRequests.phoneHash, phoneHash),
+                gt(otpRequests.createdAt, new Date(now - HOUR_MS)),
+              ),
+            )
+            .orderBy(desc(otpRequests.createdAt));
+          const last = recent[0]?.createdAt.getTime();
+          if (last !== undefined && now - last < AUTH_LIMITS.resendSeconds * 1000) {
+            const wait = Math.ceil((last + AUTH_LIMITS.resendSeconds * 1000 - now) / 1000);
+            throw authError('OTP_RESEND_TOO_SOON', undefined, { 'Retry-After': String(wait) });
+          }
+          if (recent.length >= AUTH_LIMITS.codesPerPhonePerHour) {
+            const oldest = recent[recent.length - 1]!.createdAt.getTime();
+            const wait = Math.ceil((oldest + HOUR_MS - now) / 1000);
+            throw authError('RATE_LIMITED', 'Límite de códigos por número', {
+              'Retry-After': String(wait),
+            });
+          }
+          await tx.insert(otpRequests).values({
+            phoneHash,
+            ipHash: ip ? hash(ip) : null,
+            channel: channel.data,
+          });
         });
       }),
     },
@@ -208,6 +249,16 @@ export function createAuth({ db, otpSender, secret, baseURL, isProduction }: Cre
                 termsAcceptedAt: new Date(),
               },
             };
+          },
+        },
+        update: {
+          // Las validaciones de arriba solo corren al crear la cuenta: aquí nadie las salta.
+          // Better Auth sí actualiza otros campos (por ejemplo, el teléfono verificado).
+          before: (data) => {
+            if (SIGN_UP_ONLY_FIELDS.some((field) => field in data)) {
+              throw authError('FORBIDDEN', 'Estos datos solo se fijan al crear la cuenta');
+            }
+            return Promise.resolve();
           },
         },
       },

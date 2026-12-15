@@ -17,6 +17,7 @@
   "needs_sign_up": "No hay cuenta con este número. Vamos a crearla.",
   "rate_limited": "Hiciste muchos intentos. Espera un rato y vuelve a probar.",
   "internal_error": "Algo salió mal de nuestro lado. Inténtalo en unos minutos.",
+  "service_unavailable": "Billete no está disponible ahora. Inténtalo en unos minutos.",
   "unknown": "Algo salió mal. Inténtalo otra vez.",
   "offline": "No hay conexión. Revisa tu señal o tu Wi-Fi."
 }

@@ -18,8 +18,11 @@ export interface OtpFieldsProps {
   onChangeChannel: (value: OtpChannel) => void;
   /** Se puede pedir el código (el número es válido). */
   canSend: boolean;
-  /** Ya se pidió un código: se muestran las casillas y el reenvío. */
-  codeSent: boolean;
+  /**
+   * Canal por el que salió el último código a este número (`useCodeRequest`). Con él se ven las
+   * casillas y el reenvío, y el aviso dice por dónde llegó. `null`: aún no se pidió.
+   */
+  sentChannel: OtpChannel | null;
   /** Cambia con cada envío: reinicia la cuenta atrás de 30 s. */
   sendCount: number;
   onSendCode: () => void;
@@ -38,7 +41,7 @@ export function OtpFields({
   channel,
   onChangeChannel,
   canSend,
-  codeSent,
+  sentChannel,
   sendCount,
   onSendCode,
   code,
@@ -47,7 +50,6 @@ export function OtpFields({
   afterCode,
 }: OtpFieldsProps) {
   const { t } = useTranslation('onboarding');
-  const channelName = channel === 'whatsapp' ? t('phone.whatsapp') : t('phone.sms');
 
   return (
     <>
@@ -68,10 +70,12 @@ export function OtpFields({
           },
         ]}
       />
-      {codeSent ? (
+      {sentChannel ? (
         <>
           <Text variant="footnote" tone="secondary" accessibilityLiveRegion="polite">
-            {t('phone.sentTo', { channel: channelName })}
+            {t('phone.sentTo', {
+              channel: sentChannel === 'whatsapp' ? t('phone.whatsapp') : t('phone.sms'),
+            })}
           </Text>
           <OtpInput
             label={t('phone.code')}

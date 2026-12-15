@@ -25,6 +25,8 @@ function renderApp(preference: ThemePref = 'light') {
   });
 }
 
+const SAMPLE_ALT = 'Ejemplo de un video en TikTok de @clipsdelnorte con el hashtag #BILLETE';
+
 describe('WelcomeScreen (R1)', () => {
   it('muestra la marca, el título, el subtítulo y los tres botones', async () => {
     await renderApp();
@@ -79,14 +81,35 @@ describe('WelcomeScreen (R1)', () => {
     expect(screen.getByRole('header', { name: 'Gana dinero con tus videos' })).toBeOnTheScreen();
   });
 
-  it('mide justo lo que la pantalla (nada escondido abajo) y conserva el rebote', async () => {
+  it('mide al menos lo que la pantalla, sin alto fijo, y conserva el rebote', async () => {
     await renderApp();
     const scroll = screen.getByTestId('screen-scroll');
     await fireEvent(scroll, 'layout', { nativeEvent: { layout: { height: 700 } } });
     const { contentContainerStyle } = screen.getByTestId('screen-scroll').props as {
       contentContainerStyle: StyleProp<ViewStyle>;
     };
-    expect(StyleSheet.flatten(contentContainerStyle)?.height).toBe(700);
+    const style = StyleSheet.flatten(contentContainerStyle);
+    expect(style?.minHeight).toBe(700);
+    expect(style?.height).toBeUndefined();
     expect(screen.getByTestId('screen-scroll').props.alwaysBounceVertical).toBe(true);
+  });
+
+  it('si no cabe, encoge la imagen de ejemplo justo lo que falta, hasta un mínimo', async () => {
+    await renderApp();
+    const sampleHeight = () =>
+      StyleSheet.flatten(
+        (screen.getByLabelText(SAMPLE_ALT).props as { style: StyleProp<ViewStyle> }).style,
+      )?.height;
+    expect(sampleHeight()).toBe(200);
+
+    const scroll = screen.getByTestId('screen-scroll');
+    await fireEvent(scroll, 'layout', { nativeEvent: { layout: { height: 700 } } });
+    // El contenido mide 760: sobran 60 puntos.
+    await fireEvent(scroll, 'contentSizeChange', 360, 760);
+    expect(sampleHeight()).toBe(140);
+
+    // Con letra muy grande no alcanza: la imagen queda en su mínimo y la pantalla se desplaza.
+    await fireEvent(scroll, 'contentSizeChange', 360, 1400);
+    expect(sampleHeight()).toBe(96);
   });
 });

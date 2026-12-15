@@ -1,5 +1,6 @@
 export * from './auth';
 export * from './count';
+export * from './countries';
 export * from './enums';
 export * from './errors';
 export * from './ids';

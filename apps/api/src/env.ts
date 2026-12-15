@@ -27,6 +27,10 @@ const envSchema = z
     OTP_PROVIDER: z.enum(['console']).default('console'),
   })
   .superRefine((env, ctx) => {
+    // El secreto de desarrollo está en el repositorio (público): nunca con una base de verdad.
+    if (env.DATABASE_URL && !env.BETTER_AUTH_SECRET) {
+      ctx.addIssue({ code: 'custom', path: ['BETTER_AUTH_SECRET'], message: 'obligatoria' });
+    }
     if (env.NODE_ENV !== 'production') return;
     for (const name of ['DATABASE_URL', 'BETTER_AUTH_SECRET', 'BETTER_AUTH_URL'] as const) {
       if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'obligatoria' });

@@ -32,6 +32,14 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ BETTER_AUTH_SECRET: 'corto' })).toThrow(/BETTER_AUTH_SECRET/);
   });
 
+  it('con una base de datos de verdad exige un secreto propio, también en desarrollo', () => {
+    const DATABASE_URL = PRODUCTION.DATABASE_URL;
+    expect(() => loadEnv({ DATABASE_URL })).toThrow(/BETTER_AUTH_SECRET/);
+    expect(loadEnv({ DATABASE_URL, BETTER_AUTH_SECRET: 'x'.repeat(40) }).DATABASE_URL).toBe(
+      DATABASE_URL,
+    );
+  });
+
   it('en producción exige base de datos, secreto y dirección', () => {
     expect(() => loadEnv({ NODE_ENV: 'production' })).toThrow(
       /DATABASE_URL.*BETTER_AUTH_SECRET.*BETTER_AUTH_URL/,

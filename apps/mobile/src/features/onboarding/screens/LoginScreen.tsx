@@ -1,4 +1,4 @@
-import { detectCountry, normalizePhone, otpCodeSchema, type OtpChannel } from '@billete/shared';
+import { detectCountry, normalizePhone, otpCodeSchema } from '@billete/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { PhoneOtpFields } from '../components/PhoneOtpFields';
 import { ReturnToCard } from '../components/ReturnToCard';
 import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
+import { useCodeRequest } from '../useCodeRequest';
 
 /**
  * R2b · Entrar. Por ahora sin servidor (tarea 3): «Mandarme el código» solo muestra las casillas
@@ -24,8 +25,6 @@ export function LoginScreen() {
   const chosenCode = useCountryChoice((s) => s.confirmed);
   const [phone, setPhone] = useState('');
   const [phoneTouched, setPhoneTouched] = useState(false);
-  const [channel, setChannel] = useState<OtpChannel>('whatsapp');
-  const [sendCount, setSendCount] = useState(0);
   const [code, setCode] = useState('');
 
   const chosen = findCountry(chosenCode);
@@ -33,13 +32,14 @@ export function LoginScreen() {
   // Para entrar no se confirma el país: el prefijo sale del número o de la hoja de países.
   const dialCountry =
     chosen ?? findCountry(phoneE164 ? detectCountry(phoneE164) : undefined) ?? DEFAULT_COUNTRY;
-  const codeSent = sendCount > 0;
-  const canEnter = phoneE164 !== null && codeSent && otpCodeSchema.safeParse(code).success;
+  // El código vale solo para el número al que se mandó (también si cambia el país).
+  const request = useCodeRequest(phoneE164);
+  const canEnter = request.codeSent && otpCodeSchema.safeParse(code).success;
 
   const sendCode = () => {
     // Tarea 6: aquí se pide el código a la API (POST /api/auth/phone-number/send-otp).
     setCode('');
-    setSendCount((n) => n + 1);
+    request.send();
   };
 
   return (
@@ -65,21 +65,14 @@ export function LoginScreen() {
             router.push({ pathname: '/pais', params: { current: dialCountry.code, flow: 'login' } })
           }
           phone={phone}
-          onChangePhone={(value) => {
-            setPhone(value);
-            // Otro número: el código anterior ya no vale.
-            if (codeSent) {
-              setSendCount(0);
-              setCode('');
-            }
-          }}
+          onChangePhone={setPhone}
           onBlurPhone={() => setPhoneTouched(true)}
           phoneError={phoneTouched && phone && !phoneE164 ? t('phone.invalid') : undefined}
-          channel={channel}
-          onChangeChannel={setChannel}
+          channel={request.channel}
+          onChangeChannel={request.setChannel}
           canSend={phoneE164 !== null}
-          codeSent={codeSent}
-          sendCount={sendCount}
+          sentChannel={request.sentChannel}
+          sendCount={request.sendCount}
           onSendCode={sendCode}
           code={code}
           onChangeCode={setCode}

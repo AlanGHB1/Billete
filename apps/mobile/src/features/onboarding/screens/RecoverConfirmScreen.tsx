@@ -1,10 +1,11 @@
-import { formatPhone, otpCodeSchema, phoneE164Schema, type OtpChannel } from '@billete/shared';
+import { formatPhone, otpCodeSchema, phoneE164Schema } from '@billete/shared';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Bubble, Button, FormCard, Header, IdCard, Lock, Screen, Text, TikTok } from '../../../ui';
 import { OtpFields } from '../components/PhoneOtpFields';
+import { useCodeRequest } from '../useCodeRequest';
 import type { RecoverMethod } from './RecoverScreen';
 
 /**
@@ -18,18 +19,16 @@ export function RecoverConfirmScreen() {
   const { t } = useTranslation('onboarding');
   const router = useRouter();
   const params = useLocalSearchParams<{ phone?: string; method?: string }>();
-  const [channel, setChannel] = useState<OtpChannel>('whatsapp');
-  const [sendCount, setSendCount] = useState(0);
+  const phone = phoneE164Schema.safeParse(params.phone);
+  const request = useCodeRequest(phone.success ? phone.data : null);
   const [code, setCode] = useState('');
 
-  const phone = phoneE164Schema.safeParse(params.phone);
   const method: RecoverMethod | null =
     params.method === 'tiktok' || params.method === 'document' ? params.method : null;
   // Sin número válido o sin forma de confirmar, no hay nada que confirmar: vuelve a R2d.
   if (!phone.success || !method) return <Redirect href="/recuperar" />;
 
-  const codeSent = sendCount > 0;
-  const canConfirm = codeSent && otpCodeSchema.safeParse(code).success;
+  const canConfirm = request.codeSent && otpCodeSchema.safeParse(code).success;
 
   return (
     <Screen className="gap-6">
@@ -53,15 +52,15 @@ export function RecoverConfirmScreen() {
 
       <FormCard>
         <OtpFields
-          channel={channel}
-          onChangeChannel={setChannel}
+          channel={request.channel}
+          onChangeChannel={request.setChannel}
           canSend
-          codeSent={codeSent}
-          sendCount={sendCount}
+          sentChannel={request.sentChannel}
+          sendCount={request.sendCount}
           onSendCode={() => {
             // Más adelante: aquí se pide el código a la API para el número nuevo.
             setCode('');
-            setSendCount((n) => n + 1);
+            request.send();
           }}
           code={code}
           onChangeCode={setCode}

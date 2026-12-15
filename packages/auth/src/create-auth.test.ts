@@ -313,3 +313,54 @@ describe('sesión', () => {
     expect(result.json).toBeNull();
   });
 });
+
+describe('después del alta', () => {
+  /** Crea la cuenta de VE_PHONE y devuelve su `Authorization`. */
+  async function signUp() {
+    await sendCode(VE_PHONE);
+    const { response } = await verify(VE_PHONE, lastCode());
+    return `Bearer ${response.headers.get('set-auth-token')}`;
+  }
+
+  it('nombre, país y términos no se cambian por Better Auth', async () => {
+    const authorization = await signUp();
+    for (const change of [
+      { firstName: '' },
+      { countryCode: 'CO' },
+      { isAdultConfirmed: false },
+      { termsVersionAccepted: 'otra' },
+    ]) {
+      const result = await call('POST', '/update-user', {
+        body: change,
+        headers: { authorization },
+      });
+      expect(errorCode(result)).toBe('FORBIDDEN');
+    }
+    const [user] = await db.select().from(users);
+    expect(user).toMatchObject({ firstName: 'María', countryCode: 'VE', isAdultConfirmed: true });
+  });
+
+  it('el número no se cambia con la sesión abierta (va por el flujo de recuperación)', async () => {
+    const authorization = await signUp();
+    await ageOtpRequests(60);
+    await sendCode(US_PHONE);
+    const result = await verify(
+      US_PHONE,
+      lastCode(),
+      { updatePhoneNumber: true },
+      { authorization },
+    );
+    expect(errorCode(result)).toBe('FORBIDDEN');
+    const [user] = await db.select().from(users);
+    expect(user?.phoneE164).toBe(VE_PHONE);
+  });
+});
+
+describe('pedidos a la vez', () => {
+  it('dos pedidos simultáneos al mismo número: solo sale un código', async () => {
+    const results = await Promise.all([sendCode(VE_PHONE), sendCode(VE_PHONE, 'sms')]);
+    expect(results.map((r) => r.response.status).sort()).toEqual([200, 429]);
+    expect(sent).toHaveLength(1);
+    expect(await db.select().from(otpRequests)).toHaveLength(1);
+  });
+});

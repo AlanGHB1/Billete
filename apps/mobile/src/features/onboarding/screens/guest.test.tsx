@@ -34,7 +34,7 @@ function renderApp(initialUrl: string) {
   });
 }
 
-const press = (role: 'button' | 'checkbox', name: string) =>
+const press = (role: 'button' | 'checkbox', name: string | RegExp) =>
   fireEvent.press(screen.getByRole(role, { name }));
 
 async function phoneAndCode() {
@@ -73,7 +73,7 @@ describe('Crear cuenta y volver al trabajo (S0c)', () => {
     await fireEvent.changeText(screen.getByLabelText('Tu nombre'), 'María');
     await fireEvent.changeText(screen.getByLabelText('Tu apellido'), 'Pérez');
     await phoneAndCode();
-    await press('button', 'Sí, vivo aquí');
+    await press('button', /^Sí, vivo aquí/);
     await press('checkbox', 'Tengo 18 años o más');
     await press('checkbox', 'Acepto los Términos y la Política de privacidad');
     await press('button', 'Continuar');

@@ -36,6 +36,10 @@ const auth = createAuth({
   baseURL: env.BETTER_AUTH_URL ?? `http://localhost:${env.PORT}`,
   isProduction: env.NODE_ENV === 'production',
 });
+if (env.OTP_PROVIDER === 'console') {
+  // Quien lea esta consola puede entrar con cualquier número: solo en una computadora propia.
+  logger.warn('los códigos de acceso salen en esta consola: úsala solo en tu computadora');
+}
 const app = createApp({ logger, db: database.db, auth });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
