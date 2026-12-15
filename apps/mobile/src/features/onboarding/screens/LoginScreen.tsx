@@ -1,0 +1,115 @@
+import { detectCountry, normalizePhone, otpCodeSchema } from '@billete/shared';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, View } from 'react-native';
+import { Button, FormCard, Header, Screen, Text } from '../../../ui';
+import { PhoneOtpFields } from '../components/PhoneOtpFields';
+import { ReturnToCard } from '../components/ReturnToCard';
+import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
+import { readReturnTo, type ReturnToParams } from '../returnTo';
+import { useCodeRequest } from '../useCodeRequest';
+
+/**
+ * R2b · Entrar. Por ahora sin servidor (tarea 3): «Mandarme el código» solo muestra las casillas
+ * y «Entrar» lleva a Inicio (provisional). La tarea 6 conecta los dos con la API.
+ *
+ * Tres campos y ninguna regla cruzada: no hace falta un formulario con react-hook-form.
+ */
+export function LoginScreen() {
+  const { t } = useTranslation('onboarding');
+  const router = useRouter();
+  // S0d: viene de «Solo mirar» y al entrar vuelve al trabajo que tocó.
+  const back = readReturnTo(useLocalSearchParams<ReturnToParams>());
+  const returnParams = back ? { returnTo: back.path, returnLabel: back.label } : {};
+  const chosenCode = useCountryChoice((s) => s.confirmed);
+  const [phone, setPhone] = useState('');
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const [code, setCode] = useState('');
+
+  const chosen = findCountry(chosenCode);
+  const phoneE164 = normalizePhone(phone, (chosen ?? DEFAULT_COUNTRY).code);
+  // Para entrar no se confirma el país: el prefijo sale del número o de la hoja de países.
+  const dialCountry =
+    chosen ?? findCountry(phoneE164 ? detectCountry(phoneE164) : undefined) ?? DEFAULT_COUNTRY;
+  // El código vale solo para el número al que se mandó (también si cambia el país).
+  const request = useCodeRequest(phoneE164);
+  const canEnter = request.codeSent && otpCodeSchema.safeParse(code).success;
+
+  const sendCode = () => {
+    // Tarea 6: aquí se pide el código a la API (POST /api/auth/phone-number/send-otp).
+    setCode('');
+    request.send();
+  };
+
+  return (
+    <Screen className="gap-6">
+      <View className="gap-4">
+        <Header onBack={() => router.back()} />
+        <View className="gap-2">
+          <Text variant="largeTitle" accessibilityRole="header">
+            {t('login.title')}
+          </Text>
+          <Text variant="body" tone="secondary">
+            {t('login.subtitle')}
+          </Text>
+        </View>
+      </View>
+
+      {back ? <ReturnToCard label={back.label} /> : null}
+
+      <FormCard>
+        <PhoneOtpFields
+          country={dialCountry}
+          onPressDialCode={() =>
+            router.push({ pathname: '/pais', params: { current: dialCountry.code, flow: 'login' } })
+          }
+          phone={phone}
+          onChangePhone={setPhone}
+          onBlurPhone={() => setPhoneTouched(true)}
+          phoneError={phoneTouched && phone && !phoneE164 ? t('phone.invalid') : undefined}
+          channel={request.channel}
+          onChangeChannel={request.setChannel}
+          canSend={phoneE164 !== null}
+          sentChannel={request.sentChannel}
+          sendCount={request.sendCount}
+          onSendCode={sendCode}
+          code={code}
+          onChangeCode={setCode}
+          afterCode={
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t('login.changedNumberA11y')}
+              onPress={() => router.push('/recuperar')}
+              className="min-h-11 justify-center self-start active:opacity-60"
+            >
+              <Text variant="callout" tone="link" className="font-semibold">
+                {t('login.changedNumber')}
+              </Text>
+            </Pressable>
+          }
+        />
+      </FormCard>
+
+      <View className="gap-2">
+        <Button
+          label={t('login.submit')}
+          disabled={!canEnter}
+          // Tarea 6: aquí se verifica el código; si el número no tiene cuenta, la API responde
+          // NEEDS_SIGN_UP y se va a Crear cuenta con el número ya escrito.
+          onPress={() => router.replace(back?.path ?? '/inicio')}
+        />
+        <Button
+          variant="link"
+          label={t('login.noAccount')}
+          onPress={() =>
+            router.replace({
+              pathname: '/crear-cuenta',
+              params: { ...returnParams, ...(phone ? { phone } : {}) },
+            })
+          }
+        />
+      </View>
+    </Screen>
+  );
+}

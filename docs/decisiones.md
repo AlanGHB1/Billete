@@ -31,6 +31,176 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-15 · Alan une el trabajo de Diego y sigue con la tarea 6
+
+- **Decisión:** Alan pasó la rama `diego` a su rama `alan` sin cambios y la propuso a `main` en el PR #2. Las correcciones de la revisión de CodeRabbit van en ese mismo PR. Después, Alan sigue con la **tarea 6** (conectar Crear cuenta y Entrar con la API); la tarea 8 (Apple y Google) queda para el final.
+- **Cómo se une:** con «Create a merge commit», no con «Squash», para que la rama `diego` y `main` compartan la misma historia y Diego pueda actualizar sin conflictos.
+- **Motivo:** Alan y Diego no pueden coordinarse ahora. Así ninguno trabaja sobre una versión vieja del otro.
+
+## 2026-12-15 · Correcciones de la revisión de CodeRabbit (PR #2)
+
+**Login (servidor)**
+
+- **Decisión:** de las rutas de Better Auth, la API solo deja pasar las que usa la app: pedir el código, verificarlo, leer la sesión y cerrarla (`AUTH_ALLOWED_ROUTES`). El resto responde `NOT_FOUND`. Apple y Google (tarea 8) se suman a esa lista.
+- **Motivo:** Better Auth trae más rutas. Con `update-user`, una cuenta podía cambiar su nombre, su país, su 18+ y su versión de términos sin las validaciones del alta. Con `verify` y `updatePhoneNumber`, podía cambiar el número saltándose el flujo de recuperación (R2d–R2e).
+- **Decisión:** como segunda barrera, el servidor rechaza (`FORBIDDEN`) cualquier cambio de nombre, apellido, país, 18+ o términos fuera del alta, y cualquier `updatePhoneNumber`. Cambiar esos datos tendrá su propio camino en la API (Perfil › Mis datos), con sus reglas.
+- **Decisión:** el límite por número (30 s entre códigos y 5 por hora) toma un candado de Postgres por número (`pg_advisory_xact_lock`) mientras lo revisa. Dos pedidos simultáneos ya no se cuelan los dos.
+- **Decisión:** si hay `DATABASE_URL`, `BETTER_AUTH_SECRET` es obligatoria también en desarrollo. El secreto de desarrollo está en el repositorio, que es público: nunca debe usarse con una base de datos de verdad.
+- **Decisión (segunda revisión):** `OTP_PROVIDER=console` solo arranca con la base en memoria o una base en la misma computadora (`localhost`, `127.0.0.1`, `[::1]`), sea cual sea `NODE_ENV`. Con una base compartida (Supabase), la API no arranca hasta tener el proveedor real. **Motivo:** quien lee la consola puede entrar con cualquier número. Antes solo lo impedía `NODE_ENV=production`, y una instancia compartida arrancada en modo desarrollo quedaba expuesta. **Consecuencia:** probar el login contra Supabase espera al proveedor de WhatsApp/SMS (CLAUDE.md §17). Aplicar migraciones no cambia: usa `pnpm db:migrate`, no la API.
+- **Riesgo aceptado:** el límite por número guarda el número como hash con `BETTER_AUTH_SECRET`. Al rotar ese secreto, durante la hora siguiente el límite por número empieza de cero; el límite por IP sigue. Rotar es raro y el efecto dura como mucho una hora. Si se automatiza la rotación, se usará una clave aparte y estable para esos hashes.
+- **Pendiente antes de exponer la API:** comprobar que la migración `0003_auth_tables` está aplicada en la base que usa la API.
+- **No se cambia: `Idempotency-Key` en `verify`.** CLAUDE.md la pide para retirar, enviar un video y pedir acceso. En el login, el código sirve una sola vez y el teléfono es único, así que repetir la petición nunca crea una segunda cuenta: si la primera respuesta se perdió, se pide otro código y se entra a la cuenta ya creada. Se aclaró en `.coderabbit.yaml`.
+- **Sigue aceptado:** Better Auth guarda el código sin cifrar (como mucho 5 minutos). Al 15/12 la última versión estable sigue siendo la 1.7.30. Cuando salga una estable con `storeOTP`, se actualiza y se activa `storeOTP: "encrypted"`, con una prueba.
+- **Pendiente antes de desplegar en Railway:** confirmar qué cabecera trae la IP real del cliente detrás del proxy de Railway, y configurar `advanced.ipAddress` (`ipAddressHeaders` y `trustedProxies`) para que nadie pueda falsificarla y saltarse el límite de 20 códigos por IP. El límite por número no depende de esto. Hoy Better Auth solo confía en un `x-forwarded-for` de un solo valor.
+
+**API**
+
+- **Decisión:** `GET /health/ready` responde `SERVICE_UNAVAILABLE` (503, código nuevo) con la forma de error de siempre.
+- **Decisión:** países y salud siguen las capas de CLAUDE.md §3.2: la ruta llama al servicio y las consultas viven en `repository.ts`. La respuesta de `GET /v1/countries` tiene su esquema en `packages/shared` (`countryListSchema`), con el enum de métodos de cobro. Así la app de la tarea 6 usará el mismo contrato.
+
+**App**
+
+- **Decisión — Bienvenida:** ya no tiene alto fijo. El contenido mide **al menos** la pantalla. Si no cabe, la imagen de ejemplo se achica justo lo que falta, hasta **96 pt**. Si ni así cabe (letra muy grande), la pantalla se desplaza: nada queda cortado (CLAUDE.md §0.8). Con letra normal se ve igual que antes; se mantiene la decisión del 11/12.
+- **Decisión:** el código vale solo para el número al que se mandó (`useCodeRequest`, compartido por R2, R2b y R2e). Si el número cambia, también al elegir otro país, hay que pedir otro código. Si vuelve al mismo número, el código de antes sigue valiendo. El aviso «Te lo mandamos por…» dice el canal del último envío, no el que esté marcado ahora.
+- **Decisión:** en Crear cuenta, si después de confirmar el país se escribe un número de **otro** país (por ejemplo, un «+34…»), la confirmación se anula y se vuelve a preguntar. Elegir a mano un país distinto al del número sigue permitido (alguien que vive en EE. UU. con un número venezolano).
+- **Decisión:** «Sí, vivo aquí» confirma el país que muestra la tarjeta. Antes confirmaba siempre el del número.
+- **Decisión:** el nombre y el apellido no dejan escribir más de 60 caracteres (`PERSON_NAME_MAX_LENGTH`). Así nunca aparece un error confuso por largo.
+- **Accesibilidad:** el texto de las casillas se toca en una zona de 44 pt. Las acciones de la tarjeta de país y los enlaces de Términos y Privacidad tienen etiqueta para el lector de pantalla, que incluye el texto visible. Con letra grande, el título de las hojas baja de línea y el «✕» sigue a la vista. El campo del teléfono avisa a la pantalla al salir sin perder su borde de foco. Al pegar el código «123 456» ya no se pierde el último dígito.
+- **CodeRabbit:** se apagó su ESLint, que no lograba instalar las dependencias. El lint lo corre nuestro CI.
+
+---
+
+## 2026-12-11 · Botón de tema en la Bienvenida (provisional)
+
+- **Decisión:** en la Bienvenida, a la derecha del logo, hay un botón redondo pequeño (`ThemeToggle`) que alterna **solo entre claro y oscuro**. El icono es el modo que se ve: sol es claro y luna es oscuro. Al abrir, la app empieza como el teléfono (Alan, #7). Diego pidió el botón y, el 12/12, quitar un tercer modo «como el teléfono» del botón.
+- **Motivo:** la app tiene modo claro y oscuro (Luma), pero solo seguía al teléfono (Alan, #7). Diego quiere poder ver los dos sin cambiar el ajuste de su iPhone. Por defecto sigue siendo «como el teléfono».
+- **Límites:**
+  - La elección **no se guarda** al cerrar la app. Guardarla necesita almacenamiento local (una librería nueva) o la columna `users.theme_pref` con sesión.
+  - El sitio definitivo es Perfil › Ajustes (S6). Allí se guardará y este botón se podrá quitar.
+- **Alternativas:** esperar a Ajustes (S6); un botón con tres modos (como el teléfono, claro, oscuro), que Diego descartó por confuso.
+
+---
+
+## 2026-12-11 · «¿Cambiaste de número?» (R2d y R2e), solo la parte visual
+
+- **Decisión:**
+  - R2d y R2e se construyen como en el mapa, en `(onboarding)/recuperar` y `/recuperar/confirmar` (CLAUDE.md §6). Sustituyen la pantalla provisional `cambie-numero`. Lo pidió Diego.
+  - R2d pide el número nuevo y cómo confirmar que eres tú: «Con mi TikTok» o «Con mi cédula». «No tengo ninguno de los dos · Escríbenos» lleva a `ayuda/escribenos`, que es provisional hasta la fase 8.
+  - R2e lleva el selector WhatsApp/SMS, igual que R2 y R2b (decisión del 2026-12-07), y luego el código de 6 dígitos.
+  - **Sin servidor todavía:** «Continuar» no comprueba TikTok ni la cédula, y «Confirmar y entrar» va a Inicio (provisional). El cambio real llegará con la API: comprobar que eres tú, desactivar el número viejo, y abrir un ticket si no tiene ninguna de las dos cosas (CLAUDE.md §7).
+- **Desvíos del mapa:**
+  - R2e no muestra «TikTok @maria.clips · eres tú», porque sería un dato inventado. Pone «Confirmaremos que eres tú con tu TikTok» (o «con tu cédula») y mantiene el aviso del número viejo.
+  - El icono de TikTok es una nota musical dibujada con nuestro trazo, no el logo de la marca.
+  - Ninguna forma de confirmar viene marcada de inicio: la persona elige una.
+- **Pendiente:** no hay diseño de qué se pide con «Con mi cédula» (documento y datos de un cobro previo). Se diseña cuando exista el KYC.
+- **Alternativas:** dejar la pantalla provisional hasta tener la API; descartado porque Diego quería verla.
+
+---
+
+## 2026-12-11 · La hoja de país lista todos los países; las hojas pasan a `modal`
+
+- **Problema:** en Expo Go (iPhone), tocar el prefijo «+58» abría una hoja vacía (negra o gris). Lo mismo pasaba con «Solo estás mirando». Las dos usaban `presentation: 'formSheet'`. Además, la hoja solo tenía Venezuela y EE. UU.
+- **Decisión:**
+  - Las dos hojas usan `presentation: 'modal'`, la hoja estándar del sistema: en iPhone se desliza desde abajo y se cierra arrastrando; en Android ocupa la pantalla, con su margen arriba.
+  - R2f lista **todos los países** (245) con su prefijo y un buscador por nombre (sin tildes) o por prefijo. Arriba van «Ya estamos aquí» (VE, EE. UU.) y luego el resto, por orden alfabético. Lo pidió Diego.
+  - Los prefijos salen de libphonenumber (`listDialCodes` en `@billete/shared`) y los nombres de `locales/es/countries.json`, generado con los nombres en español del sistema. No se escriben a mano.
+  - Elegir un país donde aún no estamos cambia el prefijo, pero no deja crear la cuenta. La hoja avisa «Todavía no estamos en España…» y la tarjeta de Crear cuenta muestra el aviso de siempre. Así se mantiene la decisión de Alan (solo países activos), que sigue decidiendo la API en la tarea 6.
+- **Motivo:** quien vive fuera de VE/EE. UU. necesitaba poder escribir su número para ver el aviso, en vez de no encontrar su país. Con 245 países hace falta buscador, y la lista se desplaza entre una cabecera y un «Listo» fijos.
+- **Alternativas:** arreglar `formSheet` (no hay forma de comprobarlo sin el móvil, y la hoja grande es la que mejor encaja con una lista larga); escribir la lista de prefijos a mano (se desactualiza); dejar solo los países activos (Diego lo descartó).
+
+---
+
+## 2026-12-11 · La Bienvenida va centrada y sin nada escondido abajo
+
+- **Decisión:** en R1 el contenido mide justo lo que la pantalla y va centrado, así que nunca queda nada escondido abajo. Conserva el rebote suave al deslizar, igual que las demás pantallas (Diego: «tampoco la quiero extremadamente quieta»). Si falta sitio (móvil pequeño o letra grande), encoge la tarjeta del móvil de ejemplo, nunca los textos ni los botones. Se hace con `Screen centered`, que mide el alto visible.
+- **Motivo:** es una portada de tres botones; tener que bajar para ver «Solo quiero mirar» parecía un fallo, pero una pantalla rígida se siente distinta al resto.
+- **Alternativas:** pantalla fija sin desplazamiento (probada: demasiado quieta); centrada dentro del desplazamiento normal (probada: en el iPhone de Diego seguía quedando algo abajo); quitar la tarjeta de ejemplo en móviles pequeños (pierde lo que mejor explica la app).
+
+---
+
+## 2026-12-11 · La app siempre arranca en la Bienvenida
+
+- **Problema:** en Expo Go (iPhone, por el túnel) la app abría en la lista de trabajos de «Solo mirar». Expo Go la abre con una dirección sin barra final (`exp://…on.expo.app`), que no coincide con «/»; entonces Expo Router abre la primera ruta por orden alfabético, `(guest)/mirar`.
+- **Decisión:** la raíz (`app/_layout.tsx`) declara `unstable_settings.anchor = '(onboarding)'` (antes `initialRouteName`, que Expo 58 da por anticuado) (constante en `src/lib/navigation.ts`). Un test (`start.test.tsx`) abre la app con esa dirección y comprueba que sale la Bienvenida, y que «/mirar» sigue funcionando.
+- **Alternativas:** declarar `(onboarding)` primero en el `Stack` (probado: no basta); renombrar los grupos para cambiar el orden alfabético (frágil).
+
+---
+
+## 2026-12-11 · «Solo mirar» (S0a–S0d) y volver al trabajo
+
+- **Decisión:** S0b «Solo estás mirando» es una hoja (`formSheet`), como en el mapa, con candado en lila de selección (el mapa usaba el azul antiguo). «Crear mi cuenta» y «Ya tengo cuenta» abren R2 y R2b con dos parámetros: `returnTo` (la ruta del trabajo) y `returnLabel` (su nombre). Arriba del formulario aparece «Después te llevamos a · <trabajo>» (S0c, S0d).
+- **Decisión:** al crear la cuenta desde S0c se pasa **por R3 «Así funciona»** (Alan: se ve una vez) y su «Empezar» lleva al trabajo. El mapa iba directo al trabajo; así nadie se salta R3. Al **entrar** (S0d) se va directo al trabajo.
+- **Decisión (seguridad):** `returnTo` solo acepta rutas internas de la app (`/trabajo/123`). Una dirección de fuera (`https://…`, `//…`, `javascript:`) se ignora y se va a Inicio. Así un enlace fabricado no puede sacar a nadie de la app.
+- **Provisional:** S0a todavía no lista trabajos (llegan con la fase 3 y la API). Muestra uno de ejemplo con el nombre del mapa («Streamer de Warzone») para probar el recorrido, y el detalle del trabajo es una pantalla provisional.
+- **Alternativas:** guardar el destino en un estado global (se pierde si se cierra la app y no se puede probar con un enlace); ir directo al trabajo tras crear la cuenta (contradice «R3 una vez»).
+
+## 2026-12-11 · Servidor del login con Better Auth (probado con base en memoria)
+
+- **Decisión:** el login vive en un paquete nuevo, `packages/auth` (previsto en CLAUDE.md §3), con Better Auth **1.7.30 fijada exacta**. Lo usa la API y lo podrá usar el panel (fase 5). Teléfono + código de 6 dígitos, sesión por `Authorization: Bearer` de **60 días** que se renueva una vez al día con el uso (Alan, preguntas 10 y 12: varias sesiones a la vez).
+- **Decisión:** **sin correo**. Better Auth pide correo en sus tipos, pero se probó (test con PGlite) que acepta crear la cuenta con `email` vacío. Así `users.email` sigue siendo opcional y no hay correos inventados. Alternativa descartada: un correo técnico `<id>@sin-correo.invalid`.
+- **Decisión:** el canal (WhatsApp o SMS) viaja en la cabecera `x-otp-channel`, porque `send-otp` no admite campos extra en el cuerpo. «Entrar» manda `x-auth-intent: login`: si el número no tiene cuenta, responde `NEEDS_SIGN_UP` **solo después de acertar el código**, así nadie puede averiguar qué números están registrados.
+- **Decisión:** el último control al crear la cuenta lo hace el servidor (`databaseHooks.user.create.before`): nombre y apellido válidos, país **activo** (si no, `COUNTRY_NOT_AVAILABLE`), 18+ marcado y términos `2026-12-v1` (si no, `TERMS_NOT_ACCEPTED`). Compone `name = "nombre apellido"` y pone la fecha de aceptación.
+- **Decisión — límites:** 20 códigos por IP y hora (regla de Better Auth, guardada en la base para que sobreviva a reinicios), 5 por número y hora y 30 s entre envíos (nuestros, con la tabla `otp_requests`, que guarda **hashes HMAC**, nunca el número ni la IP), 5 intentos por código y caducidad de 5 minutos. Al pasarse, `RATE_LIMITED` u `OTP_RESEND_TOO_SOON` con `Retry-After`.
+- **Decisión:** los errores de Better Auth se traducen a nuestra forma `{ error: { code, message } }` y a nuestros códigos (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`…). Su mensaje en inglés no se reenvía.
+- **Decisión:** **no** se acepta el código `000000` en desarrollo (el plan lo proponía). Haría falta reemplazar la verificación de Better Auth (intentos y caducidad), lo que es menos seguro. En local, el código de verdad sale en la consola de la API con el número enmascarado (`+58••••••••34`).
+- **Decisión:** sin `DATABASE_URL`, la API arranca en local con una **base en memoria** (PGlite, con migraciones y seed base): se puede probar el login sin claves de Supabase. En producción son obligatorias `DATABASE_URL`, `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL`, y la API **no arranca** mientras `OTP_PROVIDER` sea `console` (falta el proveedor real, CLAUDE.md §17).
+- **Decisión:** nuevas rutas `GET /health/ready` (comprueba la base) y `GET /v1/countries` (países activos con su prefijo y cómo se cobra, para R2 y R2f en la tarea 6).
+- **Riesgo aceptado:** Better Auth 1.7.30 guarda el código sin cifrar en `verifications` durante como mucho 5 minutos (tabla con RLS que solo lee la API). Se revisa cuando salga la opción de guardarlo cifrado.
+- **Pendiente:** aplicar la migración `0003_auth_tables` en Supabase necesita las claves y el OK de Alan. No se tocó Supabase.
+- **Alternativas:** endpoints propios que llamen a Better Auth por dentro (se saltarían su límite por IP); guardar los límites en memoria (se pierden al reiniciar y no se comparten entre servidores).
+
+## 2026-12-11 · Pantallas de entrada (R2, R2b, R2c, R2f, R3) sin servidor
+
+- **Decisión:** las cinco pantallas se construyen ya, con el mismo orden y los mismos textos que el mapa, pero **sin red**: «Mandarme el código» solo muestra las casillas y «Continuar»/«Entrar» avanzan. La tarea 6 las conecta con la API (están marcadas con `Tarea 6:` en el código).
+- **Decisión:** R2 lleva **nombre y apellido** en dos campos (Alan, pregunta 19), y el formulario usa React Hook Form + Zod con las reglas de `@billete/shared` (las mismas que usará la API).
+- **Decisión:** el país se **deduce del número** y solo se confirma («¿Vives en Venezuela?»). Si el número es de un país donde no estamos: «Todavía no estamos en tu país» y no se puede seguir. «Continuar» necesita el país confirmado. La lista de países (VE, EE. UU.) y cómo se cobra en cada uno se copió del seed base y es **provisional**: en la tarea 6 la da `GET /v1/countries`.
+- **Decisión:** el país elegido en la hoja R2f se comparte con R2 mediante un estado de interfaz (Zustand), no en la dirección: son dos pantallas distintas y el valor solo vive mientras la app está abierta.
+- **Decisión:** se ocultan hasta su momento: Apple y Google con su «o» (tarea 8, Alan: al final), los enlaces «Leer los Términos completos» (aún no hay URL de la versión 2026-12-v1), el video de 30 s y «Haz el recorrido» de R3 (fase 9), y «¿Cambiaste de número?» lleva a una pantalla provisional.
+- **Decisión:** R3 dice «Lo retiras desde $10.00» (Alan: mínimo $10; el mapa decía $5), calculado con `formatMoney(1000)`. Provisional hasta que lo dé la API.
+- **Decisión:** las fichas de los iconos de R3 usan tonos Luma (el mapa tenía azul, morado y verde del diseño antiguo): lila de selección con el icono en color de enlace para «Elige» y «Publica», y verde suave del dinero para «Cobra», que sí es dinero.
+- **Decisión:** R3 no lleva «Atrás» cuando llega de Crear cuenta (volver al formulario ya no tiene sentido); sí lo lleva con `?from=help`, para cuando se abra desde Ayuda (fase 8).
+- **Decisión:** R2c (Términos) es una pantalla normal con «Atrás», como en el mapa; R2f (País) es una hoja (`formSheet`).
+- **Decisión:** la tarea 4 (reglas compartidas) se hizo antes que la 3, porque R2 necesita `normalizePhone` y `detectCountry`.
+- **Alternativas:** esperar al servidor para construir las pantallas (retrasa ver el flujo en el móvil); mostrar los 8 países del mapa apagados (confunde: no se pueden elegir).
+
+## 2026-12-11 · Componentes del formulario y selector WhatsApp/SMS
+
+- **Decisión:** el mapa no dibuja cómo se elige el canal del código. Se propone `ChannelPicker`, aprobado por Alan (pregunta 14 del test): dos botones iguales, «WhatsApp» y «SMS», debajo de «Tu teléfono», con el mismo alto y radio que los campos (54 pt, radio 14). El elegido va en el color de acción, como las fichas.
+- **Decisión:** el código usa un solo campo de texto real, invisible, debajo de las 6 casillas (`OtpInput`). Así se puede pegar el código entero, el teléfono lo rellena solo desde el SMS (`oneTimeCode` / `sms-otp`) y el lector de pantalla oye «Código… 3 de 6 dígitos».
+- **Decisión:** «Mandar el código otra vez» espera 30 s con la cuenta a la vista (`CountdownLink`): «Mandar el código otra vez (0:25)».
+- **Otras piezas nuevas en `src/ui`:** `Header` e `IconButton` (botón redondo de 44 pt), `Field`, `PhoneField`, `Checkbox` (su texto puede llevar enlaces), `FormCard` (tarjeta pastel del formulario), `Divider` («o»), `SheetHeader` y los iconos SVG (`ArrowLeft`, `Close`, `Check`, `ChevronDown`, `ChatBubble`, `Message`, `Lock`). Se ven en el catálogo, sección «Formulario».
+- **Alternativas:** un `TextInput` por casilla para el código (rompe pegar y autocompletar); un interruptor WhatsApp ↔ SMS (no se entiende que son dos opciones iguales).
+
+## 2026-12-11 · Respuestas de Alan para la fase 2
+
+Diego le pasó a Alan un test de 25 preguntas antes de empezar la fase 2 (entrada y login). Lo que respondió:
+
+- **Git**
+  - **Decisión:** Diego trabaja en su rama `diego` y la sube a GitHub. Las tareas se hacen en ramas locales `diego-<tarea>` y se unen a `diego` sin subirlas. `diego` llega a `main` con un pull request revisado por CodeRabbit.
+  - **Motivo:** una rama por persona; `main` solo cambia con revisión.
+  - **Nota:** se llaman `diego-<tarea>` y no `diego/<tarea>` porque Git no deja tener a la vez una rama `diego` y otra `diego/…` (choca con la carpeta interna de ramas).
+- **Diseño**
+  - **Decisión:** el mapa de `docs/diseno` es el último. El móvil de ejemplo de R1 va como **imagen**, con el hashtag cambiado a `#BILLETE`: «todo es Billete, nada de Moneto». El logo es texto con la letra del sistema. El tema sigue al del teléfono. El selector WhatsApp/SMS se propone con el mismo estilo del mapa.
+  - **Alternativas:** dibujar el móvil con componentes (más trabajo, sin ganancia: es contenido de ejemplo).
+- **Nombre y apellido por separado** (se aparta del mapa, que pide «Nombre»).
+  - **Decisión:** dos campos en R2: «Tu nombre» y «Tu apellido».
+  - **Motivo:** decisión de Alan; sirve para los datos de cobro.
+  - **Cómo:** `users.first_name` y `users.last_name`; `users.name` (lo exige Better Auth) se compone en el servidor.
+- **Login**
+  - **Decisión:** código de 6 dígitos (ya decidido el 2026-12-07). Sesión de 60 días que se renueva con el uso. Varias sesiones a la vez. Límites: 5 códigos por número y 20 por IP cada hora. Solo Expo Go mientras se pueda. Si alguien intenta «Entrar» con un número sin cuenta, va a Crear cuenta con el número ya escrito.
+  - **Motivo:** decisiones del equipo (CLAUDE.md §7 deja la sesión en manos del equipo).
+- **Negocio**
+  - **Decisión:** mínimo de retiro $10 (confirma la decisión provisional). Solo países activos; para el resto, «Todavía no estamos en tu país». Basta la casilla de 18+. Versión de términos `2026-12-v1`, provisional.
+- **Orden y cierre**
+  - **Decisión:** primero las pantallas, luego el servidor. «Así funciona» (R3) se ve una vez y luego desde Ayuda. Apple y Google, al final. Resúmenes de cada tarea por WhatsApp.
+
+## 2026-12-11 · Bienvenida (R1): imagen de ejemplo y tarjeta
+
+- **Decisión:** el móvil de R1 es un recorte de la captura del mapa (`00-00-R1.webp`) con `#MONETO` cambiado por `#BILLETE`, en `apps/mobile/assets/onboarding/phone-sample.png` (@1x, @2x y @3x; 132 × 200 pt). La etiqueta «+$12.40 por este video» **no** va dentro de la imagen: es texto de la app (verde de dinero, `formatMoney`), para que se lea con letra grande y cambie con el modo oscuro.
+- **Decisión:** el degradado pastel de la Billetera pasa a un componente propio, `PastelGradient`, que usan la Billetera y la tarjeta de R1 (siempre dentro de una tarjeta, CLAUDE.md §5).
+- **Riesgo aceptado:** el contenido del video de ejemplo (colores, texto «ESTO NO PUEDE SER LEGAL») viene de la captura y no sigue la paleta Luma: es contenido de TikTok de muestra, no parte de nuestra interfaz.
+- **Alternativas:** dibujar el móvil con componentes; quitarlo. Se descartan: Alan pidió la imagen.
+
 ## 2026-12-08 · Repositorio público en GitHub
 
 - **Decisión:** el repositorio `AlanGHB1/Billete` es **público** (decidido por el equipo).

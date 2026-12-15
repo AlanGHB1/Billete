@@ -27,7 +27,7 @@ Este documento explica **qué hay y por qué**; el detalle exacto de cada column
 
 ## Seguridad (Supabase)
 
-- **RLS activado en las 35 tablas, sin políticas**: nadie que no sea el dueño de las tablas lee ni escribe nada.
+- **RLS activado en las 40 tablas, sin políticas**: nadie que no sea el dueño de las tablas lee ni escribe nada.
 - La migración `0002_revoke_public_roles` además **quita todos los permisos** a `anon` y `authenticated` (los roles de la API REST de Supabase), también para las tablas que se creen después.
 - La API se conecta con el usuario dueño (`postgres`), que no está sujeto a RLS.
 - **Para el equipo:** desactivar también la Data API de Supabase en el panel del proyecto (Settings › API).
@@ -65,16 +65,26 @@ erDiagram
 
 ### Personas — `schema/users.ts`, `schema/staff.ts`
 
-| Tabla             | Para qué                                                                                                                                        | Reglas en la base                                                               |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `users`           | Creadores y equipo. Es también el modelo `user` de Better Auth (`name`, `email`, `email_verified`, `image`, más `phone_e164`/`phone_verified`). | Teléfono único y en E.164. Versión y fecha de términos van juntas.              |
-| `user_kyc`        | «Tus datos» (S5a). Documento y dirección cifrados.                                                                                              | Uno por persona.                                                                |
-| `payout_accounts` | PayPal / Binance (S5a2, S6b). Destino cifrado + `destination_masked` para mostrar sin descifrar. Al cambiarla, la vieja se archiva.             | Una sola principal activa por persona.                                          |
-| `social_accounts` | TikTok / Instagram conectados (tokens cifrados, seguidores, primera vez vista).                                                                 | Una cuenta de TikTok no puede estar en dos personas.                            |
-| `devices`         | Token de Expo para las notificaciones push.                                                                                                     | Token único.                                                                    |
-| `staff_roles`     | Roles del panel (§9).                                                                                                                           | `campaign_admin` siempre con campaña; los demás, globales. Sin roles repetidos. |
+| Tabla             | Para qué                                                                                                                                                                                                                                                                 | Reglas en la base                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `users`           | Creadores y equipo. Es también el modelo `user` de Better Auth (`name`, `email`, `email_verified`, `image`, más `phone_e164`/`phone_verified`). Desde la fase 2, `first_name` y `last_name` por separado; `name` = «nombre apellido». Con teléfono, `email` queda vacío. | Teléfono único y en E.164. Versión y fecha de términos van juntas.              |
+| `user_kyc`        | «Tus datos» (S5a). Documento y dirección cifrados.                                                                                                                                                                                                                       | Uno por persona.                                                                |
+| `payout_accounts` | PayPal / Binance (S5a2, S6b). Destino cifrado + `destination_masked` para mostrar sin descifrar. Al cambiarla, la vieja se archiva.                                                                                                                                      | Una sola principal activa por persona.                                          |
+| `social_accounts` | TikTok / Instagram conectados (tokens cifrados, seguidores, primera vez vista).                                                                                                                                                                                          | Una cuenta de TikTok no puede estar en dos personas.                            |
+| `devices`         | Token de Expo para las notificaciones push.                                                                                                                                                                                                                              | Token único.                                                                    |
+| `staff_roles`     | Roles del panel (§9).                                                                                                                                                                                                                                                    | `campaign_admin` siempre con campaña; los demás, globales. Sin roles repetidos. |
 
-**Fase 2:** Better Auth agrega sus tablas (sesiones, cuentas OAuth, verificaciones, 2FA) con una migración nueva.
+### Login — `schema/auth.ts` (fase 2, migración `0003_auth_tables`)
+
+Las usa Better Auth 1.7 a través de `packages/auth`. Solo las lee la API.
+
+| Tabla           | Para qué                                                                                                        | Reglas en la base                             |
+| --------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `sessions`      | Una por dispositivo. `token` es el `Authorization: Bearer`. Duran 60 días y se renuevan con el uso.             | Token único. Se borran con la persona.        |
+| `accounts`      | Apple y Google (tarea 8). Con teléfono no hay fila. Sus tokens irán cifrados.                                   | Un proveedor + id solo una vez.               |
+| `verifications` | Códigos pendientes («123456:2» = código e intentos fallidos). Duran 5 minutos y se borran al usarse.            | —                                             |
+| `rate_limits`   | Contadores del límite por IP (20 códigos por hora).                                                             | Clave única.                                  |
+| `otp_requests`  | Cada código pedido: límite por número (5 por hora), espera de 30 s y gasto en mensajes. Solo **hashes** (HMAC). | Índice por número y fecha para contar rápido. |
 
 ### Países — `schema/countries.ts`
 
@@ -175,7 +185,8 @@ Ledger de **doble entrada**: cada movimiento es una `ledger_transactions` con do
   - los 8 países del mapa más EE. UU. (activos: VE y US);
   - PayPal y Binance con el mínimo de $10 y las comisiones de §17;
   - las 7 reglas de vistas falsas y sus umbrales;
-  - las cuentas del sistema del ledger.
+  - las cuentas del sistema del ledger;
+  - los Términos vigentes, `2026-12-v1` (provisional, para todos los países).
 
   Si una fila ya existe, **no la pisa** (respeta lo cambiado desde el panel).
 
@@ -187,7 +198,6 @@ Corren contra **PGlite** (Postgres en memoria), con todas las migraciones aplica
 
 ## Pendiente para fases siguientes
 
-- **Fase 2:** tablas de Better Auth.
 - **Fase 3:** relaciones de Drizzle (`relations`) para las consultas con `with`, a medida que la API las necesite.
 - **Fase 6:**
   - cómo marcar «el último snapshot sano» para pagar solo vistas limpias (§10.1);

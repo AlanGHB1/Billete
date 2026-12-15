@@ -19,6 +19,7 @@ import {
   LEDGER_OWNER_TYPES,
   LEDGER_TRANSACTION_TYPES,
   NOTIFICATION_CATEGORIES,
+  OTP_CHANNELS,
   PAY_MODELS,
   PAYOUT_METHODS,
   PAYOUT_STATUSES,
@@ -42,6 +43,7 @@ export const themePrefEnum = pgEnum('theme_pref', THEME_PREFS);
 export const staffRoleEnum = pgEnum('staff_role', STAFF_ROLES);
 export const socialPlatformEnum = pgEnum('social_platform', SOCIAL_PLATFORMS);
 export const socialAccountStatusEnum = pgEnum('social_account_status', SOCIAL_ACCOUNT_STATUSES);
+export const otpChannelEnum = pgEnum('otp_channel', OTP_CHANNELS);
 export const devicePlatformEnum = pgEnum('device_platform', DEVICE_PLATFORMS);
 export const payoutMethodEnum = pgEnum('payout_method', PAYOUT_METHODS);
 

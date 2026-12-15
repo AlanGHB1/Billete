@@ -1,6 +1,7 @@
 export * from './enums';
 export * from './countries';
 export * from './users';
+export * from './auth';
 export * from './campaigns';
 export * from './staff';
 export * from './submissions';

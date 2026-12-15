@@ -16,6 +16,7 @@ import {
   Text,
   WalletCard,
 } from '../../../ui';
+import { FormSample } from './FormSample';
 
 const TYPE_TOKENS = Object.keys(typography) as TypographyToken[];
 const FILTERS = ['filterAll', 'filterClips', 'filterEdit'] as const;
@@ -91,6 +92,8 @@ export function CatalogScreen() {
           </Text>
         </View>
       </Section>
+
+      <FormSample />
 
       <Section title={t('movementsTitle')}>
         <Bubble>

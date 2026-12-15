@@ -2,7 +2,12 @@
   "theme": {
     "system": "Como el teléfono",
     "light": "Claro",
-    "dark": "Oscuro"
+    "dark": "Oscuro",
+    "toggleA11y": "Tema: {{current}}. Toca para cambiar a {{next}}."
   },
-  "brand": "BILLETE"
+  "brand": "BILLETE",
+  "actions": {
+    "back": "Atrás",
+    "close": "Cerrar"
+  }
 }

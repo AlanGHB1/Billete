@@ -25,6 +25,20 @@ describe('logger', () => {
     expect(output).toContain('[oculto]');
   });
 
+  it('oculta también los datos del login', () => {
+    const output = capture((logger) => {
+      logger.info(
+        { body: { phoneNumber: '+584125550134', firstName: 'María', lastName: 'Pérez' } },
+        'x',
+      );
+      logger.info({ headers: { 'set-auth-token': 'token-secreto' } }, 'y');
+    });
+    expect(output).not.toContain('5550134');
+    expect(output).not.toContain('María');
+    expect(output).not.toContain('Pérez');
+    expect(output).not.toContain('token-secreto');
+  });
+
   it('no oculta los códigos de error', () => {
     const output = capture((logger) => logger.warn({ error: { code: 'NOT_FOUND' } }, 'z'));
     expect(output).toContain('NOT_FOUND');

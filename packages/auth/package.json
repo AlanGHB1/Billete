@@ -1,0 +1,32 @@
+{
+  "name": "@billete/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Login con Better Auth (teléfono + código por WhatsApp/SMS). Lo usan la API y, más adelante, el panel.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@billete/db": "workspace:*",
+    "@billete/shared": "workspace:*",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "uuid": "^14.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@billete/config": "workspace:*",
+    "@electric-sql/pglite": "~0.6.1",
+    "@types/node": "^24.10.0",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
