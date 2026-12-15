@@ -33,10 +33,23 @@ describe('loadEnv', () => {
   });
 
   it('con una base de datos de verdad exige un secreto propio, también en desarrollo', () => {
-    const DATABASE_URL = PRODUCTION.DATABASE_URL;
+    const DATABASE_URL = 'postgres://usuario:clave@localhost:5432/billete';
     expect(() => loadEnv({ DATABASE_URL })).toThrow(/BETTER_AUTH_SECRET/);
     expect(loadEnv({ DATABASE_URL, BETTER_AUTH_SECRET: 'x'.repeat(40) }).DATABASE_URL).toBe(
       DATABASE_URL,
+    );
+  });
+
+  it('el código en la consola solo vale con la base en memoria o una base local', () => {
+    const BETTER_AUTH_SECRET = 'x'.repeat(40);
+    expect(loadEnv({}).OTP_PROVIDER).toBe('console');
+    for (const host of ['localhost', '127.0.0.1', '[::1]']) {
+      const DATABASE_URL = `postgres://usuario:clave@${host}:5432/billete`;
+      expect(loadEnv({ DATABASE_URL, BETTER_AUTH_SECRET }).OTP_PROVIDER).toBe('console');
+    }
+    // Una base compartida (Supabase), aunque sea en desarrollo: no arranca.
+    expect(() => loadEnv({ DATABASE_URL: PRODUCTION.DATABASE_URL, BETTER_AUTH_SECRET })).toThrow(
+      /OTP_PROVIDER/,
     );
   });
 

@@ -6,6 +6,9 @@ import { z } from 'zod';
  */
 export const DEV_AUTH_SECRET = 'solo-desarrollo-no-usar-en-produccion-billete';
 
+/** Una base de datos en esta misma computadora. */
+const LOCAL_DB_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
 /**
  * Variables de entorno de la API, validadas al arrancar. Si falta o sobra algo, la API no
  * arranca y dice **qué variable** falla, nunca su valor.
@@ -23,13 +26,30 @@ const envSchema = z
     BETTER_AUTH_SECRET: z.string().min(32).optional(),
     /** Dirección pública de la API. En local: `http://localhost:<PORT>`. */
     BETTER_AUTH_URL: z.url().optional(),
-    /** Quién manda el código. `console`: lo escribe en la consola (solo desarrollo). */
+    /**
+     * Quién manda el código. `console`: lo escribe en la consola; solo con la base en memoria o
+     * una base local, y nunca en producción.
+     */
     OTP_PROVIDER: z.enum(['console']).default('console'),
   })
   .superRefine((env, ctx) => {
     // El secreto de desarrollo está en el repositorio (público): nunca con una base de verdad.
     if (env.DATABASE_URL && !env.BETTER_AUTH_SECRET) {
       ctx.addIssue({ code: 'custom', path: ['BETTER_AUTH_SECRET'], message: 'obligatoria' });
+    }
+    // Con el código en la consola, quien la lea entra con cualquier número. Por eso solo vale con
+    // la base en memoria o una de esta computadora, nunca con una compartida (Supabase), sea cual
+    // sea NODE_ENV.
+    if (
+      env.OTP_PROVIDER === 'console' &&
+      env.DATABASE_URL &&
+      !LOCAL_DB_HOSTS.has(new URL(env.DATABASE_URL).hostname)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['OTP_PROVIDER'],
+        message: 'console solo con base local',
+      });
     }
     if (env.NODE_ENV !== 'production') return;
     for (const name of ['DATABASE_URL', 'BETTER_AUTH_SECRET', 'BETTER_AUTH_URL'] as const) {
