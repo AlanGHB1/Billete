@@ -8,7 +8,8 @@ export interface CountryConfirmCardProps {
   suggested: Country | undefined;
   /** País ya confirmado o elegido. */
   confirmed: Country | undefined;
-  onConfirm: () => void;
+  /** Confirma el país que muestra la tarjeta (el elegido o, si aún no hay, el sugerido). */
+  onConfirm: (code: string) => void;
   onChange: () => void;
 }
 
@@ -49,6 +50,7 @@ export function CountryConfirmCard({
         </Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t('country.chooseOther')}
           onPress={onChange}
           className="min-h-11 justify-center self-start active:opacity-60"
         >
@@ -82,8 +84,9 @@ export function CountryConfirmCard({
       <View className="flex-row gap-2">
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t('country.yesA11y', { country: name })}
           accessibilityState={{ selected: isConfirmed }}
-          onPress={onConfirm}
+          onPress={() => onConfirm(shown.code)}
           className={cx(
             'min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-3 active:opacity-80',
             isConfirmed ? 'bg-action' : 'bg-surface',
@@ -100,6 +103,7 @@ export function CountryConfirmCard({
         </Pressable>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t('country.changeA11y')}
           onPress={onChange}
           className="min-h-11 flex-1 items-center justify-center rounded-full bg-surface px-3 active:opacity-80"
         >

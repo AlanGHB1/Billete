@@ -55,6 +55,28 @@ describe('PhoneField', () => {
     await fireEvent.changeText(screen.getByLabelText('Tu teléfono'), '412 555 0134');
     expect(onChange).toHaveBeenCalledWith('412 555 0134');
   });
+
+  it('avisa a la pantalla al entrar y salir del campo, sin perder su propio borde de foco', async () => {
+    const onFocus = jest.fn();
+    const onBlur = jest.fn();
+    await renderWithTheme(
+      <PhoneField
+        label="Tu teléfono"
+        dialCode="+58"
+        dialCodeLabel="Prefijo +58, cambiar país"
+        onPressDialCode={() => undefined}
+        value=""
+        onChangeText={() => undefined}
+        onFocus={onFocus}
+        onBlur={onBlur}
+      />,
+    );
+    const input = screen.getByLabelText('Tu teléfono');
+    await fireEvent(input, 'focus');
+    expect(onFocus).toHaveBeenCalled();
+    await fireEvent(input, 'blur');
+    expect(onBlur).toHaveBeenCalled();
+  });
 });
 
 function CheckboxDemo({ onLink }: { onLink: () => void }) {
@@ -90,6 +112,13 @@ describe('Checkbox', () => {
     expect(onLink).toHaveBeenCalled();
     expect(box).not.toBeChecked();
   });
+
+  it('tocar la zona del texto también marca la casilla', async () => {
+    await renderWithTheme(<CheckboxDemo onLink={() => undefined} />);
+    // La zona mide 44 pt o más (min-h-11); en los tests no se aplican los estilos de NativeWind.
+    await fireEvent.press(screen.getByTestId('checkbox-label'));
+    expect(screen.getByRole('checkbox')).toBeChecked();
+  });
 });
 
 function OtpDemo() {
@@ -113,6 +142,15 @@ describe('OtpInput', () => {
     expect(screen.getByText('4')).toBeOnTheScreen();
     expect(screen.getByText('7')).toBeOnTheScreen();
     expect(input).toHaveAccessibilityValue({ text: '6 de 6 dígitos' });
+  });
+
+  it('pegar el código con un espacio no pierde el último dígito', async () => {
+    await renderWithTheme(<OtpDemo />);
+    const input = screen.getByLabelText('Código que te llegó por mensaje');
+    // Sin límite nativo de largo: lo cortaría antes de quitar el espacio.
+    expect(input.props.maxLength).toBeUndefined();
+    await fireEvent.changeText(input, '123 456');
+    expect(input).toHaveDisplayValue('123456');
   });
 });
 

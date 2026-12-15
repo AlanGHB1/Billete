@@ -1,7 +1,8 @@
 import { formatMoney } from '@billete/shared';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, View } from 'react-native';
+import { Image, useWindowDimensions, View } from 'react-native';
 import phoneSample from '../../../../assets/onboarding/phone-sample.png';
 import { Button, PastelGradient, Screen, Text, ThemeToggle } from '../../../ui';
 
@@ -12,17 +13,32 @@ import { Button, PastelGradient, Screen, Text, ThemeToggle } from '../../../ui';
 // no un dato de negocio: la app nunca calcula dinero.
 const SAMPLE_EARNING_CENTS = 1240;
 
+/** Alto de la imagen de ejemplo cuando hay sitio. */
+const SAMPLE_HEIGHT = 200;
+/** Más chica ya no se entiende: a partir de aquí, mejor desplazar que encoger. */
+const SAMPLE_MIN_HEIGHT = 96;
+
 /** R1 · Bienvenida: lo primero que ve alguien sin sesión. Una sola acción principal. */
 export function WelcomeScreen() {
   const { t } = useTranslation('onboarding');
   const { t: tc } = useTranslation('common');
   const router = useRouter();
 
+  // Si no cabe (móvil pequeño o letra grande), se encoge la imagen del ejemplo justo lo que falta,
+  // nunca los textos ni los botones. Si cambia la pantalla o la letra, se mide de nuevo.
+  const { height, fontScale } = useWindowDimensions();
+  const sizeKey = `${height}:${fontScale}`;
+  const [fit, setFit] = useState({ key: sizeKey, height: SAMPLE_HEIGHT });
+  const sampleHeight = fit.key === sizeKey ? fit.height : SAMPLE_HEIGHT;
+  const shrinkSample = (overflow: number) => {
+    if (overflow < 1 || sampleHeight <= SAMPLE_MIN_HEIGHT) return;
+    setFit({ key: sizeKey, height: Math.max(SAMPLE_MIN_HEIGHT, sampleHeight - overflow) });
+  };
+
   return (
-    // Se ve entera y centrada, con el rebote suave de las demás pantallas (Diego, 11/12).
-    // Si no cabe (móvil pequeño o letra grande), encoge la tarjeta del ejemplo, nunca los textos
-    // ni los botones.
-    <Screen centered className="gap-5 pt-2">
+    // Se ve entera y centrada, con el rebote suave de las demás pantallas (Diego, 11/12). Si ni
+    // con la imagen chica cabe, la pantalla se desplaza: nada queda cortado.
+    <Screen centered onOverflowChange={shrinkSample} className="gap-5 pt-2">
       {/* Logo centrado y, a su derecha, el botón del tema (un hueco igual a la izquierda lo
           mantiene centrado). */}
       <View className="flex-row items-center">
@@ -37,14 +53,14 @@ export function WelcomeScreen() {
         <ThemeToggle />
       </View>
 
-      <View className="min-h-0 shrink items-center gap-4 overflow-hidden rounded-card-large bg-card-base px-6 pb-5 pt-6">
+      <View className="items-center gap-4 overflow-hidden rounded-card-large bg-card-base px-6 pb-5 pt-6">
         <PastelGradient />
         <Image
           source={phoneSample}
           accessible
           accessibilityRole="image"
           accessibilityLabel={t('welcome.sampleAlt')}
-          style={{ height: 200, aspectRatio: 132 / 200, flexShrink: 1, minHeight: 0 }}
+          style={{ height: sampleHeight, aspectRatio: 132 / 200 }}
           resizeMode="contain"
         />
         <View className="rounded-full bg-surface px-5 py-2.5">

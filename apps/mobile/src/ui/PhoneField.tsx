@@ -34,6 +34,8 @@ export function PhoneField({
   onChangeText,
   error,
   className,
+  onFocus,
+  onBlur,
   ...props
 }: PhoneFieldProps) {
   const { palette } = useTheme();
@@ -66,9 +68,16 @@ export function PhoneField({
           autoComplete="tel"
           placeholderTextColor={palette.text2}
           className={cx('flex-1', inputBoxClass(focused, Boolean(error)))}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
           {...props}
+          // Después de {...props}: el borde de foco y el callback de la pantalla funcionan juntos.
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
         />
       </View>
       {error ? (

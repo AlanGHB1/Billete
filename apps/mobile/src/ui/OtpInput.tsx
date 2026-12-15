@@ -61,8 +61,9 @@ export function OtpInput({
         <TextInput
           ref={input}
           value={value}
+          // Sin maxLength: al pegar «123 456», el límite nativo cortaría el último dígito. El
+          // saneado ya deja solo `length` dígitos.
           onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, length))}
-          maxLength={length}
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           autoComplete="sms-otp"

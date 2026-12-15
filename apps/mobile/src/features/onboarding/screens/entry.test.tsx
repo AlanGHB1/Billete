@@ -1,6 +1,6 @@
 import '../../../lib/i18n';
 import { beforeEach, describe, expect, it } from '@jest/globals';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '../../../theme';
 import { useCountryChoice } from '../countries';
@@ -47,6 +47,15 @@ async function typeCode(value: string) {
   await fireEvent.changeText(screen.getByLabelText('Código que te llegó por mensaje'), value);
 }
 
+/**
+ * Lo que hace «Listo» en la hoja de país (R2f). Sin navegar: en estos tests, ir a la hoja y
+ * volver monta la pantalla de nuevo y se pierde lo escrito; en el teléfono, la pantalla de
+ * abajo sigue viva.
+ */
+async function chooseCountry(code: string) {
+  await act(() => useCountryChoice.getState().confirm(code));
+}
+
 beforeEach(() => {
   useCountryChoice.getState().reset();
 });
@@ -70,7 +79,7 @@ describe('Crear cuenta (R2)', () => {
     await renderApp('/crear-cuenta');
     await typePhone('+1 202 555 0134');
     expect(screen.getByText('¿Vives en Estados Unidos?')).toBeOnTheScreen();
-    await press('button', 'Sí, vivo aquí');
+    await press('button', /^Sí, vivo aquí/);
     expect(screen.getByText('Vives en Estados Unidos')).toBeOnTheScreen();
   });
 
@@ -80,7 +89,7 @@ describe('Crear cuenta (R2)', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Todavía no estamos en tu país. Te avisaremos.',
     );
-    expect(screen.queryByRole('button', { name: 'Sí, vivo aquí' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Sí, vivo aquí/ })).toBeNull();
   });
 
   it('«Continuar» se enciende solo con todo completo y lleva a «Así funciona»', async () => {
@@ -90,7 +99,7 @@ describe('Crear cuenta (R2)', () => {
 
     await fillName();
     await typePhone('412 555 0134');
-    await press('button', 'Sí, vivo aquí');
+    await press('button', /^Sí, vivo aquí/);
     await press('radio', 'SMS');
     await press('button', 'Mandarme el código');
     expect(
@@ -118,10 +127,46 @@ describe('Crear cuenta (R2)', () => {
     expect(screen.queryByLabelText('Código que te llegó por mensaje')).toBeNull();
   });
 
+  it('el aviso dice por dónde salió el código, aunque después se marque otro canal', async () => {
+    await renderApp('/crear-cuenta');
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    const sentByWhatsApp = 'Te lo mandamos por WhatsApp. Puede tardar unos segundos.';
+    expect(screen.getByText(sentByWhatsApp)).toBeOnTheScreen();
+    await press('radio', 'SMS');
+    expect(screen.getByText(sentByWhatsApp)).toBeOnTheScreen();
+  });
+
+  it('confirmar un país y luego escribir un número de otro vuelve a preguntar', async () => {
+    await renderApp('/crear-cuenta');
+    await typePhone('412 555 0134');
+    await press('button', /^Sí, vivo aquí/);
+    expect(screen.getByText('Vives en Venezuela')).toBeOnTheScreen();
+    // Otro número del mismo país: la confirmación sigue.
+    await typePhone('412 555 0135');
+    expect(screen.getByText('Vives en Venezuela')).toBeOnTheScreen();
+    // Un número de España: la confirmación ya no vale, y allí todavía no estamos.
+    await typePhone('+34 612 55 50 13');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Todavía no estamos en tu país. Te avisaremos.',
+    );
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+  });
+
+  it('«Sí, vivo aquí» confirma el país que muestra la tarjeta', async () => {
+    await renderApp('/crear-cuenta');
+    await typePhone('+58 412 555 0134');
+    expect(screen.getByText('¿Vives en Venezuela?')).toBeOnTheScreen();
+    await chooseCountry('US');
+    expect(screen.getByText('Vives en Estados Unidos')).toBeOnTheScreen();
+    await press('button', /^Sí, vivo aquí/);
+    expect(screen.getByText('Vives en Estados Unidos')).toBeOnTheScreen();
+  });
+
   it('«No, cambiar» abre la hoja de país y «Listo» vuelve con el país elegido', async () => {
     const app = await renderApp('/crear-cuenta');
     await typePhone('412 555 0134');
-    await press('button', 'No, cambiar');
+    await press('button', /^No, cambiar/);
     expect(app.getPathname()).toBe('/pais');
     expect(screen.getByRole('header', { name: '¿En qué país vives?' })).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'Venezuela, prefijo +58' })).toBeChecked();
@@ -208,6 +253,24 @@ describe('Entrar (R2b)', () => {
 
     await fireEvent.press(enter());
     expect(app.getPathname()).toBe('/inicio');
+  });
+
+  it('el código vale solo para el número al que se mandó, también si cambia el país', async () => {
+    await renderApp('/entrar');
+    await typePhone('212 555 0134');
+    await press('button', 'Mandarme el código');
+    await typeCode('123456');
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
+
+    // El mismo texto ahora es un número de Estados Unidos: hay que pedir otro código.
+    await chooseCountry('US');
+    expect(screen.queryByLabelText('Código que te llegó por mensaje')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Mandarme el código' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled();
+
+    // De vuelta al número de antes, el código que llegó sigue valiendo.
+    await chooseCountry('VE');
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
   });
 
   it('«No tengo cuenta · Crear una» lleva a Crear cuenta con el número escrito', async () => {
