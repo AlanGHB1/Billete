@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Button, FormCard, Header, IdCard, PhoneField, Screen, Text, TikTok } from '../../../ui';
 import { MethodOption } from '../components/MethodOption';
-import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
+import { useCountryChoice } from '../countries';
+import { useCountryCatalog } from '../queries';
 
 /** Cómo confirma la persona que la cuenta es suya (CLAUDE.md §7, «Recuperar por cambio de número»). */
 export type RecoverMethod = 'tiktok' | 'document';
@@ -21,14 +22,17 @@ export function RecoverScreen() {
   const { t } = useTranslation('onboarding');
   const router = useRouter();
   const chosenCode = useCountryChoice((s) => s.confirmed);
+  const catalog = useCountryCatalog();
   const [phone, setPhone] = useState('');
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [method, setMethod] = useState<RecoverMethod | null>(null);
 
-  const chosen = findCountry(chosenCode);
-  const phoneE164 = normalizePhone(phone, (chosen ?? DEFAULT_COUNTRY).code);
+  const chosen = catalog.find(chosenCode);
+  const phoneE164 = normalizePhone(phone, (chosen ?? catalog.defaultCountry).code);
   const dialCountry =
-    chosen ?? findCountry(phoneE164 ? detectCountry(phoneE164) : undefined) ?? DEFAULT_COUNTRY;
+    chosen ??
+    catalog.find(phoneE164 ? detectCountry(phoneE164) : undefined) ??
+    catalog.defaultCountry;
   const canContinue = phoneE164 !== null && method !== null;
 
   return (

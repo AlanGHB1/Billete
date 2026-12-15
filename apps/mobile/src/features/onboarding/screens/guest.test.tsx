@@ -1,8 +1,8 @@
 import '../../../lib/i18n';
 import { beforeEach, describe, expect, it } from '@jest/globals';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import type { ReactNode } from 'react';
-import { ThemeProvider } from '../../../theme';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { mockAuthApi } from '../../../test-api';
+import { createAppWrapper } from '../../../test-utils';
 import { useCountryChoice } from '../countries';
 import { CountryScreen } from './CountryScreen';
 import { GuestBrowseScreen } from './GuestBrowseScreen';
@@ -28,9 +28,7 @@ const ROUTES = {
 function renderApp(initialUrl: string) {
   return renderRouter(ROUTES, {
     initialUrl,
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider initialPreference="light">{children}</ThemeProvider>
-    ),
+    wrapper: createAppWrapper(),
   });
 }
 
@@ -45,6 +43,7 @@ async function phoneAndCode() {
 
 beforeEach(() => {
   useCountryChoice.getState().reset();
+  mockAuthApi();
 });
 
 describe('Solo mirar (S0a → S0b)', () => {
@@ -77,7 +76,7 @@ describe('Crear cuenta y volver al trabajo (S0c)', () => {
     await press('checkbox', 'Tengo 18 años o más');
     await press('checkbox', 'Acepto los Términos y la Política de privacidad');
     await press('button', 'Continuar');
-    expect(app.getPathname()).toBe('/asi-funciona');
+    await waitFor(() => expect(app.getPathname()).toBe('/asi-funciona'));
 
     await press('button', 'Empezar');
     expect(app.getPathname()).toBe('/trabajo/ejemplo');
@@ -94,7 +93,7 @@ describe('Entrar y volver al trabajo (S0d)', () => {
 
     await phoneAndCode();
     await press('button', 'Entrar');
-    expect(app.getPathname()).toBe('/trabajo/ejemplo');
+    await waitFor(() => expect(app.getPathname()).toBe('/trabajo/ejemplo'));
   });
 
   it('«No tengo cuenta» conserva el trabajo al que volver', async () => {
@@ -110,7 +109,7 @@ describe('seguridad del destino', () => {
     expect(screen.queryByLabelText(/Después te llevamos a/)).toBeNull();
     await phoneAndCode();
     await press('button', 'Entrar');
-    expect(app.getPathname()).toBe('/inicio');
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
   });
 
   it('«Así funciona» tampoco sigue un destino de fuera', async () => {

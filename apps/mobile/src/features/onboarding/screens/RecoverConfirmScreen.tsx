@@ -60,7 +60,7 @@ export function RecoverConfirmScreen() {
           onSendCode={() => {
             // Más adelante: aquí se pide el código a la API para el número nuevo.
             setCode('');
-            request.send();
+            void request.send();
           }}
           code={code}
           onChangeCode={setCode}

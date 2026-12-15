@@ -26,6 +26,10 @@ export interface OtpFieldsProps {
   /** Cambia con cada envío: reinicia la cuenta atrás de 30 s. */
   sendCount: number;
   onSendCode: () => void;
+  /** Se está pidiendo el código a la API. */
+  sending?: boolean;
+  /** Por qué no salió el código, ya en español. */
+  sendError?: string;
   code: string;
   onChangeCode: (value: string) => void;
   codeError?: string;
@@ -44,6 +48,8 @@ export function OtpFields({
   sentChannel,
   sendCount,
   onSendCode,
+  sending = false,
+  sendError,
   code,
   onChangeCode,
   codeError,
@@ -98,9 +104,15 @@ export function OtpFields({
           variant="soft"
           label={t('phone.sendCode')}
           disabled={!canSend}
+          loading={sending}
           onPress={onSendCode}
         />
       )}
+      {sendError ? (
+        <Text variant="footnote" tone="danger" accessibilityRole="alert">
+          {sendError}
+        </Text>
+      ) : null}
       {afterCode}
     </>
   );

@@ -1,8 +1,20 @@
 import '../../../lib/i18n';
+import { CURRENT_TERMS_VERSION } from '@billete/shared';
 import { beforeEach, describe, expect, it } from '@jest/globals';
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import type { ReactNode } from 'react';
-import { ThemeProvider } from '../../../theme';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { readSessionToken } from '../../../lib/secureStorage';
+import {
+  API_COUNTRIES,
+  TEST_SESSION_TOKEN,
+  apiError,
+  goOffline,
+  json,
+  mockApi,
+  mockAuthApi,
+  requestsTo,
+} from '../../../test-api';
+import { createAppWrapper } from '../../../test-utils';
+import { ProvisionalHomeScreen, useSessionStore } from '../../auth';
 import { useCountryChoice } from '../countries';
 import { CountryScreen } from './CountryScreen';
 import { HowItWorksScreen } from './HowItWorksScreen';
@@ -24,15 +36,13 @@ const ROUTES = {
   '(onboarding)/recuperar/index': RecoverScreen,
   '(onboarding)/recuperar/confirmar': RecoverConfirmScreen,
   'ayuda/escribenos': () => <WipScreen screenName="Escríbenos" phase={8} />,
-  inicio: () => <WipScreen screenName="Inicio" phase={3} />,
+  inicio: ProvisionalHomeScreen,
 };
 
 function renderApp(initialUrl: string) {
   return renderRouter(ROUTES, {
     initialUrl,
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider initialPreference="light">{children}</ThemeProvider>
-    ),
+    wrapper: createAppWrapper(),
   });
 }
 
@@ -56,8 +66,12 @@ async function chooseCountry(code: string) {
   await act(() => useCountryChoice.getState().confirm(code));
 }
 
+const SEND_OTP = 'POST /api/auth/phone-number/send-otp';
+const VERIFY = 'POST /api/auth/phone-number/verify';
+
 beforeEach(() => {
   useCountryChoice.getState().reset();
+  mockAuthApi();
 });
 
 describe('Crear cuenta (R2)', () => {
@@ -114,8 +128,57 @@ describe('Crear cuenta (R2)', () => {
     expect(continueButton()).toBeEnabled();
 
     await fireEvent.press(continueButton());
-    expect(app.getPathname()).toBe('/asi-funciona');
+    await waitFor(() => expect(app.getPathname()).toBe('/asi-funciona'));
     expect(screen.getByRole('header', { name: 'Así funciona' })).toBeOnTheScreen();
+
+    // El código salió por el canal elegido y la cuenta se creó con lo de la pantalla.
+    const [send] = requestsTo(SEND_OTP);
+    expect(send?.headers.get('x-otp-channel')).toBe('sms');
+    expect(send?.body).toEqual({ phoneNumber: '+584125550134' });
+    const [verify] = requestsTo(VERIFY);
+    expect(verify?.headers.get('x-auth-intent')).toBeNull();
+    expect(verify?.body).toEqual({
+      phoneNumber: '+584125550134',
+      code: '123456',
+      firstName: 'María',
+      lastName: 'Pérez',
+      countryCode: 'VE',
+      isAdultConfirmed: true,
+      termsVersionAccepted: CURRENT_TERMS_VERSION,
+    });
+    expect(readSessionToken()).toBe(TEST_SESSION_TOKEN);
+    // «Así funciona» ya sabe el mínimo de retiro del país de la cuenta.
+    expect(await screen.findByText(/Lo retiras desde \$10/)).toBeOnTheScreen();
+  });
+
+  it('si el código no sale, dice por qué y deja pedirlo otra vez', async () => {
+    mockApi({ [SEND_OTP]: () => apiError('RATE_LIMITED', 429) });
+    await renderApp('/crear-cuenta');
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    expect(
+      await screen.findByText('Hiciste muchos intentos. Espera un rato y vuelve a probar.'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Código que te llegó por mensaje')).toBeNull();
+
+    mockApi({ [SEND_OTP]: () => json({ message: 'code sent' }) });
+    await press('button', 'Mandarme el código');
+    expect(await screen.findByLabelText('Código que te llegó por mensaje')).toBeOnTheScreen();
+    expect(screen.queryByText(/Hiciste muchos intentos/)).toBeNull();
+  });
+
+  it('sin la lista de países de la API, la tarjeta no dice que no estamos y deja reintentar', async () => {
+    mockApi({ 'GET /v1/countries': () => apiError('INTERNAL_ERROR', 500) });
+    await renderApp('/crear-cuenta');
+    await typePhone('412 555 0134');
+    expect(
+      await screen.findByText('No pudimos comprobar tu país. Revisa tu conexión.'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Todavía no estamos en tu país/)).toBeNull();
+
+    mockApi({ 'GET /v1/countries': () => json({ items: API_COUNTRIES }) });
+    await press('button', 'Reintentar');
+    expect(await screen.findByText('¿Vives en Venezuela?')).toBeOnTheScreen();
   });
 
   it('cambiar el número después de pedir el código obliga a pedirlo otra vez', async () => {
@@ -170,6 +233,7 @@ describe('Crear cuenta (R2)', () => {
     expect(app.getPathname()).toBe('/pais');
     expect(screen.getByRole('header', { name: '¿En qué país vives?' })).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'Venezuela, prefijo +58' })).toBeChecked();
+    // Las formas de cobro de cada país las da la API.
     expect(screen.getByText('Binance')).toBeOnTheScreen();
 
     await press('radio', 'Estados Unidos, prefijo +1');
@@ -235,6 +299,7 @@ describe('Crear cuenta (R2)', () => {
   it('llega con el número ya escrito si viene de Entrar', async () => {
     await renderApp('/crear-cuenta?phone=4125550134');
     expect(screen.getByLabelText('Tu teléfono')).toHaveDisplayValue('4125550134');
+    expect(screen.queryByText(/No hay cuenta con este número/)).toBeNull();
   });
 });
 
@@ -252,7 +317,55 @@ describe('Entrar (R2b)', () => {
     expect(enter()).toBeEnabled();
 
     await fireEvent.press(enter());
-    expect(app.getPathname()).toBe('/inicio');
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
+    const [verify] = requestsTo(VERIFY);
+    expect(verify?.headers.get('x-auth-intent')).toBe('login');
+    expect(verify?.body).toEqual({ phoneNumber: '+584125550134', code: '123456' });
+    expect(readSessionToken()).toBe(TEST_SESSION_TOKEN);
+    expect(await screen.findByText('Entraste como María.')).toBeOnTheScreen();
+  });
+
+  async function phoneAndCode() {
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    await typeCode('123456');
+  }
+
+  it('un código equivocado se dice debajo de las casillas y no entra', async () => {
+    mockApi({ [VERIFY]: () => apiError('OTP_INVALID', 400) });
+    const app = await renderApp('/entrar');
+    await phoneAndCode();
+    await press('button', 'Entrar');
+    const wrongCode = 'Ese código no es correcto. Revísalo e inténtalo otra vez.';
+    expect(await screen.findByText(wrongCode)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/entrar');
+    expect(readSessionToken()).toBeNull();
+
+    // Al corregir el código, el aviso se va.
+    await typeCode('654321');
+    expect(screen.queryByText(wrongCode)).toBeNull();
+  });
+
+  it('si el número no tiene cuenta, pasa a Crear cuenta con el número y un aviso', async () => {
+    mockApi({ [VERIFY]: () => apiError('NEEDS_SIGN_UP', 404) });
+    const app = await renderApp('/entrar');
+    await phoneAndCode();
+    await press('button', 'Entrar');
+    await waitFor(() => expect(app.getPathname()).toBe('/crear-cuenta'));
+    expect(screen.getByText('No hay cuenta con este número. Vamos a crearla.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tu teléfono')).toHaveDisplayValue('412 555 0134');
+    expect(readSessionToken()).toBeNull();
+  });
+
+  it('sin conexión lo dice sobre «Entrar» y no cierra la pantalla', async () => {
+    const app = await renderApp('/entrar');
+    await phoneAndCode();
+    goOffline();
+    await press('button', 'Entrar');
+    expect(
+      await screen.findByText('No hay conexión. Revisa tu señal o tu Wi-Fi.'),
+    ).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/entrar');
   });
 
   it('el código vale solo para el número al que se mandó, también si cambia el país', async () => {
@@ -326,7 +439,9 @@ describe('¿Cambiaste de número? (R2d y R2e)', () => {
     await typeCode('123456');
     expect(confirm()).toBeEnabled();
     await fireEvent.press(confirm());
-    expect(app.getPathname()).toBe('/inicio');
+    // Recuperar aún no abre sesión (llega con la conexión con TikTok): Inicio, sin sesión,
+    // vuelve a la Bienvenida.
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
   });
 
   it('el prefijo abre la hoja de país con el título de recuperar', async () => {
@@ -350,18 +465,58 @@ describe('¿Cambiaste de número? (R2d y R2e)', () => {
 
 describe('Así funciona (R3)', () => {
   it('muestra los tres pasos con el mínimo de retiro y «Empezar» lleva a Inicio', async () => {
+    await act(() => useSessionStore.getState().signIn(TEST_SESSION_TOKEN));
     const app = await renderApp('/asi-funciona');
     expect(screen.getByText('Elige un trabajo')).toBeOnTheScreen();
     expect(screen.getByText('Publica tu video')).toBeOnTheScreen();
-    expect(screen.getByText(/Lo retiras desde \$10/)).toBeOnTheScreen();
+    // El mínimo es el del país de la cuenta, según la API.
+    expect(await screen.findByText(/Lo retiras desde \$10/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
 
     await press('button', 'Empezar');
     expect(app.getPathname()).toBe('/inicio');
   });
 
+  it('si no sabe el país, no inventa el mínimo', async () => {
+    await renderApp('/asi-funciona?from=help');
+    expect(screen.getByText('Te pagamos por las vistas.')).toBeOnTheScreen();
+    expect(screen.queryByText(/Lo retiras desde/)).toBeNull();
+  });
+
   it('desde Ayuda lleva «Atrás»', async () => {
     await renderApp('/asi-funciona?from=help');
     expect(screen.getByRole('button', { name: 'Atrás' })).toBeOnTheScreen();
+  });
+});
+
+describe('Inicio provisional y sesión', () => {
+  it('«Cerrar sesión» la anula en la API, borra el token y vuelve a la Bienvenida', async () => {
+    await act(() => useSessionStore.getState().signIn(TEST_SESSION_TOKEN));
+    const app = await renderApp('/inicio');
+    expect(await screen.findByText('Entraste como María.')).toBeOnTheScreen();
+
+    await press('button', 'Cerrar sesión');
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    const [signOut] = requestsTo('POST /api/auth/sign-out');
+    expect(signOut?.headers.get('authorization')).toBe(`Bearer ${TEST_SESSION_TOKEN}`);
+    expect(readSessionToken()).toBeNull();
+  });
+
+  it('sin conexión, «Cerrar sesión» igual la cierra en el teléfono', async () => {
+    await act(() => useSessionStore.getState().signIn(TEST_SESSION_TOKEN));
+    const app = await renderApp('/inicio');
+    await screen.findByText('Entraste como María.');
+    goOffline();
+    await press('button', 'Cerrar sesión');
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    expect(readSessionToken()).toBeNull();
+  });
+
+  it('si la API ya no reconoce la sesión, se cierra en el teléfono', async () => {
+    mockApi({ 'GET /api/auth/get-session': () => json(null) });
+    await act(() => useSessionStore.getState().signIn(TEST_SESSION_TOKEN));
+    const app = await renderApp('/inicio');
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    expect(readSessionToken()).toBeNull();
   });
 });

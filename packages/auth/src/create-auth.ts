@@ -10,8 +10,11 @@ import {
   type Database,
 } from '@billete/db';
 import {
+  AUTH_BASE_PATH,
+  AUTH_INTENT_HEADER,
   CURRENT_TERMS_VERSION,
   ERRORS,
+  OTP_CHANNEL_HEADER,
   OTP_LENGTH,
   countryCodeSchema,
   otpChannelSchema,
@@ -40,13 +43,8 @@ export const AUTH_LIMITS = {
   codesPerIpPerHour: 20,
 } as const;
 
-/** Por dónde se manda el código: `whatsapp` o `sms`. Better Auth no deja campos extra en el cuerpo. */
-export const OTP_CHANNEL_HEADER = 'x-otp-channel';
-/** `login` desde «Entrar» (R2b): si el número no tiene cuenta, no se crea (NEEDS_SIGN_UP). */
-export const AUTH_INTENT_HEADER = 'x-auth-intent';
-
-/** Dónde se monta Better Auth en la API (CLAUDE.md §7). */
-export const AUTH_BASE_PATH = '/api/auth';
+// Viven en @billete/shared porque también las usa la app.
+export { AUTH_BASE_PATH, AUTH_INTENT_HEADER, OTP_CHANNEL_HEADER };
 
 const SEND_OTP_PATH = '/phone-number/send-otp';
 const VERIFY_PATH = '/phone-number/verify';

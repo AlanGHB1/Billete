@@ -31,6 +31,34 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-15 · Tarea 6: Crear cuenta y Entrar hablan con la API
+
+**Conexión**
+
+- **Decisión:** la app habla con la API con `hono/client` (`api.v1.countries.$get()`), tipado con `AppType` de `@billete/api/app-type`. Solo se importan tipos: nada del servidor llega a la app. Las rutas del login (Better Auth) se llaman con `apiFetch`, que pone el token, espera como mucho 15 s y convierte los errores en `ApiError` con el `code` de la API. Para que el tipo incluya `/health` y `/v1`, la API los monta en una sola cadena (`apiRoutes`).
+- **Decisión:** dirección de la API: `EXPO_PUBLIC_API_URL` si está; si no, en desarrollo, la misma computadora que sirve la app en Expo Go, en el puerto 3000 (`hostUri` de Expo). Con `--tunnel`, Expo da una dirección pública que no llega a la API: hace falta `EXPO_PUBLIC_API_URL` con un túnel de la API. Sin dirección, la app dice «No pudimos conectar con Billete».
+- **Decisión:** TanStack Query reintenta solo sin conexión o con errores 5xx, hasta 2 veces. Las mutaciones (pedir código, verificar) nunca se reintentan solas.
+- **Alternativas:** `fetch` a mano sin tipos; un cliente generado con OpenAPI.
+
+**Sesión**
+
+- **Decisión:** el token va en `expo-secure-store` (CLAUDE.md §4) y se lee de forma síncrona al abrir. La app sabe al instante si hay sesión, sin pantalla de espera. Si la API ya no reconoce el token (venció, se cerró en otro lado o la API de desarrollo se reinició con la base en memoria), la app cierra la sesión en el teléfono.
+- **Decisión:** «Cerrar sesión» anula el token en la API y lo borra del teléfono. Sin conexión se cierra igual en el teléfono: el token deja de existir allí y el servidor lo dará por vencido.
+- **Decisión:** **Inicio provisional** (`/inicio`): dice con qué cuenta se entró y tiene «Cerrar sesión», para probar el login. Inicio (S1) llega en la fase 3, y «Cerrar sesión» de verdad vive en Perfil (S6f). Con sesión abierta, la Bienvenida pasa directo a Inicio.
+- **Por ahora:** recuperar la cuenta (R2d–R2e) sigue siendo solo visual. «Confirmar y entrar» no abre sesión, así que Inicio vuelve a la Bienvenida.
+
+**Pantallas**
+
+- **Decisión:** los países activos, sus formas de cobro y su mínimo de retiro vienen de `GET /v1/countries` (CLAUDE.md §0.3). Mientras la lista no llega, la tarjeta «¿Vives en…?» dice «Comprobando…», nunca «Todavía no estamos en tu país». Si falla, ofrece «Reintentar». El prefijo de partida sigue siendo Venezuela.
+- **Decisión:** la respuesta de países suma `minPayoutCents`: el mínimo más bajo entre los métodos activos del país. «Así funciona» (R3) muestra el del país de la cuenta. Si no lo sabe, dice «Te pagamos por las vistas.» sin cifra. Se quitó el `1000` copiado en la app.
+- **Decisión:** los errores de un código equivocado, vencido o con demasiados intentos se muestran debajo de las 6 casillas y se borran al corregirlo. Los demás (sin conexión, demasiados pedidos…) se muestran sobre el botón principal. Si el código no sale, se dice por qué debajo de «Mandarme el código».
+- **Decisión:** si «Entrar» encuentra un número sin cuenta (`NEEDS_SIGN_UP`), pasa a Crear cuenta con el número ya escrito y el aviso «No hay cuenta con este número. Vamos a crearla.». Hay que pedir otro código: el de Entrar ya se usó.
+- **Decisión:** las cabeceras del canal (`x-otp-channel`) y de la intención (`x-auth-intent`), y la ruta base `/api/auth`, viven en `packages/shared`, que comparten la API y la app.
+
+**Tests**
+
+- **Decisión:** los tests de pantallas usan una API de prueba (`src/test-api.ts`) que responde por ruta y guarda lo que se pidió, y un almacenamiento seguro en memoria. Si la app llama a una ruta sin respuesta, el test falla. Los tests de la API tienen 60 s para levantar su base en memoria, como `db` y `auth`: con todo el monorepo corriendo a la vez, 10 s no alcanzaban.
+
 ## 2026-12-15 · Alan une el trabajo de Diego y sigue con la tarea 6
 
 - **Decisión:** Alan pasó la rama `diego` a su rama `alan` sin cambios y la propuso a `main` en el PR #2. Las correcciones de la revisión de CodeRabbit van en ese mismo PR. Después, Alan sigue con la **tarea 6** (conectar Crear cuenta y Entrar con la API); la tarea 8 (Apple y Google) queda para el final.

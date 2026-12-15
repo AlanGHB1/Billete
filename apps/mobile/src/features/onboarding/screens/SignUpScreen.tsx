@@ -13,11 +13,15 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { z } from 'zod';
-import { Button, Checkbox, Field, FormCard, Header, Screen, Text } from '../../../ui';
+import { errorMessageKey } from '../../../lib/errors';
+import { Bubble, Button, Checkbox, Field, FormCard, Header, Screen, Text } from '../../../ui';
+import { useRequestCode, useVerifyCode } from '../../auth';
 import { CountryConfirmCard } from '../components/CountryConfirmCard';
 import { ReturnToCard } from '../components/ReturnToCard';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
-import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
+import { DEFAULT_COUNTRY_CODE, useCountryChoice } from '../countries';
+import { isCodeError } from '../otpErrors';
+import { useCountryCatalog } from '../queries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
 import { useCodeRequest } from '../useCodeRequest';
 
@@ -43,18 +47,25 @@ const signUpFormSchema = z
 type SignUpForm = z.input<typeof signUpFormSchema>;
 
 /**
- * R2 · Crear cuenta. Por ahora sin servidor (tarea 3): «Mandarme el código» solo muestra las
- * casillas y «Continuar» lleva a «Así funciona». La tarea 6 conecta los dos con la API.
+ * R2 · Crear cuenta. «Mandarme el código» lo pide a la API por el canal elegido y «Continuar»
+ * verifica el código y crea la cuenta con el nombre, el país confirmado y las dos casillas.
+ * Después va a «Así funciona».
+ *
+ * Parámetros: `phone` (número ya escrito, si viene de Entrar), `notice=needs-sign-up` (Entrar
+ * no encontró cuenta con ese número) y los de `returnTo`.
  */
 export function SignUpScreen() {
-  const { t } = useTranslation('onboarding');
+  const { t } = useTranslation(['onboarding', 'errors']);
   const router = useRouter();
-  const params = useLocalSearchParams<{ phone?: string } & ReturnToParams>();
+  const params = useLocalSearchParams<{ phone?: string; notice?: string } & ReturnToParams>();
   // S0c: viene de «Solo mirar» y al terminar vuelve al trabajo que tocó.
   const back = readReturnTo(params);
   const confirmedCode = useCountryChoice((s) => s.confirmed);
   const confirmCountry = useCountryChoice((s) => s.confirm);
   const resetCountry = useCountryChoice((s) => s.reset);
+  const catalog = useCountryCatalog();
+  const requestCode = useRequestCode();
+  const verify = useVerifyCode();
 
   const { control, setValue, formState, handleSubmit } = useForm<SignUpForm>({
     resolver: zodResolver(signUpFormSchema),
@@ -64,27 +75,33 @@ export function SignUpScreen() {
       lastName: '',
       // Si viene de «Entrar» con un número sin cuenta, llega ya escrito (decisión de Alan).
       phone: params.phone ?? '',
-      dialCountry: DEFAULT_COUNTRY.code,
+      dialCountry: DEFAULT_COUNTRY_CODE,
       code: '',
       isAdult: false,
       acceptsTerms: false,
     },
   });
 
-  const confirmed = findCountry(confirmedCode);
-  const [phone, code, isAdult, acceptsTerms] = useWatch({
+  const confirmed = catalog.find(confirmedCode);
+  const [firstName, lastName, phone, code, isAdult, acceptsTerms] = useWatch({
     control,
-    name: ['phone', 'code', 'isAdult', 'acceptsTerms'],
+    name: ['firstName', 'lastName', 'phone', 'code', 'isAdult', 'acceptsTerms'],
   });
-  const phoneE164 = normalizePhone(phone, (confirmed ?? DEFAULT_COUNTRY).code);
+  const phoneE164 = normalizePhone(phone, (confirmed ?? catalog.defaultCountry).code);
   const detectedCode = phoneE164 ? detectCountry(phoneE164) : undefined;
-  const suggested = findCountry(detectedCode);
-  const dialCountry = confirmed ?? suggested ?? DEFAULT_COUNTRY;
+  const suggested = catalog.find(detectedCode);
+  const dialCountry = confirmed ?? suggested ?? catalog.defaultCountry;
   // El código vale solo para el número al que se mandó (también si cambia el país).
-  const request = useCodeRequest(phoneE164);
+  const request = useCodeRequest(phoneE164, (to, channel) =>
+    requestCode.mutateAsync({ phoneE164: to, channel }),
+  );
   const bothChecked = isAdult && acceptsTerms;
   // El país sale del número o lo eligió la persona; si es uno donde no estamos, no se sigue.
+  // Activo o no lo dice la API (`useCountryCatalog`).
   const countryReady = confirmed?.active === true;
+  // Un código equivocado o vencido se dice debajo de las casillas; lo demás, sobre «Continuar».
+  const codeError = isCodeError(verify.error) ? t(errorMessageKey(verify.error)) : undefined;
+  const submitError = verify.error && !codeError ? t(errorMessageKey(verify.error)) : undefined;
 
   useEffect(() => {
     setValue('dialCountry', dialCountry.code, { shouldValidate: true });
@@ -97,7 +114,7 @@ export function SignUpScreen() {
     if (detectedCode) lastDetected.current = detectedCode;
   }, [detectedCode]);
   const onPhoneTyped = (value: string) => {
-    const typedE164 = normalizePhone(value, (confirmed ?? DEFAULT_COUNTRY).code);
+    const typedE164 = normalizePhone(value, (confirmed ?? catalog.defaultCountry).code);
     const typedCountry = typedE164 ? detectCountry(typedE164) : undefined;
     if (
       confirmed &&
@@ -112,16 +129,35 @@ export function SignUpScreen() {
   const openCountryPicker = () =>
     router.push({ pathname: '/pais', params: { current: dialCountry.code } });
 
-  const sendCode = () => {
-    // Tarea 6: aquí se pide el código a la API (POST /api/auth/phone-number/send-otp).
-    setValue('code', '', { shouldValidate: true });
-    request.send();
+  const sendCode = async () => {
+    if (await request.send()) {
+      setValue('code', '', { shouldValidate: true });
+      verify.reset();
+    }
   };
 
   const submit = handleSubmit(() => {
-    // Tarea 6: aquí se verifica el código y se crea la cuenta en la API.
-    // R3 se ve una vez (Alan) y luego «Empezar» lleva al trabajo, si venía de uno.
-    router.replace({ pathname: '/asi-funciona', params: back ? { returnTo: back.path } : {} });
+    if (!phoneE164 || !confirmed) return;
+    verify.mutate(
+      {
+        intent: 'signUp',
+        phoneE164,
+        code,
+        profile: {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          countryCode: confirmed.code,
+        },
+      },
+      {
+        // R3 se ve una vez (Alan) y luego «Empezar» lleva al trabajo, si venía de uno.
+        onSuccess: () =>
+          router.replace({
+            pathname: '/asi-funciona',
+            params: back ? { returnTo: back.path } : {},
+          }),
+      },
+    );
   });
 
   return (
@@ -137,6 +173,14 @@ export function SignUpScreen() {
           </Text>
         </View>
       </View>
+
+      {params.notice === 'needs-sign-up' ? (
+        <Bubble padded className="border border-separator">
+          <Text variant="callout" accessibilityLiveRegion="polite">
+            {t('errors:needs_sign_up')}
+          </Text>
+        </Bubble>
+      ) : null}
 
       {back ? <ReturnToCard label={back.label} /> : null}
 
@@ -204,6 +248,8 @@ export function SignUpScreen() {
                     confirmed={confirmed}
                     onConfirm={confirmCountry}
                     onChange={() => openCountryPicker()}
+                    availability={catalog.status}
+                    onRetry={catalog.retry}
                   />
                 ) : null
               }
@@ -212,9 +258,15 @@ export function SignUpScreen() {
               canSend={phoneE164 !== null}
               sentChannel={request.sentChannel}
               sendCount={request.sendCount}
-              onSendCode={sendCode}
+              onSendCode={() => void sendCode()}
+              sending={request.sending}
+              sendError={request.error ? t(errorMessageKey(request.error)) : undefined}
               code={code}
-              onChangeCode={(value) => setValue('code', value, { shouldValidate: true })}
+              onChangeCode={(value) => {
+                if (verify.error) verify.reset();
+                setValue('code', value, { shouldValidate: true });
+              }}
+              codeError={codeError}
             />
           )}
         />
@@ -276,11 +328,19 @@ export function SignUpScreen() {
         )}
       </View>
 
-      <Button
-        label={t('signUp.continue')}
-        disabled={!formState.isValid || !request.codeSent || !countryReady}
-        onPress={() => void submit()}
-      />
+      <View className="gap-2">
+        {submitError ? (
+          <Text variant="footnote" tone="danger" accessibilityRole="alert" className="px-2">
+            {submitError}
+          </Text>
+        ) : null}
+        <Button
+          label={t('signUp.continue')}
+          disabled={!formState.isValid || !request.codeSent || !countryReady}
+          loading={verify.isPending}
+          onPress={() => void submit()}
+        />
+      </View>
     </Screen>
   );
 }

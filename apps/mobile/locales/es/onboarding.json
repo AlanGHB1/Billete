@@ -42,6 +42,8 @@
   "country": {
     "question": "¿Vives en {{country}}?",
     "detected": "Lo vimos por tu número",
+    "checking": "Comprobando si ya estamos en tu país…",
+    "loadError": "No pudimos comprobar tu país. Revisa tu conexión.",
     "yes": "Sí, vivo aquí",
     "change": "No, cambiar",
     "confirmed": "Vives en {{country}}",
@@ -115,7 +117,9 @@
     "resultsSection": "Resultados",
     "noResults": "No encontramos ningún país con ese nombre o prefijo.",
     "notActive": "Todavía no estamos en {{country}}. Puedes escribir tu número, pero aún no podrás crear tu cuenta. Te avisaremos cuando lleguemos.",
-    "sheetTitleRecover": "Recuperar cuenta"
+    "sheetTitleRecover": "Recuperar cuenta",
+    "checking": "Comprobando en qué países ya estamos…",
+    "loadError": "No pudimos cargar los países donde ya estamos. Revisa tu conexión."
   },
   "howItWorks": {
     "title": "Así funciona",
@@ -127,7 +131,8 @@
     "step3Title": "Cobra",
     "step3Body": "Te pagamos por las vistas. Lo retiras desde {{amount}}.",
     "start": "Empezar",
-    "stepLabel": "PASO {{n}}"
+    "stepLabel": "PASO {{n}}",
+    "step3BodyShort": "Te pagamos por las vistas."
   },
   "guest": {
     "browseTitle": "Trabajos",

@@ -1,10 +1,11 @@
 import '../../../lib/i18n';
 import type { ThemePref } from '@billete/shared';
 import { describe, expect, it } from '@jest/globals';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import type { ReactNode } from 'react';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { ThemeProvider } from '../../../theme';
+import { TEST_SESSION_TOKEN } from '../../../test-api';
+import { createAppWrapper } from '../../../test-utils';
+import { useSessionStore } from '../../auth';
 import { WelcomeScreen } from './WelcomeScreen';
 import { WipScreen } from './WipScreen';
 
@@ -14,20 +15,26 @@ const ROUTES = {
   '(onboarding)/crear-cuenta': () => <WipScreen screenName="Crear cuenta" task={3} />,
   '(onboarding)/entrar': () => <WipScreen screenName="Entrar" task={3} />,
   '(guest)/mirar': () => <WipScreen screenName="Solo mirar" task={7} />,
+  inicio: () => <WipScreen screenName="Inicio" phase={3} />,
 };
 
 function renderApp(preference: ThemePref = 'light') {
   return renderRouter(ROUTES, {
     initialUrl: '/',
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <ThemeProvider initialPreference={preference}>{children}</ThemeProvider>
-    ),
+    wrapper: createAppWrapper(preference),
   });
 }
 
 const SAMPLE_ALT = 'Ejemplo de un video en TikTok de @clipsdelnorte con el hashtag #BILLETE';
 
 describe('WelcomeScreen (R1)', () => {
+  it('con la sesión abierta no se ve: pasa directo a Inicio', async () => {
+    await act(() => useSessionStore.getState().signIn(TEST_SESSION_TOKEN));
+    const app = await renderApp();
+    expect(app.getPathname()).toBe('/inicio');
+    expect(screen.queryByRole('button', { name: 'Crear mi cuenta' })).toBeNull();
+  });
+
   it('muestra la marca, el título, el subtítulo y los tres botones', async () => {
     await renderApp();
     expect(screen.getByLabelText('Billete')).toBeOnTheScreen();

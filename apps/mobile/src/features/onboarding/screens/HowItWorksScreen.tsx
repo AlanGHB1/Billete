@@ -3,6 +3,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { useAuthSession } from '../../auth';
+import { useCountryChoice } from '../countries';
+import { useCountryCatalog } from '../queries';
 import { safeReturnTo } from '../returnTo';
 import {
   Button,
@@ -15,12 +18,6 @@ import {
   Smartphone,
   Text,
 } from '../../../ui';
-
-/**
- * Mínimo de retiro (decisión de Alan: $10). Copiado del seed base (`MIN_PAYOUT_CENTS`).
- * Provisional: en la tarea 6 lo da la API, que es quien decide (CLAUDE.md §0.4).
- */
-const MIN_PAYOUT_CENTS_PROVISIONAL = 1000;
 
 interface Step {
   n: 1 | 2 | 3;
@@ -46,7 +43,18 @@ export function HowItWorksScreen() {
   const { t } = useTranslation('onboarding');
   const router = useRouter();
   const { from, returnTo } = useLocalSearchParams<{ from?: string; returnTo?: string }>();
-  const amount = formatMoney(MIN_PAYOUT_CENTS_PROVISIONAL);
+  // El mínimo de retiro del país de la persona lo da la API (CLAUDE.md §0.3 y §11). Mientras no
+  // llega, o si no se sabe el país, el paso 3 se dice sin la cifra.
+  const session = useAuthSession();
+  const confirmedCode = useCountryChoice((s) => s.confirmed);
+  const catalog = useCountryCatalog();
+  const minPayoutCents = catalog.find(
+    session.data?.user.countryCode ?? confirmedCode,
+  )?.minPayoutCents;
+  const step3Body =
+    minPayoutCents != null
+      ? t('howItWorks.step3Body', { amount: formatMoney(minPayoutCents) })
+      : t('howItWorks.step3BodyShort');
 
   return (
     <Screen className="gap-6">
@@ -85,9 +93,7 @@ export function HowItWorksScreen() {
                 {t(`howItWorks.step${step.n}Title`)}
               </Text>
               <Text variant="subhead" tone="secondary">
-                {step.n === 3
-                  ? t('howItWorks.step3Body', { amount })
-                  : t(`howItWorks.step${step.n}Body`)}
+                {step.n === 3 ? step3Body : t(`howItWorks.step${step.n}Body`)}
               </Text>
             </View>
           </View>

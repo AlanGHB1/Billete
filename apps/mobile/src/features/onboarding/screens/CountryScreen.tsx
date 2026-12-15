@@ -4,14 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, SectionList, View } from 'react-native';
 import { Button, Check, cx, Field, FormCard, Screen, SheetHeader, Text } from '../../../ui';
 import {
-  ACTIVE_COUNTRIES,
-  ALL_COUNTRIES,
-  DEFAULT_COUNTRY,
-  findCountry,
+  DEFAULT_COUNTRY_CODE,
   searchCountries,
   useCountryChoice,
   type Country,
 } from '../countries';
+import { useCountryCatalog } from '../queries';
 
 interface CountrySection {
   key: string;
@@ -21,9 +19,9 @@ interface CountrySection {
 
 /**
  * R2f · ¿En qué país vives? Hoja que se abre con «No, cambiar» o tocando el prefijo.
- * Lista todos los países con su prefijo y un buscador (Diego, 11/12). Arriba, los activos; si
- * se elige uno donde aún no estamos, se puede escribir el número pero no crear la cuenta
- * (decisión de Alan: solo países activos).
+ * Lista todos los países con su prefijo y un buscador (Diego, 11/12). Arriba, los activos (los
+ * dice la API); si se elige uno donde aún no estamos, se puede escribir el número pero no crear
+ * la cuenta (decisión de Alan: solo países activos).
  *
  * Arriba (título y buscador) y abajo («Listo») quedan fijos; solo se desplaza la lista.
  *
@@ -31,30 +29,34 @@ interface CountrySection {
  */
 export function CountryScreen() {
   const { t } = useTranslation('onboarding');
+  const { t: tc } = useTranslation('common');
   const router = useRouter();
   const params = useLocalSearchParams<{ current?: string; flow?: string }>();
   const confirm = useCountryChoice((s) => s.confirm);
-  const [selected, setSelected] = useState(() => findCountry(params.current) ?? DEFAULT_COUNTRY);
+  const catalog = useCountryCatalog();
+  // Se guarda el código y no el país: así, cuando llega la lista de la API, se ve si está activo.
+  const [selectedCode, setSelectedCode] = useState(() => params.current ?? DEFAULT_COUNTRY_CODE);
+  const selected = catalog.find(selectedCode) ?? catalog.defaultCountry;
   const [query, setQuery] = useState('');
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const sections = useMemo<CountrySection[]>(() => {
     if (query.trim()) {
-      const results = searchCountries(query);
+      const results = searchCountries(catalog.all, query);
       // Sin secciones, la lista enseña «No encontramos ningún país…».
       return results.length
         ? [{ key: 'results', title: t('countryPicker.resultsSection'), data: results }]
         : [];
     }
     return [
-      { key: 'active', title: t('countryPicker.activeSection'), data: ACTIVE_COUNTRIES },
+      { key: 'active', title: t('countryPicker.activeSection'), data: catalog.active },
       {
         key: 'all',
         title: t('countryPicker.allSection'),
-        data: ALL_COUNTRIES.filter((c) => !c.active),
+        data: catalog.all.filter((c) => !c.active),
       },
     ];
-  }, [query, t]);
+  }, [query, t, catalog.active, catalog.all]);
 
   return (
     <Screen sheet scroll={false} className="gap-4 pb-2">
@@ -119,7 +121,7 @@ export function CountryScreen() {
                 country: country.name,
                 dialCode: country.dialCode,
               })}
-              onPress={() => setSelected(country)}
+              onPress={() => setSelectedCode(country.code)}
               className={cx(
                 'min-h-14 flex-row items-center gap-3 bg-surface px-4 py-3 active:bg-fill',
                 isFirst && 'rounded-t-card',
@@ -151,7 +153,27 @@ export function CountryScreen() {
 
       <View className="gap-3">
         <FormCard className="gap-3">
-          {selected.active ? (
+          {catalog.status === 'pending' ? (
+            <Text variant="callout" tone="secondary" accessibilityLiveRegion="polite">
+              {t('countryPicker.checking')}
+            </Text>
+          ) : catalog.status === 'error' ? (
+            <>
+              <Text variant="callout" tone="danger" accessibilityRole="alert">
+                {t('countryPicker.loadError')}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tc('actions.retry')}
+                onPress={catalog.retry}
+                className="min-h-11 justify-center self-start active:opacity-60"
+              >
+                <Text variant="callout" tone="link" className="font-semibold">
+                  {tc('actions.retry')}
+                </Text>
+              </Pressable>
+            </>
+          ) : selected.active ? (
             <>
               <Text variant="subhead" tone="secondary" className="font-semibold">
                 {t('countryPicker.howYouGetPaid', { country: selected.name })}
@@ -160,7 +182,7 @@ export function CountryScreen() {
                 {selected.payoutMethods.map((method) => (
                   <View key={method} className="rounded-full bg-selected px-3 py-1.5">
                     <Text variant="subhead" tone="link" className="font-semibold">
-                      {method}
+                      {tc(`payoutMethods.${method}`)}
                     </Text>
                   </View>
                 ))}
