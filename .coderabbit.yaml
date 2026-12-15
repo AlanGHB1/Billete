@@ -15,6 +15,12 @@ reviews:
     enabled: true
     drafts: false
 
+  # El lint ya lo corre nuestro CI (pnpm lint, con las reglas del monorepo). El ESLint de
+  # CodeRabbit no alcanza a instalar las dependencias y solo deja un aviso de error.
+  tools:
+    eslint:
+      enabled: false
+
   # Archivos generados o enormes: no se revisan.
   path_filters:
     - '!pnpm-lock.yaml'
@@ -32,7 +38,7 @@ reviews:
     - path: 'apps/api/**'
       instructions: |
         Capas: rutas (validan con Zod y responden), servicio (reglas y transacciones) y repositorio (único lugar con queries).
-        Los endpoints que mueven dinero o crean cosas exigen el header Idempotency-Key.
+        Los endpoints que mueven dinero o crean cosas (retirar, enviar video, pedir acceso) exigen el header Idempotency-Key. El login de Better Auth en /api/auth no lo exige: el código es de un solo uso y el teléfono es único.
         Ningún dato personal en logs, Sentry ni PostHog: teléfono, documento, dirección, cuentas de cobro, tokens o códigos.
         Errores siempre como objeto error con code y message, usando AppError.
         Las transiciones de estado pasan por la máquina de estados del módulo.

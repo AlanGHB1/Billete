@@ -31,6 +31,42 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-15 · Alan une el trabajo de Diego y sigue con la tarea 6
+
+- **Decisión:** Alan pasó la rama `diego` a su rama `alan` sin cambios y la propuso a `main` en el PR #2. Las correcciones de la revisión de CodeRabbit van en ese mismo PR. Después, Alan sigue con la **tarea 6** (conectar Crear cuenta y Entrar con la API); la tarea 8 (Apple y Google) queda para el final.
+- **Cómo se une:** con «Create a merge commit», no con «Squash», para que la rama `diego` y `main` compartan la misma historia y Diego pueda actualizar sin conflictos.
+- **Motivo:** Alan y Diego no pueden coordinarse ahora. Así ninguno trabaja sobre una versión vieja del otro.
+
+## 2026-12-15 · Correcciones de la revisión de CodeRabbit (PR #2)
+
+**Login (servidor)**
+
+- **Decisión:** de las rutas de Better Auth, la API solo deja pasar las que usa la app: pedir el código, verificarlo, leer la sesión y cerrarla (`AUTH_ALLOWED_ROUTES`). El resto responde `NOT_FOUND`. Apple y Google (tarea 8) se suman a esa lista.
+- **Motivo:** Better Auth trae más rutas. Con `update-user`, una cuenta podía cambiar su nombre, su país, su 18+ y su versión de términos sin las validaciones del alta. Con `verify` y `updatePhoneNumber`, podía cambiar el número saltándose el flujo de recuperación (R2d–R2e).
+- **Decisión:** como segunda barrera, el servidor rechaza (`FORBIDDEN`) cualquier cambio de nombre, apellido, país, 18+ o términos fuera del alta, y cualquier `updatePhoneNumber`. Cambiar esos datos tendrá su propio camino en la API (Perfil › Mis datos), con sus reglas.
+- **Decisión:** el límite por número (30 s entre códigos y 5 por hora) toma un candado de Postgres por número (`pg_advisory_xact_lock`) mientras lo revisa. Dos pedidos simultáneos ya no se cuelan los dos.
+- **Decisión:** si hay `DATABASE_URL`, `BETTER_AUTH_SECRET` es obligatoria también en desarrollo. El secreto de desarrollo está en el repositorio, que es público: nunca debe usarse con una base de datos de verdad. Al arrancar con `OTP_PROVIDER=console`, la API avisa que esa consola es solo para una computadora propia.
+- **No se cambia: `Idempotency-Key` en `verify`.** CLAUDE.md la pide para retirar, enviar un video y pedir acceso. En el login, el código sirve una sola vez y el teléfono es único, así que repetir la petición nunca crea una segunda cuenta: si la primera respuesta se perdió, se pide otro código y se entra a la cuenta ya creada. Se aclaró en `.coderabbit.yaml`.
+- **Sigue aceptado:** Better Auth guarda el código sin cifrar (como mucho 5 minutos). Al 15/12 la última versión estable sigue siendo la 1.7.30. Cuando salga una estable con `storeOTP`, se actualiza y se activa `storeOTP: "encrypted"`, con una prueba.
+- **Pendiente antes de desplegar en Railway:** confirmar qué cabecera trae la IP real del cliente detrás del proxy de Railway, y configurar `advanced.ipAddress` (`ipAddressHeaders` y `trustedProxies`) para que nadie pueda falsificarla y saltarse el límite de 20 códigos por IP. El límite por número no depende de esto. Hoy Better Auth solo confía en un `x-forwarded-for` de un solo valor.
+
+**API**
+
+- **Decisión:** `GET /health/ready` responde `SERVICE_UNAVAILABLE` (503, código nuevo) con la forma de error de siempre.
+- **Decisión:** países y salud siguen las capas de CLAUDE.md §3.2: la ruta llama al servicio y las consultas viven en `repository.ts`. La respuesta de `GET /v1/countries` tiene su esquema en `packages/shared` (`countryListSchema`), con el enum de métodos de cobro. Así la app de la tarea 6 usará el mismo contrato.
+
+**App**
+
+- **Decisión — Bienvenida:** ya no tiene alto fijo. El contenido mide **al menos** la pantalla. Si no cabe, la imagen de ejemplo se achica justo lo que falta, hasta **96 pt**. Si ni así cabe (letra muy grande), la pantalla se desplaza: nada queda cortado (CLAUDE.md §0.8). Con letra normal se ve igual que antes; se mantiene la decisión del 11/12.
+- **Decisión:** el código vale solo para el número al que se mandó (`useCodeRequest`, compartido por R2, R2b y R2e). Si el número cambia, también al elegir otro país, hay que pedir otro código. Si vuelve al mismo número, el código de antes sigue valiendo. El aviso «Te lo mandamos por…» dice el canal del último envío, no el que esté marcado ahora.
+- **Decisión:** en Crear cuenta, si después de confirmar el país se escribe un número de **otro** país (por ejemplo, un «+34…»), la confirmación se anula y se vuelve a preguntar. Elegir a mano un país distinto al del número sigue permitido (alguien que vive en EE. UU. con un número venezolano).
+- **Decisión:** «Sí, vivo aquí» confirma el país que muestra la tarjeta. Antes confirmaba siempre el del número.
+- **Decisión:** el nombre y el apellido no dejan escribir más de 60 caracteres (`PERSON_NAME_MAX_LENGTH`). Así nunca aparece un error confuso por largo.
+- **Accesibilidad:** el texto de las casillas se toca en una zona de 44 pt. Las acciones de la tarjeta de país y los enlaces de Términos y Privacidad tienen etiqueta para el lector de pantalla, que incluye el texto visible. Con letra grande, el título de las hojas baja de línea y el «✕» sigue a la vista. El campo del teléfono avisa a la pantalla al salir sin perder su borde de foco. Al pegar el código «123 456» ya no se pierde el último dígito.
+- **CodeRabbit:** se apagó su ESLint, que no lograba instalar las dependencias. El lint lo corre nuestro CI.
+
+---
+
 ## 2026-12-11 · Botón de tema en la Bienvenida (provisional)
 
 - **Decisión:** en la Bienvenida, a la derecha del logo, hay un botón redondo pequeño (`ThemeToggle`) que alterna **solo entre claro y oscuro**. El icono es el modo que se ve: sol es claro y luna es oscuro. Al abrir, la app empieza como el teléfono (Alan, #7). Diego pidió el botón y, el 12/12, quitar un tercer modo «como el teléfono» del botón.
