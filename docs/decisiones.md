@@ -56,6 +56,14 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-27 · Vista previa de pantallas en el navegador (TEMPORAL, solo desarrollo)
+
+- **Decisión (Diego):** después de cada pantalla nueva, Diego recibe su captura a tamaño iPhone, en claro y en oscuro, al lado de la del mapa. Para eso la app se puede generar para web (`react-native-web` y `@expo/metro-runtime`, instalados con `expo install`) y una herramienta fuera del repo (`Billete\vista-previa\capturar.mjs`) la abre en Chrome sin ventana y toma las capturas.
+- **Cómo:** la web va siempre en **modo demo** (sin API). `src/dev/webPreview.ts` lee `?sesion=maria` o `?sesion=invitado` para abrir cada pantalla con o sin la sesión de María; en el teléfono o con una API de verdad no hace nada. En la web, la sesión vive solo en memoria (no hay `expo-secure-store`).
+- **Límites:** la web no es una plataforma de Billete; solo sirve para mirar. Algunos dibujos se ven distinto en web (p. ej. el degradado pastel de la tarjeta de Bienvenida): lo que vale es Expo Go.
+- **Se quita antes de publicar** con el resto de `src/dev/` (ver la entrada de la flecha de desarrollador). Las dos librerías web pueden quedarse o quitarse; no van en la app del teléfono.
+- **Alternativas:** capturas de Diego desde Expo Go (lento para él) o un simulador de iOS (no hay Mac).
+
 ## 2026-12-27 · Tarea 6: se queda la base de Diego y se suman las ideas de Alan
 
 - **Decisión (Diego):** Alan y Diego hicieron la tarea 6 por separado (rama `alan` y rama `diego`), y unirlas daba 24 choques. Se queda la capa de datos de `diego` (`apiRequest`, sesión en `expo-secure-store`, modo demo y pantallas ya conectadas), y se traen las ideas buenas de Alan:
@@ -111,7 +119,7 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 - **Decisión:** en modo desarrollo (Expo Go) sale abajo a la derecha de cada pantalla una cápsula «‹ S1 · 11/46 ›». Las flechas van a la pantalla anterior o siguiente del mapa, y el centro abre la lista para saltar a cualquiera. En modo demo entra con la sesión de María sin pedir código (o la cierra para ver la entrada). Archivos: `apps/mobile/src/dev/` (`screens.ts` con la lista, `DevNavigator.tsx`) y una línea en `src/ui/Screen.tsx`.
 - **Motivo:** Diego quiere revisar todas las pantallas en Expo Go sin repetir el login ni el recorrido completo.
-- **Seguridad:** solo se dibuja con `__DEV__` (falso en las builds publicadas) y nunca en los tests. **Se quita antes de publicar:** borrar `src/dev/`, la línea de `Screen.tsx` y las claves `dev` de `locales/es/common.json`.
+- **Seguridad:** solo se dibuja con `__DEV__` (falso en las builds publicadas) y nunca en los tests. **Se quita antes de publicar:** borrar `src/dev/`, las líneas que lo usan (`src/ui/Screen.tsx`, `features/trabajos/components/JobsList.tsx`, `features/publicar/screens/AdminChatScreen.tsx` y `applyPreviewSession` en `app/_layout.tsx`) y las claves `dev` de `locales/es/common.json`.
 - **Alternativas:** un menú oculto con gesto (más difícil de descubrir para Diego) o enlaces profundos `exp://…/--/ruta` (no evitan el login).
 
 ---

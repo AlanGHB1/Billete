@@ -1,6 +1,7 @@
 import '../global.css';
 import '../src/lib/i18n';
 import { Stack } from 'expo-router';
+import { applyPreviewSession } from '../src/dev/webPreview';
 import { PUBLICAR_SHEETS } from '../src/features/publicar';
 import { ROOT_INITIAL_ROUTE } from '../src/lib/navigation';
 import { DataProvider } from '../src/lib/query';
@@ -8,6 +9,9 @@ import { ThemeProvider, useTheme } from '../src/theme';
 
 // La app siempre arranca en la entrada, aunque Expo Go la abra con una dirección rara.
 export const unstable_settings = { anchor: ROOT_INITIAL_ROUTE };
+
+// TEMPORAL (src/dev): sesión de la vista previa web, antes de leer la guardada.
+applyPreviewSession();
 
 function RootStack() {
   const { palette } = useTheme();
