@@ -461,7 +461,7 @@
           "rateCents": 500,
           "currency": "USD"
         },
-        "endsAt": "2027-01-01T15:00:00.000Z",
+        "endsAt": "2026-12-17T08:00:00.000Z",
         "daysLeft": 20,
         "slotsLeft": 40,
         "slotsTotal": 100,
@@ -649,7 +649,7 @@
           "rateCents": 500,
           "currency": "USD"
         },
-        "endsAt": "2027-01-01T15:00:00.000Z",
+        "endsAt": "2026-12-17T08:00:00.000Z",
         "daysLeft": 20,
         "slotsLeft": 40,
         "slotsTotal": 100,
@@ -779,7 +779,7 @@
       "rateCents": 500,
       "currency": "USD"
     },
-    "endsAt": "2027-01-01T15:00:00.000Z",
+    "endsAt": "2026-12-17T08:00:00.000Z",
     "daysLeft": 20,
     "slotsLeft": 40,
     "slotsTotal": 100,
@@ -978,7 +978,7 @@
   },
   "GET /v1/me/balance": {
     "currency": "USD",
-    "availableCents": 2250,
+    "availableCents": 1250,
     "pendingCents": 1020,
     "thisWeekCents": 1860,
     "minPayoutCents": 1000,
@@ -986,10 +986,25 @@
     "pendingCoversMissing": false,
     "canWithdraw": true,
     "notice": null,
-    "latestPayoutId": null
+    "latestPayoutId": "00000000-0000-7000-8000-000000000031"
   },
   "GET /v1/me/movements": {
     "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000032",
+        "kind": "payout",
+        "amountCents": -1000,
+        "currency": "USD",
+        "createdAt": "2026-12-12T15:00:00.000Z",
+        "campaignTitle": null,
+        "videoTitle": null,
+        "payout": {
+          "id": "00000000-0000-7000-8000-000000000031",
+          "method": "paypal",
+          "status": "completed",
+          "failureCode": null
+        }
+      },
       {
         "id": "00000000-0000-7000-8000-00000000000f",
         "kind": "earning",
@@ -1049,8 +1064,16 @@
     "totalCents": 1020
   },
   "GET /v1/me/kyc": {
-    "status": "missing",
-    "kyc": null
+    "status": "verified",
+    "kyc": {
+      "legalName": "María José González",
+      "documentType": "cedula",
+      "documentNumberMasked": "•••••553",
+      "city": "Caracas",
+      "countryCode": "VE",
+      "verifiedAt": "2026-12-12T15:00:00.000Z",
+      "updatedAt": "2026-12-12T15:00:00.000Z"
+    }
   },
   "GET /v1/me/payout-methods": {
     "countryCode": "VE",
@@ -1070,10 +1093,37 @@
     ]
   },
   "GET /v1/me/payout-accounts": {
-    "items": []
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000033",
+        "method": "paypal",
+        "destinationMasked": "m•••@example.com",
+        "isPrimary": true,
+        "verifiedAt": "2026-12-12T15:00:00.000Z",
+        "createdAt": "2026-12-12T15:00:00.000Z"
+      }
+    ]
   },
   "GET /v1/payouts": {
-    "items": [],
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000031",
+        "status": "completed",
+        "method": "paypal",
+        "destinationMasked": "m•••@example.com",
+        "currency": "USD",
+        "amountCents": 1000,
+        "feeCents": 0,
+        "netCents": 1000,
+        "failureCode": null,
+        "etaTextKey": "payouts:eta_one_to_two_days",
+        "expectedBy": "2026-12-14T15:00:00.000Z",
+        "createdAt": "2026-12-12T15:00:00.000Z",
+        "completedAt": "2026-12-12T15:00:00.000Z",
+        "failedAt": null,
+        "reversedAt": null
+      }
+    ],
     "nextCursor": null
   },
   "GET /v1/me/social-accounts": {
@@ -1563,7 +1613,7 @@
   },
   "GET /v1/me/deletion": {
     "currency": "USD",
-    "availableCents": 2250,
+    "availableCents": 1250,
     "pendingCents": 1020,
     "hasMoney": true,
     "blockedBy": null,

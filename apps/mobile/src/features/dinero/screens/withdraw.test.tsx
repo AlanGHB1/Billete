@@ -9,13 +9,15 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { readDemo, setDemoResponse } from '../../../lib/demo';
 import { DINERO_PATHS, demoRequestPayout, resetDineroDemo } from '../demo';
-import { ACCOUNT_ID, balanceOf, paypalAccounts, verifiedKyc } from './fixtures';
+import { ACCOUNT_ID, asFirstTimeMaria, balanceOf, paypalAccounts, verifiedKyc } from './fixtures';
 import { renderDinero } from './test-routes';
 
 const demo = (path: string) => readDemo(path, { guest: false });
 
 beforeEach(() => {
   resetDineroDemo();
+  // Estos tests recorren el flujo desde la primera vez.
+  asFirstTimeMaria();
 });
 
 async function fillKyc() {

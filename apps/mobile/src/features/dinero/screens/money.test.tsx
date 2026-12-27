@@ -13,11 +13,12 @@ beforeEach(() => {
 describe('Mi dinero (S5)', () => {
   it('con la foto de María: Billetera, retirar, en camino por video y movimientos', async () => {
     await renderDinero('/mi-dinero');
-    expect(await screen.findByText('$22.50')).toBeOnTheScreen();
+    // María ya retiró $10 de sus $22.50 (foto de demo): le quedan $12.50.
+    expect(await screen.findByText('$12.50')).toBeOnTheScreen();
     expect(screen.getByText('+$18.60 esta semana')).toBeOnTheScreen();
     expect(screen.getByText('$10.20 en camino')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Retirar mi dinero' })).toBeEnabled();
-    expect(screen.getByText('Puedes retirar $22.50')).toBeOnTheScreen();
+    expect(screen.getByText('Puedes retirar $12.50')).toBeOnTheScreen();
 
     // Lo que está en camino, por video y con la fecha en que termina de contar.
     expect(await screen.findByText('Clip de hoy')).toBeOnTheScreen();
@@ -27,6 +28,7 @@ describe('Mi dinero (S5)', () => {
     // Movimientos con el monto con signo de la API.
     expect(await screen.findByText('+$12.40')).toBeOnTheScreen();
     expect(screen.getAllByText('Ganaste')).toHaveLength(3);
+    expect(screen.getByText('Retiraste a PayPal')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Ver más movimientos' })).toBeNull();
   });
 
