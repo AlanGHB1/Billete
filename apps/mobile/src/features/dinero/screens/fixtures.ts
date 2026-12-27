@@ -1,11 +1,13 @@
 import {
   balanceSchema,
   kycSchema,
+  movementsPageSchema,
   payoutAccountListSchema,
   payoutSchema,
   type Balance,
   type Payout,
 } from '@billete/shared';
+import { readDemo, setDemoResponse } from '../../../lib/demo';
 
 /**
  * Datos de prueba de Mi dinero (solo tests). Todos pasan por el esquema de `@billete/shared`:
@@ -77,3 +79,30 @@ export const paypalAccounts = payoutAccountListSchema.parse({
 });
 
 export const emptyPage = { items: [], nextCursor: null };
+
+/**
+ * María como antes de su primer retiro: sin «Tus datos», sin cuenta, sin retiros y con sus
+ * $22.50. La foto de demo ya trae su primer retiro (Diego, 27/12); los tests del flujo de
+ * primera vez parten de aquí.
+ */
+export function asFirstTimeMaria(): void {
+  const demo = (path: string) => readDemo(path, { guest: false });
+  const balance = balanceSchema.parse(demo('/v1/me/balance'));
+  const movements = movementsPageSchema.parse(demo('/v1/me/movements'));
+  setDemoResponse('/v1/me/kyc', { status: 'missing', kyc: null });
+  setDemoResponse('/v1/me/payout-accounts', { items: [] });
+  setDemoResponse('/v1/payouts', emptyPage);
+  setDemoResponse('/v1/me/balance', {
+    ...balance,
+    availableCents: balance.availableCents + FIRST_PAYOUT_CENTS,
+    latestPayoutId: null,
+    notice: null,
+  });
+  setDemoResponse('/v1/me/movements', {
+    ...movements,
+    items: movements.items.filter((item) => item.kind !== 'payout'),
+  });
+}
+
+/** El retiro de ejemplo de la foto de demo (`apps/api/scripts/demo-snapshot.ts`). */
+const FIRST_PAYOUT_CENTS = 1000;

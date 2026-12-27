@@ -160,7 +160,9 @@ describe('Mis datos (S6a)', () => {
     expect(firstName).toHaveDisplayValue('María');
     expect(screen.getByLabelText('Tu apellido')).toHaveDisplayValue('González');
     expect(screen.getByLabelText('Tu teléfono')).toHaveDisplayValue('+58 412 5550134');
-    expect(screen.getByText(/Te los pedimos en tu primer retiro/)).toBeOnTheScreen();
+    // Sus datos para cobrar, como los dio en su primer retiro (el documento, enmascarado).
+    expect(await screen.findByText('María José González')).toBeOnTheScreen();
+    expect(screen.getByText('•••••553')).toBeOnTheScreen();
 
     await fireEvent.changeText(firstName, 'María José');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));
@@ -188,7 +190,7 @@ describe('Borrar mi cuenta (S6e)', () => {
 
   it('con dinero, avisa cuánto queda y lo primero es retirarlo', async () => {
     await renderApp('/perfil/borrar-cuenta');
-    expect(await screen.findByText('$22.50')).toBeOnTheScreen();
+    expect(await screen.findByText('$12.50')).toBeOnTheScreen();
     expect(screen.getByText(/Tienes \$10\.20 en camino/)).toBeOnTheScreen();
     expect(screen.getByText(/Retíralo antes/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Primero retirar mi dinero' })).toBeOnTheScreen();

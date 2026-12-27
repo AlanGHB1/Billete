@@ -183,5 +183,35 @@
     "notify": "Te avisaremos cuando llegue.",
     "home": "Volver al inicio",
     "track": "Ver cómo va mi retiro"
+  },
+  "howPaid": {
+    "title": "Cómo cobro",
+    "subtitle": "A dónde te mandamos tu dinero.",
+    "accountsIn": "Tus cuentas · disponibles en {{country}}",
+    "accounts": "Tus cuentas",
+    "primary": "Principal",
+    "add": "Agregar",
+    "addA11y": "Agregar {{method}}",
+    "change": "Cambiar mi {{method}}",
+    "notInCountry": "Ya no funciona en tu país",
+    "note": "Solo mostramos las formas de cobro que funcionan en tu país. Siempre te pagamos en dólares (USD).",
+    "loadError": "No pudimos cargar tus formas de cobro",
+    "codeSoonTitle": "Esto llega muy pronto",
+    "codeSoon": "Para cambiar o agregar una cuenta te mandaremos un código por mensaje que confirma que eres tú. Esa parte aún no está lista. Si lo necesitas ya, escríbenos.",
+    "writeUs": "Escríbenos",
+    "dataTitle": "Tus datos para cobrar",
+    "dataMissing": "Todavía no los diste. Te los pedimos en tu primer retiro.",
+    "dataPending": "Los estamos revisando.",
+    "dataError": "No pudimos cargar tus datos para cobrar",
+    "dataA11y": "{{name}}. {{detail}}. Ver tus datos",
+    "payoutsTitle": "Tus retiros",
+    "noPayouts": "Todavía no hiciste ningún retiro.",
+    "payoutsError": "No pudimos cargar tus retiros",
+    "state": {
+      "arrived": "llegó",
+      "onTheWay": "en camino",
+      "returned": "no llegó, te lo devolvimos"
+    },
+    "lock": "Si cambias tu cuenta, te mandamos un código por mensaje para confirmar que eres tú."
   }
 }

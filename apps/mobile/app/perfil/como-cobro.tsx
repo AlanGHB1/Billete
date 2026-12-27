@@ -1,1 +1,1 @@
-export { PayoutMethodsScreen as default } from '../../src/features/perfil';
+export { PayoutSettingsScreen as default } from '../../src/features/dinero';

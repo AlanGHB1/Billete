@@ -6,6 +6,8 @@ export const MONEY_HREF = '/mi-dinero';
 export const HOME_HREF = '/inicio';
 export const JOBS_HREF = '/trabajos';
 export const WRITE_US_HREF = '/ayuda/escribenos';
+export const PROFILE_HREF = '/perfil';
+export const MY_DATA_HREF = '/perfil/mis-datos';
 
 export const WITHDRAW_HREFS = {
   start: '/retirar',

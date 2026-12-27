@@ -52,7 +52,16 @@ describe('foto de demo de la app', () => {
     const maria = first['GET /v1/campaigns'] as { items: { locked: boolean }[] };
     expect(guest.items.some((item) => item.locked)).toBe(true);
     expect(maria.items.every((item) => !item.locked)).toBe(true);
-    expect(first['GET /v1/me/balance']).toMatchObject({ availableCents: 2250, pendingCents: 1020 });
+    // María ya hizo su primer retiro ($10 de $22.50, llegó): datos para cobrar y PayPal principal.
+    expect(first['GET /v1/me/balance']).toMatchObject({ availableCents: 1250, pendingCents: 1020 });
+    expect(first['GET /v1/me/kyc']).toMatchObject({ status: 'verified' });
+    expect(first['GET /v1/me/payout-accounts']).toMatchObject({
+      items: [{ method: 'paypal', isPrimary: true }],
+    });
+    expect(first['GET /v1/payouts']).toMatchObject({
+      items: [{ status: 'completed', amountCents: 1000 }],
+    });
+    expect(JSON.stringify(first)).not.toContain('maria.gonzalez@example.com');
 
     // Publicar (fase 4): Mi trabajo, Tus videos y cada video, con su esquema de @billete/shared.
     const byPrefix = (prefix: string) => keys.filter((key) => key.startsWith(prefix));

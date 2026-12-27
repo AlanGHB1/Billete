@@ -2,9 +2,13 @@ import { AUTH_INTENT_HEADER, OTP_CHANNEL_HEADER, createAuth } from '@billete/aut
 import type { Database } from '@billete/db';
 import { DEMO_PHONE, seedBase, seedDemo } from '@billete/db/seeds';
 import { createTestDb } from '@billete/db/testing';
+import { IDEMPOTENCY_KEY_HEADER, type KycUpsert, type PayoutAccountCreate } from '@billete/shared';
 import { pino } from 'pino';
 import { createApp } from '../src/app';
 import { DEV_AUTH_SECRET } from '../src/env';
+import { createDevMoneyDeps } from '../src/money-deps';
+import { createFakeBinanceProvider } from '../src/providers/binance';
+import { createFakePaypalProvider } from '../src/providers/paypal';
 import { demoEndpoints, type DemoEndpoint } from './demo-endpoints';
 
 /**
@@ -37,6 +41,43 @@ export type DemoSnapshot = Record<string, unknown>;
 /** Reloj fijo de la foto de demo. */
 export const DEMO_NOW = new Date('2026-12-12T15:00:00.000Z');
 
+/**
+ * Lo que María ya dio para cobrar (datos de ejemplo, como los del mapa; el correo es de
+ * `example.com`, que nunca recibe correo).
+ */
+const DEMO_KYC: KycUpsert = {
+  legalName: 'María José González',
+  documentNumber: 'V-27.418.553',
+  city: 'Caracas',
+  address: 'Av. Ejemplo 123, Chacao',
+};
+const DEMO_PAYOUT_ACCOUNT: PayoutAccountCreate = {
+  method: 'paypal',
+  destination: 'maria.gonzalez@example.com',
+};
+/** Su retiro de ejemplo: el mínimo ($10), así le sigue quedando saldo para retirar. */
+const DEMO_PAYOUT_CENTS = 1000;
+
+/**
+ * Las filas que crean las llamadas de María llevan la hora real (la pone la base, y el ledger no
+ * deja cambiarlas después). En la foto, cada fecha desde `since` pasa al reloj de la demo,
+ * redondeada a la hora y conservando la distancia (el «llega en 2 días» sigue a 2 días). Así la
+ * foto sale igual en cada ejecución.
+ */
+function pinLiveTimestamps(snapshot: DemoSnapshot, since: Date, now: Date): DemoSnapshot {
+  const HOUR = 60 * 60 * 1000;
+  const text = JSON.stringify(snapshot).replace(
+    /"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)"/g,
+    (match, iso: string) => {
+      const time = new Date(iso).getTime();
+      if (time < since.getTime()) return match;
+      const hours = Math.round((time - since.getTime()) / HOUR);
+      return JSON.stringify(new Date(now.getTime() + hours * HOUR).toISOString());
+    },
+  );
+  return JSON.parse(text) as DemoSnapshot;
+}
+
 /** Prefijo de las peticiones sin sesión. */
 export const GUEST_PREFIX = 'GUEST ';
 
@@ -52,18 +93,32 @@ export function stableUuid(n: number): string {
   return `00000000-0000-7000-8000-${n.toString(16).padStart(12, '0')}`;
 }
 
-/** Cambia cada UUID por uno fijo, en el orden en que aparece (claves y cuerpos, a la vez). */
-export function stabilizeIds(snapshot: DemoSnapshot): DemoSnapshot {
-  const ids = new Map<string, string>();
-  const text = JSON.stringify(snapshot).replace(UUID_PATTERN, (found) => {
+/** Milisegundos en que se creó un UUID v7 (sus primeros 48 bits); `null` si no es v7. */
+function uuidV7Time(id: string): number | null {
+  if (id[14] !== '7') return null;
+  return parseInt(id.replace(/-/g, '').slice(0, 12), 16);
+}
+
+/**
+ * Cambia cada UUID por uno fijo, en el orden en que aparece (claves y cuerpos, a la vez).
+ * Con `newSince`, los creados desde esa hora (los del cobro de María) se numeran **después** de
+ * todos los demás: así sumar datos a la foto no mueve los IDs fijos que usan la flecha de
+ * desarrollador y los tests (`…001` es Warzone, `…01f` el video no aceptado…).
+ */
+export function stabilizeIds(snapshot: DemoSnapshot, newSince?: Date): DemoSnapshot {
+  const raw = JSON.stringify(snapshot);
+  const seen: string[] = [];
+  for (const found of raw.match(UUID_PATTERN) ?? []) {
     const id = found.toLowerCase();
-    let stable = ids.get(id);
-    if (!stable) {
-      stable = stableUuid(ids.size + 1);
-      ids.set(id, stable);
-    }
-    return stable;
-  });
+    if (!seen.includes(id)) seen.push(id);
+  }
+  const isNew = (id: string) => {
+    const time = uuidV7Time(id);
+    return newSince !== undefined && time !== null && time >= newSince.getTime();
+  };
+  const ordered = [...seen.filter((id) => !isNew(id)), ...seen.filter(isNew)];
+  const ids = new Map(ordered.map((id, index) => [id, stableUuid(index + 1)]));
+  const text = raw.replace(UUID_PATTERN, (found) => ids.get(found.toLowerCase()) ?? found);
   return JSON.parse(text) as DemoSnapshot;
 }
 
@@ -107,6 +162,14 @@ export async function buildDemoSnapshot({
       db: database.db,
       auth,
       now: () => now,
+      // Proveedores falsos que pagan al instante: el retiro de ejemplo de María «llegó».
+      money: createDevMoneyDeps({
+        now: () => now,
+        payoutProviders: {
+          paypal: createFakePaypalProvider({ outcome: () => 'completed' }),
+          binance: createFakeBinanceProvider({ outcome: () => 'completed' }),
+        },
+      }),
     });
 
     const post = (path: string, body: unknown, headers: Record<string, string>) =>
@@ -134,6 +197,30 @@ export async function buildDemoSnapshot({
       throw new Error(`No se pudo entrar como María (${verified.status})`);
     }
 
+    // María ya cobró una vez (Diego, 27/12: «Cómo cobro» como en el mapa). Se hace por la API,
+    // como en la app, para que el cifrado, el ledger y el estado del retiro sean los de verdad.
+    const asMaria = async (method: 'PUT' | 'POST', path: string, body: unknown) => {
+      const res = await app.request(path, {
+        method,
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': '127.0.0.1',
+          authorization: `Bearer ${token}`,
+          [IDEMPOTENCY_KEY_HEADER]: `demo-${method}${path.replace(/\//g, '.')}`,
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`${method} ${path} respondió ${res.status}`);
+      return (await res.json()) as { id?: string };
+    };
+    const realStart = new Date();
+    await asMaria('PUT', '/v1/me/kyc', DEMO_KYC);
+    const account = await asMaria('POST', '/v1/me/payout-accounts', DEMO_PAYOUT_ACCOUNT);
+    await asMaria('POST', '/v1/payouts', {
+      payoutAccountId: account.id,
+      amountCents: DEMO_PAYOUT_CENTS,
+    });
+
     const list = typeof endpoints === 'function' ? await endpoints(database.db) : endpoints;
     const snapshot: DemoSnapshot = {};
     for (const { path, auth: withSession } of list) {
@@ -150,7 +237,8 @@ export async function buildDemoSnapshot({
       }
       snapshot[key] = await res.json();
     }
-    return stableIds ? stabilizeIds(snapshot) : snapshot;
+    const pinned = pinLiveTimestamps(snapshot, realStart, now);
+    return stableIds ? stabilizeIds(pinned, realStart) : pinned;
   } finally {
     await database.close();
   }
