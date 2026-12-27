@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 /** Clave del token de sesión en el almacén cifrado del teléfono (CLAUDE.md §4: nunca AsyncStorage). */
 export const SESSION_KEY = 'billete.session';
@@ -13,6 +14,8 @@ export async function readSessionToken(): Promise<string | null> {
 }
 
 export async function saveSessionToken(token: string): Promise<void> {
+  // En la web (solo vista previa de pantallas) no hay almacén cifrado: la sesión vive en memoria.
+  if (Platform.OS === 'web') return;
   await SecureStore.setItemAsync(SESSION_KEY, token);
 }
 
