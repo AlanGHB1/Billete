@@ -56,6 +56,9 @@ export interface RequestOptions<T> {
   onResponse?: (response: Response) => void | Promise<void>;
 }
 
+/** Tiempo máximo de espera de una respuesta. Pasado, cuenta como sin conexión (`OFFLINE`). */
+export const REQUEST_TIMEOUT_MS = 15_000;
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function demoRequest<T>(path: string, method: Method, options: RequestOptions<T>) {
@@ -90,15 +93,21 @@ export async function apiRequest<T = unknown>(
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
 
+  // Con conexión irregular, mejor avisar a los 15 s que dejar la pantalla esperando (idea de Alan).
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: controller.signal,
     });
   } catch {
     throw new ApiError('OFFLINE', 0);
+  } finally {
+    clearTimeout(timer);
   }
 
   const renewed = response.headers.get('set-auth-token');

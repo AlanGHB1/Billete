@@ -56,6 +56,20 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-27 · Tarea 6: se queda la base de Diego y se suman las ideas de Alan
+
+- **Decisión (Diego):** Alan y Diego hicieron la tarea 6 por separado (rama `alan` y rama `diego`), y unirlas daba 24 choques. Se queda la capa de datos de `diego` (`apiRequest`, sesión en `expo-secure-store`, modo demo y pantallas ya conectadas), y se traen las ideas buenas de Alan:
+  - **Cliente tipado `hono/client`** (`src/lib/apiClient.ts`). La API encadena sus rutas (`v1Routes` en `app.ts`) para que el tipo `AppType` llegue a la app. Por dentro usa `apiRequest`, así que tiene el mismo modo demo, la misma sesión y los mismos errores. Se usa para leer (empezando por los países). Lo que cambia datos sigue con `apiRequest`, que lleva la respuesta demo y la `Idempotency-Key`. Las pantallas que ya existen pasan al cliente tipado poco a poco.
+  - **Dirección automática:** con `EXPO_PUBLIC_API_URL=auto`, en desarrollo la app busca la API en la computadora que sirve Expo Go, en el puerto 3000. Sin la variable sigue el **modo demo**, como hasta ahora, para que Expo Go funcione sin servidor. Con `--tunnel` no sirve: hace falta la dirección del túnel de la API.
+  - **Espera máxima de 15 s:** pasado ese tiempo, la petición cuenta como sin conexión (`OFFLINE`).
+  - **Reintentos:** solo sin conexión o con un error del servidor (5xx), hasta 2 veces. Lo que cambia datos nunca se reintenta solo.
+  - **Países desde la API:** `GET /v1/countries` devuelve también `minPayoutCents` (el más bajo de los métodos activos). La app ya no lleva la lista de países activos: mientras carga o si falla, ningún país está activo y se ofrece «Reintentar». «Así funciona» dice «Lo retiras desde $10» con el mínimo del país, y sin la cifra si no sabe el país.
+  - **Errores del código en su sitio:** un código equivocado, vencido o con demasiados intentos se dice debajo de las 6 casillas; cualquier otro error (sin conexión…), sobre el botón principal.
+  - **Cabeceras del login en `@billete/shared`** (`AUTH_BASE_PATH`, `OTP_CHANNEL_HEADER`, `AUTH_INTENT_HEADER`): las usan la app y `packages/auth`.
+  - **Cerrar sesión sin conexión** ya funcionaba así en `diego`: se olvida en el teléfono aunque no llegue al servidor.
+- **Motivo:** la capa de `diego` ya movía todas las pantallas de las fases 3 a 9 y el modo demo. Rehacerla sobre la de Alan era repetir trabajo y perder el demo. Sus ideas mejoran la base sin cambiarla.
+- **Alternativas:** quedarse con la de Alan y reconectar todas las pantallas (mucho trabajo, sin modo demo), o dejar las dos (código repetido).
+
 ## 2026-12-15 · Alan une el trabajo de Diego y sigue con la tarea 6
 
 - **Decisión:** Alan pasó la rama `diego` a su rama `alan` sin cambios y la propuso a `main` en el PR #2. Las correcciones de la revisión de CodeRabbit van en ese mismo PR. Después, Alan sigue con la **tarea 6** (conectar Crear cuenta y Entrar con la API); la tarea 8 (Apple y Google) queda para el final.

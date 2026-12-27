@@ -11,6 +11,10 @@ export interface CountryConfirmCardProps {
   /** Confirma el país que muestra la tarjeta (el elegido o, si aún no hay, el sugerido). */
   onConfirm: (code: string) => void;
   onChange: () => void;
+  /** Si ya llegó de la API la lista de países activos (`useCountryCatalog().status`). */
+  availability: 'pending' | 'error' | 'success';
+  /** Volver a pedir la lista si falló. */
+  onRetry: () => void;
 }
 
 /** Código de país en una cajita: «VE». Decorativo, el nombre completo va al lado. */
@@ -37,9 +41,42 @@ export function CountryConfirmCard({
   confirmed,
   onConfirm,
   onChange,
+  availability,
+  onRetry,
 }: CountryConfirmCardProps) {
   const { t } = useTranslation('onboarding');
+  const { t: tc } = useTranslation('common');
   const shown = confirmed ?? suggested;
+
+  // Sin la lista de la API no se sabe si estamos en ese país: no se dice ni que sí ni que no.
+  if (availability === 'pending') {
+    return (
+      <Bubble padded className="border border-separator">
+        <Text variant="callout" tone="secondary" accessibilityLiveRegion="polite">
+          {t('country.checking')}
+        </Text>
+      </Bubble>
+    );
+  }
+  if (availability === 'error') {
+    return (
+      <Bubble padded className="gap-3 bg-danger-soft">
+        <Text variant="callout" tone="danger" accessibilityRole="alert">
+          {t('country.loadError')}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tc('actions.retry')}
+          onPress={onRetry}
+          className="min-h-11 justify-center self-start active:opacity-60"
+        >
+          <Text variant="callout" tone="link" className="font-semibold">
+            {tc('actions.retry')}
+          </Text>
+        </Pressable>
+      </Bubble>
+    );
+  }
 
   // Un país donde aún no estamos (o que no se sabe): aviso y elegir otro.
   if (!shown?.active) {

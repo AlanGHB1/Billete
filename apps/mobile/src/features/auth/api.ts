@@ -1,16 +1,19 @@
-import { CURRENT_TERMS_VERSION, otpCodeSchema, type OtpChannel } from '@billete/shared';
+import {
+  AUTH_BASE_PATH,
+  AUTH_INTENT_HEADER,
+  CURRENT_TERMS_VERSION,
+  OTP_CHANNEL_HEADER,
+  otpCodeSchema,
+  type OtpChannel,
+} from '@billete/shared';
 import { ApiError, apiRequest } from '../../lib/api';
 import { isDemoMode } from '../../lib/config';
 import { resetDemo } from '../../lib/demo';
 import { DEMO_TOKEN, useSession } from '../../lib/session';
 
-/** Cabeceras del login (las mismas que lee `packages/auth`). */
-const OTP_CHANNEL_HEADER = 'x-otp-channel';
-const AUTH_INTENT_HEADER = 'x-auth-intent';
-
 /** R2 y R2b: pide el código por WhatsApp o SMS. */
 export async function sendOtp({ phoneE164, channel }: { phoneE164: string; channel: OtpChannel }) {
-  await apiRequest('/api/auth/phone-number/send-otp', {
+  await apiRequest(`${AUTH_BASE_PATH}/phone-number/send-otp`, {
     method: 'POST',
     body: { phoneNumber: phoneE164 },
     headers: { [OTP_CHANNEL_HEADER]: channel },
@@ -51,7 +54,7 @@ export async function verifyOtp({
       }
     : { phoneNumber: phoneE164, code };
 
-  await apiRequest('/api/auth/phone-number/verify', {
+  await apiRequest(`${AUTH_BASE_PATH}/phone-number/verify`, {
     method: 'POST',
     body,
     headers: signUp ? {} : { [AUTH_INTENT_HEADER]: 'login' },
@@ -74,7 +77,7 @@ export async function verifyOtp({
 /** Cierra la sesión en el servidor (el token deja de valer) y la olvida en el teléfono. */
 export async function signOut() {
   try {
-    await apiRequest('/api/auth/sign-out', { method: 'POST', body: {}, demo: () => null });
+    await apiRequest(`${AUTH_BASE_PATH}/sign-out`, { method: 'POST', body: {}, demo: () => null });
   } catch {
     // Sin conexión o sesión ya caducada: igual se olvida aquí.
   }

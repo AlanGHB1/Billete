@@ -1,9 +1,11 @@
 import '../../../lib/i18n';
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 import { TestProviders } from '../../../test-utils';
 import { useSession } from '../../../lib/session';
+import { ApiError } from '../../../lib/api';
+import * as authApi from '../../auth/api';
 import { useCountryChoice } from '../countries';
 import { CountryScreen } from './CountryScreen';
 import { HowItWorksScreen } from './HowItWorksScreen';
@@ -301,11 +303,36 @@ describe('Entrar (R2b)', () => {
     await screen.findByLabelText('Código que te llegó por mensaje');
     await typeCode('111111');
     await press('button', 'Entrar');
-    expect(
-      await screen.findByText('Ese código no es correcto. Revísalo e inténtalo otra vez.'),
-    ).toBeOnTheScreen();
+    const wrongCode = 'Ese código no es correcto. Revísalo e inténtalo otra vez.';
+    expect(await screen.findByText(wrongCode)).toBeOnTheScreen();
+    // Es del código: va en las casillas, no sobre «Entrar».
+    expect(screen.getByLabelText('Código que te llegó por mensaje')).toHaveProp(
+      'accessibilityHint',
+      wrongCode,
+    );
     expect(app.getPathname()).toBe('/entrar');
     expect(useSession.getState().status).toBe('signedOut');
+  });
+
+  it('un error que no es del código (sin conexión) se dice sobre «Entrar»', async () => {
+    const verify = jest
+      .spyOn(authApi, 'verifyOtp')
+      .mockRejectedValueOnce(new ApiError('OFFLINE', 0));
+    const app = await renderApp('/entrar');
+    await typePhone('412 555 0134');
+    await press('button', 'Mandarme el código');
+    await screen.findByLabelText('Código que te llegó por mensaje');
+    await typeCode('123456');
+    await press('button', 'Entrar');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No hay conexión. Revisa tu señal o tu Wi-Fi.',
+    );
+    expect(screen.getByLabelText('Código que te llegó por mensaje')).not.toHaveProp(
+      'accessibilityHint',
+      'No hay conexión. Revisa tu señal o tu Wi-Fi.',
+    );
+    expect(app.getPathname()).toBe('/entrar');
+    verify.mockRestore();
   });
 
   it('al entrar guarda la sesión', async () => {
@@ -379,14 +406,28 @@ describe('¿Cambiaste de número? (R2d y R2e)', () => {
 
 describe('Así funciona (R3)', () => {
   it('muestra los tres pasos con el mínimo de retiro y «Empezar» lleva a Inicio', async () => {
+    // Viene de Crear cuenta con Venezuela confirmada.
+    useCountryChoice.getState().confirm('VE');
     const app = await renderApp('/asi-funciona');
     expect(screen.getByText('Elige un trabajo')).toBeOnTheScreen();
     expect(screen.getByText('Publica tu video')).toBeOnTheScreen();
-    expect(screen.getByText(/Lo retiras desde \$10/)).toBeOnTheScreen();
+    // El mínimo es el del país, según la API (`GET /v1/countries`).
+    expect(await screen.findByText(/Lo retiras desde \$10/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
 
     await press('button', 'Empezar');
     await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
+  });
+
+  it('desde Ayuda usa el país de la cuenta', async () => {
+    await renderApp('/asi-funciona?from=help&country=US');
+    expect(await screen.findByText(/Lo retiras desde \$10/)).toBeOnTheScreen();
+  });
+
+  it('si no sabe el país, no inventa el mínimo', async () => {
+    await renderApp('/asi-funciona?from=help');
+    expect(await screen.findByText('Te pagamos por las vistas.')).toBeOnTheScreen();
+    expect(screen.queryByText(/Lo retiras desde/)).toBeNull();
   });
 
   it('desde Ayuda lleva «Atrás»', async () => {

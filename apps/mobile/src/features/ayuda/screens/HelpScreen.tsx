@@ -128,7 +128,15 @@ export function HelpScreen() {
               <Smartphone size={22} color="link" />
             </View>
           }
-          onPress={() => router.push('/asi-funciona?from=help')}
+          onPress={() =>
+            router.push({
+              pathname: '/asi-funciona',
+              // Con el país de la cuenta, «Así funciona» dice desde cuánto se retira allí.
+              params: me.data?.countryCode
+                ? { from: 'help', country: me.data.countryCode }
+                : { from: 'help' },
+            })
+          }
         />
       </Bubble>
 

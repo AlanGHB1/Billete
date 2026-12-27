@@ -3,17 +3,19 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from './api';
 import { useSession } from './session';
 
-/** Errores que no se arreglan reintentando: se muestran en seguida. */
-const NO_RETRY = new Set([400, 401, 403, 404, 409, 422]);
+/**
+ * Reintentar solo cuando puede servir (idea de Alan): sin conexión o un error del servidor
+ * (5xx), hasta 2 veces. Un 4xx o una respuesta que no encaja no se arreglan reintentando.
+ */
+export function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (failureCount >= 2) return false;
+  return error instanceof ApiError && (error.code === 'OFFLINE' || error.status >= 500);
+}
 
 export function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
-      queries: {
-        staleTime: 30_000,
-        retry: (failures, error) =>
-          !(error instanceof ApiError && NO_RETRY.has(error.status)) && failures < 2,
-      },
+      queries: { staleTime: 30_000, retry: shouldRetry },
       // Lo que cambia datos nunca se reintenta solo: lo decide la persona (con la misma
       // `Idempotency-Key`, para no duplicar).
       mutations: { retry: false },

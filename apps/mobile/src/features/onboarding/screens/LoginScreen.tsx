@@ -9,7 +9,9 @@ import { Button, FormCard, Header, Screen, Text } from '../../../ui';
 import { useSendOtp, useVerifyOtp } from '../../auth';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
 import { ReturnToCard } from '../components/ReturnToCard';
-import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
+import { useCountryChoice } from '../countries';
+import { isCodeError } from '../otpErrors';
+import { useCountryCatalog } from '../queries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
 import { useCodeRequest } from '../useCodeRequest';
 
@@ -27,6 +29,7 @@ export function LoginScreen() {
   const back = readReturnTo(useLocalSearchParams<ReturnToParams>());
   const returnParams = back ? { returnTo: back.path, returnLabel: back.label } : {};
   const chosenCode = useCountryChoice((s) => s.confirmed);
+  const catalog = useCountryCatalog();
   const [phone, setPhone] = useState('');
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [code, setCode] = useState('');
@@ -34,11 +37,13 @@ export function LoginScreen() {
   const verify = useVerifyOtp();
   const errorText = useErrorText();
 
-  const chosen = findCountry(chosenCode);
-  const phoneE164 = normalizePhone(phone, (chosen ?? DEFAULT_COUNTRY).code);
+  const chosen = catalog.find(chosenCode);
+  const phoneE164 = normalizePhone(phone, (chosen ?? catalog.defaultCountry).code);
   // Para entrar no se confirma el país: el prefijo sale del número o de la hoja de países.
   const dialCountry =
-    chosen ?? findCountry(phoneE164 ? detectCountry(phoneE164) : undefined) ?? DEFAULT_COUNTRY;
+    chosen ??
+    catalog.find(phoneE164 ? detectCountry(phoneE164) : undefined) ??
+    catalog.defaultCountry;
   // El código vale solo para el número al que se mandó (también si cambia el país).
   const request = useCodeRequest(phoneE164);
   const canEnter = phoneE164 !== null && request.codeSent && otpCodeSchema.safeParse(code).success;
@@ -72,8 +77,11 @@ export function LoginScreen() {
       },
     );
   };
-  const codeError =
-    verify.error && !isApiError(verify.error, 'NEEDS_SIGN_UP')
+  // Un código equivocado o vencido se dice debajo de las casillas; lo demás, sobre «Entrar»
+  // (idea de Alan). Sin cuenta (NEEDS_SIGN_UP) no hay aviso aquí: se pasa a Crear cuenta.
+  const codeError = isCodeError(verify.error) ? errorText(verify.error) : undefined;
+  const submitError =
+    verify.error && !codeError && !isApiError(verify.error, 'NEEDS_SIGN_UP')
       ? errorText(verify.error)
       : undefined;
 
@@ -137,6 +145,11 @@ export function LoginScreen() {
       </FormCard>
 
       <View className="gap-2">
+        {submitError ? (
+          <Text variant="footnote" tone="danger" accessibilityRole="alert" className="px-2">
+            {submitError}
+          </Text>
+        ) : null}
         <Button
           label={t('login.submit')}
           disabled={!canEnter}
