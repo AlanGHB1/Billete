@@ -1,14 +1,14 @@
 import {
+  PERSON_NAME_MAX_LENGTH,
   countryCodeSchema,
   detectCountry,
   normalizePhone,
   otpCodeSchema,
   personNameSchema,
-  type OtpChannel,
 } from '@billete/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -21,6 +21,7 @@ import { ReturnToCard } from '../components/ReturnToCard';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
 import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
+import { useCodeRequest } from '../useCodeRequest';
 
 // Las reglas salen de @billete/shared: las mismas que aplicará la API (CLAUDE.md §0.4).
 const signUpFormSchema = z
@@ -56,10 +57,7 @@ export function SignUpScreen() {
   const back = readReturnTo(params);
   const confirmedCode = useCountryChoice((s) => s.confirmed);
   const confirmCountry = useCountryChoice((s) => s.confirm);
-  const [channel, setChannel] = useState<OtpChannel>('whatsapp');
-  const [sendCount, setSendCount] = useState(0);
-  // Número al que se mandó el último código: si la persona lo cambia, hay que pedir otro.
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const resetCountry = useCountryChoice((s) => s.reset);
   const send = useSendOtp();
   const verify = useVerifyOtp();
   const errorText = useErrorText();
@@ -88,7 +86,8 @@ export function SignUpScreen() {
   const detectedCode = phoneE164 ? detectCountry(phoneE164) : undefined;
   const suggested = findCountry(detectedCode);
   const dialCountry = confirmed ?? suggested ?? DEFAULT_COUNTRY;
-  const codeSent = sendCount > 0 && sentTo !== null && sentTo === phoneE164;
+  // El código vale solo para el número al que se mandó (también si cambia el país).
+  const request = useCodeRequest(phoneE164);
   const bothChecked = isAdult && acceptsTerms;
   // El país sale del número o lo eligió la persona; si es uno donde no estamos, no se sigue.
   const countryReady = confirmed?.active === true;
@@ -97,19 +96,38 @@ export function SignUpScreen() {
     setValue('dialCountry', dialCountry.code, { shouldValidate: true });
   }, [dialCountry.code, setValue]);
 
+  // Último país que salió del número escrito. Si al escribir sale otro (un «+34…» después de
+  // confirmar Venezuela), la confirmación anterior ya no vale y se vuelve a preguntar.
+  const lastDetected = useRef(detectedCode);
+  useEffect(() => {
+    if (detectedCode) lastDetected.current = detectedCode;
+  }, [detectedCode]);
+  const onPhoneTyped = (value: string) => {
+    const typedE164 = normalizePhone(value, (confirmed ?? DEFAULT_COUNTRY).code);
+    const typedCountry = typedE164 ? detectCountry(typedE164) : undefined;
+    if (
+      confirmed &&
+      typedCountry &&
+      lastDetected.current &&
+      typedCountry !== lastDetected.current
+    ) {
+      resetCountry();
+    }
+  };
+
   const openCountryPicker = () =>
     router.push({ pathname: '/pais', params: { current: dialCountry.code } });
 
   const sendCode = () => {
     if (!phoneE164) return;
+    const via = request.channel;
     verify.reset();
     send.mutate(
-      { phoneE164, channel },
+      { phoneE164, channel: via },
       {
         onSuccess: () => {
-          setSentTo(phoneE164);
           setValue('code', '', { shouldValidate: true });
-          setSendCount((n) => n + 1);
+          request.markSent(phoneE164, via);
         },
       },
     );
@@ -168,6 +186,7 @@ export function SignUpScreen() {
               error={
                 fieldState.isTouched && fieldState.error ? t('signUp.nameRequired') : undefined
               }
+              maxLength={PERSON_NAME_MAX_LENGTH}
               textContentType="givenName"
               autoComplete="name-given"
               autoCapitalize="words"
@@ -188,6 +207,7 @@ export function SignUpScreen() {
               error={
                 fieldState.isTouched && fieldState.error ? t('signUp.lastNameRequired') : undefined
               }
+              maxLength={PERSON_NAME_MAX_LENGTH}
               textContentType="familyName"
               autoComplete="name-family"
               autoCapitalize="words"
@@ -205,11 +225,7 @@ export function SignUpScreen() {
               phone={field.value}
               onChangePhone={(value) => {
                 field.onChange(value);
-                // Otro número: el código anterior ya no vale.
-                if (codeSent) {
-                  setSendCount(0);
-                  setValue('code', '', { shouldValidate: true });
-                }
+                onPhoneTyped(value);
               }}
               onBlurPhone={field.onBlur}
               phoneError={fieldState.isTouched && fieldState.error ? t('phone.invalid') : undefined}
@@ -218,16 +234,16 @@ export function SignUpScreen() {
                   <CountryConfirmCard
                     suggested={suggested}
                     confirmed={confirmed}
-                    onConfirm={() => suggested?.active && confirmCountry(suggested.code)}
+                    onConfirm={confirmCountry}
                     onChange={() => openCountryPicker()}
                   />
                 ) : null
               }
-              channel={channel}
-              onChangeChannel={setChannel}
+              channel={request.channel}
+              onChangeChannel={request.setChannel}
               canSend={phoneE164 !== null}
-              codeSent={codeSent}
-              sendCount={sendCount}
+              sentChannel={request.sentChannel}
+              sendCount={request.sendCount}
               onSendCode={sendCode}
               sending={send.isPending}
               sendError={errorText(send.error)}
@@ -272,6 +288,7 @@ export function SignUpScreen() {
                   tone="link"
                   className="font-semibold"
                   accessibilityRole="link"
+                  accessibilityLabel={t('signUp.termsLinkA11y')}
                   onPress={() => router.push('/terminos')}
                 >
                   {t('signUp.termsLink')}
@@ -281,6 +298,7 @@ export function SignUpScreen() {
                   tone="link"
                   className="font-semibold"
                   accessibilityRole="link"
+                  accessibilityLabel={t('signUp.privacyLinkA11y')}
                   onPress={() => router.push('/terminos')}
                 >
                   {t('signUp.privacyLink')}
@@ -298,7 +316,7 @@ export function SignUpScreen() {
 
       <Button
         label={t('signUp.continue')}
-        disabled={!formState.isValid || !codeSent || !countryReady}
+        disabled={!formState.isValid || !request.codeSent || !countryReady}
         loading={verify.isPending}
         onPress={() => void submit()}
       />

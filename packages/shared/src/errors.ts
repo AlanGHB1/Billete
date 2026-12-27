@@ -130,6 +130,8 @@ export const ERRORS = {
   },
   RATE_LIMITED: { httpStatus: 429, userMessageKey: 'errors:rate_limited' },
   INTERNAL_ERROR: { httpStatus: 500, userMessageKey: 'errors:internal_error' },
+  /** Falta algo de lo que depende la API (la base de datos). `GET /health/ready` lo usa. */
+  SERVICE_UNAVAILABLE: { httpStatus: 503, userMessageKey: 'errors:service_unavailable' },
 } as const satisfies Record<string, { httpStatus: number; userMessageKey: `errors:${string}` }>;
 
 export type ErrorCode = keyof typeof ERRORS;

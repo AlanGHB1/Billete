@@ -11,11 +11,14 @@ export interface ScreenProps {
   /** Casi todas las pantallas se desplazan: con letra grande, nada debe quedar cortado. */
   scroll?: boolean;
   /**
-   * Portadas que deben verse enteras (la Bienvenida): el contenido mide justo lo que la pantalla
-   * y va centrado. Conserva el rebote suave al deslizar, como las demás, pero nunca esconde nada
-   * abajo; si falta sitio, encoge lo que la pantalla haya marcado como encogible.
+   * Portadas que deben verse enteras (la Bienvenida): el contenido mide **al menos** lo que la
+   * pantalla y va centrado, con el rebote suave de las demás. Si no cabe, la pantalla avisa con
+   * `onOverflowChange` para que encoja lo que pueda; si aun así no cabe (letra muy grande), crece
+   * y se desplaza: nunca corta nada (CLAUDE.md §0.8, nada de alturas fijas con texto).
    */
   centered?: boolean;
+  /** Con `centered`: cuántos puntos se pasa el contenido del alto visible (0 si cabe). */
+  onOverflowChange?: (overflow: number) => void;
   className?: string;
   /**
    * Dentro de una hoja (`presentation: 'modal'`). En iPhone la hoja ya empieza debajo de la muesca;
@@ -34,6 +37,7 @@ export function Screen({
   children,
   scroll = true,
   centered = false,
+  onOverflowChange,
   className,
   sheet = false,
   offlineBanner = true,
@@ -41,8 +45,12 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const { offline, retry } = useConnection();
   const banner = offlineBanner && offline ? <OfflineBanner onRetry={retry} /> : null;
-  // Alto visible de la zona desplazable (solo hace falta en las portadas centradas).
+  // Alto visible de la zona desplazable y alto del contenido (solo en las portadas centradas).
   const [viewportHeight, setViewportHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const reportOverflow = (viewport: number, content: number) => {
+    if (viewport > 0 && content > 0) onOverflowChange?.(Math.max(0, content - viewport));
+  };
   const contentClass = cx('gap-8 px-4 pb-10 pt-4', centered && 'justify-center', className);
   const safeArea = {
     paddingTop: sheet && Platform.OS === 'ios' ? 8 : insets.top,
@@ -59,11 +67,26 @@ export function Screen({
           automaticallyAdjustKeyboardInsets
           alwaysBounceVertical
           overScrollMode={centered ? 'always' : 'auto'}
-          onLayout={centered ? (e) => setViewportHeight(e.nativeEvent.layout.height) : undefined}
+          onLayout={
+            centered
+              ? (e) => {
+                  setViewportHeight(e.nativeEvent.layout.height);
+                  reportOverflow(e.nativeEvent.layout.height, contentHeight);
+                }
+              : undefined
+          }
+          onContentSizeChange={
+            centered
+              ? (_width, height) => {
+                  setContentHeight(height);
+                  reportOverflow(viewportHeight, height);
+                }
+              : undefined
+          }
           contentContainerClassName={contentClass}
           contentContainerStyle={
             centered
-              ? { height: viewportHeight || undefined, paddingBottom: insets.bottom + 16 }
+              ? { minHeight: viewportHeight || undefined, paddingBottom: insets.bottom + 16 }
               : { paddingBottom: insets.bottom + 40 }
           }
         >

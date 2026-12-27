@@ -103,6 +103,23 @@ describe('login por la API', () => {
   });
 });
 
+describe('rutas de Better Auth que no usa la app', () => {
+  it.each([
+    ['POST', '/api/auth/update-user'],
+    ['POST', '/api/auth/phone-number/reset-password'],
+    ['POST', '/api/auth/sign-in/phone-number'],
+    ['GET', '/api/auth/phone-number/send-otp'],
+  ])('%s %s responde NOT_FOUND', async (method, path) => {
+    const res = await app.request(path, {
+      method,
+      headers: { 'content-type': 'application/json' },
+      body: method === 'POST' ? '{}' : undefined,
+    });
+    expect(res.status).toBe(404);
+    expect(await errorCode(res)).toBe('NOT_FOUND');
+  });
+});
+
 describe('GET /v1/countries', () => {
   it('lista solo los países activos con su prefijo y cómo se cobra', async () => {
     const res = await app.request('/v1/countries');
@@ -126,5 +143,6 @@ describe('GET /health/ready', () => {
   it('responde 503 sin base de datos', async () => {
     const res = await createApp({ logger: pino({ level: 'silent' }) }).request('/health/ready');
     expect(res.status).toBe(503);
+    expect(await errorCode(res)).toBe('SERVICE_UNAVAILABLE');
   });
 });

@@ -1,4 +1,4 @@
-import { detectCountry, normalizePhone, otpCodeSchema, type OtpChannel } from '@billete/shared';
+import { detectCountry, normalizePhone, otpCodeSchema } from '@billete/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { PhoneOtpFields } from '../components/PhoneOtpFields';
 import { ReturnToCard } from '../components/ReturnToCard';
 import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
+import { useCodeRequest } from '../useCodeRequest';
 
 /**
  * R2b · Entrar. Pide el código a la API y lo verifica (tarea 6). Si el número no tiene cuenta,
@@ -28,10 +29,6 @@ export function LoginScreen() {
   const chosenCode = useCountryChoice((s) => s.confirmed);
   const [phone, setPhone] = useState('');
   const [phoneTouched, setPhoneTouched] = useState(false);
-  const [channel, setChannel] = useState<OtpChannel>('whatsapp');
-  const [sendCount, setSendCount] = useState(0);
-  // Número al que se mandó el último código: si la persona lo cambia, hay que pedir otro.
-  const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const send = useSendOtp();
   const verify = useVerifyOtp();
@@ -42,19 +39,20 @@ export function LoginScreen() {
   // Para entrar no se confirma el país: el prefijo sale del número o de la hoja de países.
   const dialCountry =
     chosen ?? findCountry(phoneE164 ? detectCountry(phoneE164) : undefined) ?? DEFAULT_COUNTRY;
-  const codeSent = sendCount > 0 && sentTo !== null && sentTo === phoneE164;
-  const canEnter = phoneE164 !== null && codeSent && otpCodeSchema.safeParse(code).success;
+  // El código vale solo para el número al que se mandó (también si cambia el país).
+  const request = useCodeRequest(phoneE164);
+  const canEnter = phoneE164 !== null && request.codeSent && otpCodeSchema.safeParse(code).success;
 
   const sendCode = () => {
     if (!phoneE164) return;
+    const via = request.channel;
     verify.reset();
     send.mutate(
-      { phoneE164, channel },
+      { phoneE164, channel: via },
       {
         onSuccess: () => {
-          setSentTo(phoneE164);
           setCode('');
-          setSendCount((n) => n + 1);
+          request.markSent(phoneE164, via);
         },
       },
     );
@@ -104,20 +102,16 @@ export function LoginScreen() {
           phone={phone}
           onChangePhone={(value) => {
             setPhone(value);
-            // Otro número: el código anterior ya no vale.
-            if (codeSent) {
-              setSendCount(0);
-              setCode('');
-              verify.reset();
-            }
+            // Otro número: el error del código anterior ya no aplica.
+            if (verify.error) verify.reset();
           }}
           onBlurPhone={() => setPhoneTouched(true)}
           phoneError={phoneTouched && phone && !phoneE164 ? t('phone.invalid') : undefined}
-          channel={channel}
-          onChangeChannel={setChannel}
+          channel={request.channel}
+          onChangeChannel={request.setChannel}
           canSend={phoneE164 !== null}
-          codeSent={codeSent}
-          sendCount={sendCount}
+          sentChannel={request.sentChannel}
+          sendCount={request.sendCount}
           onSendCode={sendCode}
           sending={send.isPending}
           sendError={errorText(send.error)}

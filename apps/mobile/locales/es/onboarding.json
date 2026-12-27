@@ -46,7 +46,9 @@
     "change": "No, cambiar",
     "confirmed": "Vives en {{country}}",
     "notAvailable": "Todavía no estamos en tu país. Te avisaremos.",
-    "chooseOther": "Elegir otro país"
+    "chooseOther": "Elegir otro país",
+    "yesA11y": "Sí, vivo aquí, en {{country}}",
+    "changeA11y": "No, cambiar de país"
   },
   "signUp": {
     "title": "Crea tu cuenta",
@@ -65,6 +67,8 @@
     "termsMiddle": " y la ",
     "privacyLink": "Política de privacidad",
     "termsA11y": "Acepto los Términos y la Política de privacidad",
+    "termsLinkA11y": "Leer los Términos",
+    "privacyLinkA11y": "Leer la Política de privacidad",
     "checkboxHint": "Marca las dos casillas para seguir.",
     "continue": "Continuar"
   },

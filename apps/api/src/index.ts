@@ -39,6 +39,10 @@ const auth = createAuth({
   baseURL: env.BETTER_AUTH_URL ?? `http://localhost:${env.PORT}`,
   isProduction: env.NODE_ENV === 'production',
 });
+if (env.OTP_PROVIDER === 'console') {
+  // Quien lea esta consola puede entrar con cualquier número: solo en una computadora propia.
+  logger.warn('los códigos de acceso salen en esta consola: úsala solo en tu computadora');
+}
 // Dinero: en producción ENCRYPTION_KEY es obligatoria y no se aceptan proveedores falsos
 // (env.ts); hasta conectar PayPal y Binance (fase 7), solo existen los falsos, sin red.
 const money = createDevMoneyDeps({

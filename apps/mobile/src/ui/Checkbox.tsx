@@ -41,10 +41,16 @@ export function Checkbox({
       >
         {checked ? <Check size={16} color="onAction" /> : null}
       </Pressable>
-      {/* Tocar el texto también marca la casilla; sus enlaces se tocan aparte. */}
-      <Text variant="body" className="flex-1" onPress={toggle}>
-        {children}
-      </Text>
+      {/* Tocar el texto también marca la casilla, en una zona de 44 pt o más; sus enlaces se
+          tocan aparte. El lector de pantalla ya tiene la casilla con su etiqueta. */}
+      <Pressable
+        onPress={toggle}
+        accessible={false}
+        className="min-h-11 flex-1 justify-center"
+        testID="checkbox-label"
+      >
+        <Text variant="body">{children}</Text>
+      </Pressable>
     </View>
   );
 }

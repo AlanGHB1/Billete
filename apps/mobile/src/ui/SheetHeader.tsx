@@ -18,7 +18,8 @@ export function SheetHeader({ title, onClose }: { title: string; onClose: () => 
         importantForAccessibility="no-hide-descendants"
       />
       <View className="flex-row items-center justify-between gap-2">
-        <Text variant="subhead" tone="secondary" className="font-semibold">
+        {/* flex-1: con letra grande el título baja de línea y el «✕» sigue a la vista. */}
+        <Text variant="subhead" tone="secondary" className="flex-1 font-semibold">
           {title}
         </Text>
         <IconButton

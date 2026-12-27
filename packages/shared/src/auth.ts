@@ -76,7 +76,13 @@ export const phoneE164Schema = z
   .refine((value) => normalizePhone(value) === value, { error: 'phone_invalid' });
 
 /** Nombre o apellido: de 1 a 60 caracteres, sin espacios a los lados. */
-export const personNameSchema = z.string().trim().min(1, { error: 'name_required' }).max(60);
+/** Largo máximo de un nombre o un apellido. La app no deja escribir más. */
+export const PERSON_NAME_MAX_LENGTH = 60;
+export const personNameSchema = z
+  .string()
+  .trim()
+  .min(1, { error: 'name_required' })
+  .max(PERSON_NAME_MAX_LENGTH);
 
 /** Lo que manda la app al crear la cuenta (R2), además del código. */
 export const signUpSchema = z.object({
