@@ -21,7 +21,10 @@ export function PastelGradient() {
   const { scheme } = useTheme();
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
+    // Medidas explícitas: sin ellas, en la web el SVG mide 300 de ancho y el degradado se corta.
     <Svg
+      width="100%"
+      height="100%"
       style={StyleSheet.absoluteFill}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"

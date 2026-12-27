@@ -56,6 +56,18 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-27 · S6b Cómo cobro: pantalla ahora, código para cambiar la cuenta después
+
+- **Decisión (Diego):** «Cómo cobro» se construye ya con los datos reales de la API (métodos del país, cuenta guardada enmascarada, datos para cobrar y retiros). Cambiar o agregar otra cuenta exige un código que confirma que eres tú (CLAUDE.md §13) y ese código aún no existe: la API responde `VERIFICATION_CODE_REQUIRED`.
+  - Sin ninguna cuenta, «Agregar» lleva a S5a2 (`/retirar/cuenta`), que sí funciona.
+  - Con una cuenta guardada, «Cambiar mi PayPal» y «Agregar» muestran un aviso provisional («Esto llega muy pronto… Si lo necesitas ya, escríbenos») con enlace a Escríbenos.
+- **La pantalla vive en `features/dinero`** (`PayoutSettingsScreen`), porque sus datos son de Mi dinero; la ruta `perfil/como-cobro` la toma de su `index.ts`. Así Perfil no copia consultas de cuentas ni de retiros.
+- **Diseño:** los cuadritos de PayPal y Binance usan el lila de la paleta (como en S5a2), no los colores de cada marca del mapa (azul y amarillo), porque ningún componente usa colores sueltos. Un retiro devuelto se muestra sin signo y en gris: el dinero volvió a la Billetera. Tocar «Tus datos» abre Mis datos; tocar un retiro abre su detalle (S5·→).
+- **Foto de demo (Diego: «Darle datos a María»):** María ya hizo su primer retiro: datos para cobrar, PayPal principal (`m•••@example.com`) y 0 que llegaron; le quedan 2.50. Las fechas de esas filas se fijan en la foto y los ID siguen estables. Los tests del primer retiro parten de `asFirstTimeMaria()`.
+- **Arreglo de paso:** el degradado pastel lleva medidas explícitas (100 %): en la web el SVG medía 300 de ancho y se cortaba (también en la Bienvenida). En el móvil no cambia nada.
+- **Pendiente:** el código para cambiar la cuenta de cobro (API + pantalla), que quitará el aviso provisional.
+- **Alternativas:** construir ya el código (más grande, toca la API y el envío de mensajes); dejar la pantalla en construcción hasta tenerlo.
+
 ## 2026-12-27 · Vista previa de pantallas en el navegador (TEMPORAL, solo desarrollo)
 
 - **Decisión (Diego):** después de cada pantalla nueva, Diego recibe su captura a tamaño iPhone, en claro y en oscuro, al lado de la del mapa. Para eso la app se puede generar para web (`react-native-web` y `@expo/metro-runtime`, instalados con `expo install`) y una herramienta fuera del repo (`Billete\vista-previa\capturar.mjs`) la abre en Chrome sin ventana y toma las capturas.

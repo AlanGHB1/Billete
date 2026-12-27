@@ -13,6 +13,7 @@ import {
   fetchPayout,
   fetchPayoutAccounts,
   fetchPayoutMethods,
+  fetchPayouts,
   fetchPendingEarnings,
   requestPayout,
   saveKyc,
@@ -51,6 +52,9 @@ export const usePayoutMethods = () =>
 
 export const usePayoutAccounts = () =>
   useQuery({ queryKey: dineroKeys.accounts(), queryFn: fetchPayoutAccounts });
+
+/** Los retiros de la persona, del más nuevo al más viejo (S6b «Tus retiros»). */
+export const usePayouts = () => useQuery({ queryKey: dineroKeys.payouts(), queryFn: fetchPayouts });
 
 export const usePayout = (id: string | null | undefined) =>
   useQuery({

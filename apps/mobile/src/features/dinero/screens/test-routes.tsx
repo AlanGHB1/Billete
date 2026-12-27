@@ -9,6 +9,7 @@ import { KycScreen } from './KycScreen';
 import { MoneyScreen } from './MoneyScreen';
 import { PayoutAccountScreen } from './PayoutAccountScreen';
 import { PayoutScreen } from './PayoutScreen';
+import { PayoutSettingsScreen } from './PayoutSettingsScreen';
 import { WithdrawStartScreen } from './WithdrawStartScreen';
 
 // Solo para tests: las mismas direcciones que en app/. Lo que no es de Mi dinero va de relleno.
@@ -20,6 +21,8 @@ const ROUTES = {
   'retirar/cuenta': PayoutAccountScreen,
   'retirar/monto': AmountScreen,
   'retirar/listo': DoneScreen,
+  'perfil/como-cobro': PayoutSettingsScreen,
+  'perfil/mis-datos': () => <Text>Pantalla de Mis datos</Text>,
   inicio: () => <Text>Pantalla de Inicio</Text>,
   trabajos: () => <Text>Pantalla de Trabajos</Text>,
   'ayuda/escribenos': () => <Text>Pantalla de Escríbenos</Text>,

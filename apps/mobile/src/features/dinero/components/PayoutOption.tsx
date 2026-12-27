@@ -31,15 +31,7 @@ export function PayoutOption({
         selected ? 'border-action' : 'border-transparent',
       )}
     >
-      <View
-        className="h-12 w-12 items-center justify-center rounded-field bg-selected"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Text variant="title3" tone="link">
-          {name.slice(0, 1)}
-        </Text>
-      </View>
+      <MethodTile method={method} />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text variant="headline">{name}</Text>
         <Text variant="subhead" tone="secondary">
@@ -55,5 +47,21 @@ export function PayoutOption({
         {selected ? <Check size={16} color="onAction" /> : null}
       </View>
     </Pressable>
+  );
+}
+
+/** Cuadrito con la inicial de la forma de cobro (S5a2, S5b, S6b). Decorativo: el nombre va al lado. */
+export function MethodTile({ method }: { method: PayoutMethod }) {
+  const { t } = useTranslation('dinero');
+  return (
+    <View
+      className="h-12 w-12 items-center justify-center rounded-field bg-selected"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Text variant="title3" tone="link">
+        {t(`methods.${method}`).slice(0, 1)}
+      </Text>
+    </View>
   );
 }

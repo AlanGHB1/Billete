@@ -1,9 +1,4 @@
-import {
-  formatMoney,
-  payoutAccountCreateSchema,
-  type PayoutMethod,
-  type PayoutMethodOption,
-} from '@billete/shared';
+import { payoutAccountCreateSchema, type PayoutMethod } from '@billete/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,21 +9,9 @@ import { Button, Field, FormCard, Screen, Text } from '../../../ui';
 import { FlowHeader } from '../components/FlowHeader';
 import { ErrorBlock, InlineError, LoadingBlock } from '../components/LoadStates';
 import { PayoutOption } from '../components/PayoutOption';
-import { etaKey } from '../format';
 import { useCreatePayoutAccount, usePayoutMethods } from '../queries';
 import { MONEY_HREF, nextStepParams, stepOf, WITHDRAW_HREFS } from '../routes';
-
-function useMethodDetail() {
-  const { t } = useTranslation('dinero');
-  return (option: PayoutMethodOption) => {
-    const eta = etaKey(option.etaTextKey);
-    const cost =
-      option.feeCents > 0
-        ? t('methods.costs', { amount: formatMoney(option.feeCents) })
-        : t('methods.free');
-    return eta ? t('movements.detail', { what: t(`eta.${eta}.arrives`), date: cost }) : cost;
-  };
-}
+import { useMethodDetail } from '../useMethodDetail';
 
 /**
  * S5a2 · Cuenta para cobrar (1.ª vez): PayPal (correo) o Binance (Pay ID), con los métodos
