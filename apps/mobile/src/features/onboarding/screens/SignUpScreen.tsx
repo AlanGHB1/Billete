@@ -19,7 +19,9 @@ import { useSendOtp, useVerifyOtp } from '../../auth';
 import { CountryConfirmCard } from '../components/CountryConfirmCard';
 import { ReturnToCard } from '../components/ReturnToCard';
 import { PhoneOtpFields } from '../components/PhoneOtpFields';
-import { DEFAULT_COUNTRY, findCountry, useCountryChoice } from '../countries';
+import { DEFAULT_COUNTRY_CODE, useCountryChoice } from '../countries';
+import { isCodeError } from '../otpErrors';
+import { useCountryCatalog } from '../queries';
 import { readReturnTo, type ReturnToParams } from '../returnTo';
 import { useCodeRequest } from '../useCodeRequest';
 
@@ -58,6 +60,7 @@ export function SignUpScreen() {
   const confirmedCode = useCountryChoice((s) => s.confirmed);
   const confirmCountry = useCountryChoice((s) => s.confirm);
   const resetCountry = useCountryChoice((s) => s.reset);
+  const catalog = useCountryCatalog();
   const send = useSendOtp();
   const verify = useVerifyOtp();
   const errorText = useErrorText();
@@ -70,27 +73,31 @@ export function SignUpScreen() {
       lastName: '',
       // Si viene de «Entrar» con un número sin cuenta, llega ya escrito (decisión de Alan).
       phone: params.phone ?? '',
-      dialCountry: DEFAULT_COUNTRY.code,
+      dialCountry: DEFAULT_COUNTRY_CODE,
       code: '',
       isAdult: false,
       acceptsTerms: false,
     },
   });
 
-  const confirmed = findCountry(confirmedCode);
+  const confirmed = catalog.find(confirmedCode);
   const [phone, code, isAdult, acceptsTerms] = useWatch({
     control,
     name: ['phone', 'code', 'isAdult', 'acceptsTerms'],
   });
-  const phoneE164 = normalizePhone(phone, (confirmed ?? DEFAULT_COUNTRY).code);
+  const phoneE164 = normalizePhone(phone, (confirmed ?? catalog.defaultCountry).code);
   const detectedCode = phoneE164 ? detectCountry(phoneE164) : undefined;
-  const suggested = findCountry(detectedCode);
-  const dialCountry = confirmed ?? suggested ?? DEFAULT_COUNTRY;
+  const suggested = catalog.find(detectedCode);
+  const dialCountry = confirmed ?? suggested ?? catalog.defaultCountry;
   // El código vale solo para el número al que se mandó (también si cambia el país).
   const request = useCodeRequest(phoneE164);
   const bothChecked = isAdult && acceptsTerms;
   // El país sale del número o lo eligió la persona; si es uno donde no estamos, no se sigue.
   const countryReady = confirmed?.active === true;
+  // Un código equivocado o vencido se dice debajo de las casillas; lo demás, sobre «Continuar»
+  // (idea de Alan).
+  const codeError = isCodeError(verify.error) ? errorText(verify.error) : undefined;
+  const submitError = verify.error && !codeError ? errorText(verify.error) : undefined;
 
   useEffect(() => {
     setValue('dialCountry', dialCountry.code, { shouldValidate: true });
@@ -103,7 +110,7 @@ export function SignUpScreen() {
     if (detectedCode) lastDetected.current = detectedCode;
   }, [detectedCode]);
   const onPhoneTyped = (value: string) => {
-    const typedE164 = normalizePhone(value, (confirmed ?? DEFAULT_COUNTRY).code);
+    const typedE164 = normalizePhone(value, (confirmed ?? catalog.defaultCountry).code);
     const typedCountry = typedE164 ? detectCountry(typedE164) : undefined;
     if (
       confirmed &&
@@ -236,6 +243,8 @@ export function SignUpScreen() {
                     confirmed={confirmed}
                     onConfirm={confirmCountry}
                     onChange={() => openCountryPicker()}
+                    availability={catalog.status}
+                    onRetry={catalog.retry}
                   />
                 ) : null
               }
@@ -252,7 +261,7 @@ export function SignUpScreen() {
                 setValue('code', value, { shouldValidate: true });
                 if (verify.error) verify.reset();
               }}
-              codeError={errorText(verify.error)}
+              codeError={codeError}
             />
           )}
         />
@@ -314,12 +323,19 @@ export function SignUpScreen() {
         )}
       </View>
 
-      <Button
-        label={t('signUp.continue')}
-        disabled={!formState.isValid || !request.codeSent || !countryReady}
-        loading={verify.isPending}
-        onPress={() => void submit()}
-      />
+      <View className="gap-2">
+        {submitError ? (
+          <Text variant="footnote" tone="danger" accessibilityRole="alert" className="px-2">
+            {submitError}
+          </Text>
+        ) : null}
+        <Button
+          label={t('signUp.continue')}
+          disabled={!formState.isValid || !request.codeSent || !countryReady}
+          loading={verify.isPending}
+          onPress={() => void submit()}
+        />
+      </View>
     </Screen>
   );
 }

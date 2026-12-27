@@ -7,7 +7,8 @@
         "dialCode": "+1",
         "payoutMethods": [
           "paypal"
-        ]
+        ],
+        "minPayoutCents": 1000
       },
       {
         "code": "VE",
@@ -16,7 +17,8 @@
         "payoutMethods": [
           "paypal",
           "binance"
-        ]
+        ],
+        "minPayoutCents": 1000
       }
     ]
   },
@@ -28,7 +30,8 @@
         "dialCode": "+1",
         "payoutMethods": [
           "paypal"
-        ]
+        ],
+        "minPayoutCents": 1000
       },
       {
         "code": "VE",
@@ -37,7 +40,8 @@
         "payoutMethods": [
           "paypal",
           "binance"
-        ]
+        ],
+        "minPayoutCents": 1000
       }
     ]
   },

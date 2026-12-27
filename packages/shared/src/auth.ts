@@ -20,6 +20,13 @@ export const CURRENT_TERMS_VERSION = '2026-12-v1';
 
 export const OTP_LENGTH = 6;
 
+/** Dónde se monta Better Auth en la API (CLAUDE.md §7). */
+export const AUTH_BASE_PATH = '/api/auth';
+/** Por dónde se manda el código: `whatsapp` o `sms`. Better Auth no deja campos extra en el cuerpo. */
+export const OTP_CHANNEL_HEADER = 'x-otp-channel';
+/** `login` desde «Entrar» (R2b): si el número no tiene cuenta, no se crea (NEEDS_SIGN_UP). */
+export const AUTH_INTENT_HEADER = 'x-auth-intent';
+
 /** Por dónde llega el código: lo elige la persona (decisiones.md, 2026-12-07). */
 export const OTP_CHANNELS = ['whatsapp', 'sms'] as const;
 export const otpChannelSchema = z.enum(OTP_CHANNELS);

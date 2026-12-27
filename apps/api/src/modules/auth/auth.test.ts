@@ -1,7 +1,7 @@
 import { AUTH_INTENT_HEADER, OTP_CHANNEL_HEADER, createAuth, type OtpSender } from '@billete/auth';
 import { seedBase } from '@billete/db/seeds';
 import { createTestDb } from '@billete/db/testing';
-import { CURRENT_TERMS_VERSION, apiErrorResponseSchema } from '@billete/shared';
+import { CURRENT_TERMS_VERSION, apiErrorResponseSchema, countryListSchema } from '@billete/shared';
 import { pino } from 'pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../app';
@@ -121,13 +121,30 @@ describe('rutas de Better Auth que no usa la app', () => {
 });
 
 describe('GET /v1/countries', () => {
+  it('responde con el contrato de packages/shared', async () => {
+    const res = await app.request('/v1/countries');
+    expect(countryListSchema.safeParse(await res.json()).success).toBe(true);
+  });
+
   it('lista solo los países activos con su prefijo y cómo se cobra', async () => {
     const res = await app.request('/v1/countries');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       items: [
-        { code: 'US', name: 'Estados Unidos', dialCode: '+1', payoutMethods: ['paypal'] },
-        { code: 'VE', name: 'Venezuela', dialCode: '+58', payoutMethods: ['paypal', 'binance'] },
+        {
+          code: 'US',
+          name: 'Estados Unidos',
+          dialCode: '+1',
+          payoutMethods: ['paypal'],
+          minPayoutCents: 1000,
+        },
+        {
+          code: 'VE',
+          name: 'Venezuela',
+          dialCode: '+58',
+          payoutMethods: ['paypal', 'binance'],
+          minPayoutCents: 1000,
+        },
       ],
     });
   });
