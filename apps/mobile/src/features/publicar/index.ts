@@ -2,6 +2,7 @@ export { NotificationsAskScreen, VideoSentScreen } from './screens/AfterSubmitSc
 export { AdminChatScreen } from './screens/AdminChatScreen';
 export { ConnectSocialScreen } from './screens/ConnectSocialScreen';
 export { ExplainerVideoScreen } from './screens/ExplainerVideoScreen';
+export { MySocialsScreen } from './screens/MySocialsScreen';
 export { MyWorkScreen } from './screens/MyWorkScreen';
 export { SubmitVideoScreen } from './screens/SubmitVideoScreen';
 export { AppealScreen, AppealSentScreen, RejectedVideoScreen } from './screens/VideoScreens';

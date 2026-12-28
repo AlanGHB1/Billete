@@ -1,46 +1,16 @@
 import { SOCIAL_PLATFORMS, type SocialAccount, type SocialPlatform } from '@billete/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { newIdempotencyKey } from '../../../lib/api';
 import { useErrorText } from '../../../lib/useErrorText';
-import {
-  Bubble,
-  Button,
-  Check,
-  FormCard,
-  Lock,
-  Screen,
-  SheetHeader,
-  Text,
-  TikTok,
-} from '../../../ui';
-import { Eye, Instagram } from '../components/icons';
+import { Bubble, Button, Check, FormCard, Lock, Screen, SheetHeader, Text } from '../../../ui';
+import { Eye } from '../components/icons';
+import { PlatformIcon, PlatformTile } from '../components/PlatformTile';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { useConnectSocial, useSocialAccounts } from '../queries';
 import { publicarRoutes } from '../routes';
-
-function PlatformIcon({ platform, size = 28 }: { platform: SocialPlatform; size?: number }) {
-  return platform === 'tiktok' ? (
-    <TikTok size={size} color="onAction" />
-  ) : (
-    <Instagram size={size} color="onAction" />
-  );
-}
-
-function PlatformTile({ platform, children }: { platform: SocialPlatform; children?: ReactNode }) {
-  return (
-    <View
-      className="h-14 w-14 items-center justify-center rounded-tile bg-action"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <PlatformIcon platform={platform} />
-      {children}
-    </View>
-  );
-}
 
 /**
  * S4b · Conecta tus redes (1.ª vez) y S4c · Redes conectadas. Sin ninguna red conectada se ve S4b;

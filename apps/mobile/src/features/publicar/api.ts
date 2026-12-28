@@ -10,6 +10,7 @@ import {
   submissionListResponseSchema,
   type AppealCreate,
   type SocialAccountConnect,
+  type SocialPlatform,
   type SubmissionCreate,
 } from '@billete/shared';
 import { apiRequest } from '../../lib/api';
@@ -89,6 +90,16 @@ export const connectSocialAccount = (input: SocialAccountConnect, idempotencyKey
     idempotencyKey,
     schema: socialAccountSchema,
     demo: () => demo.connectSocialAccount(input),
+  });
+
+/** S6c «Desconectar TikTok»: la API deja de contar sus vistas y borra los permisos (204). */
+export const disconnectSocialAccount = (platform: SocialPlatform) =>
+  apiRequest<null>(`/v1/me/social-accounts/${platform}`, {
+    method: 'DELETE',
+    demo: () => {
+      demo.disconnectSocialAccount(platform);
+      return null;
+    },
   });
 
 /** S4g «Escribe tu pregunta…». */

@@ -7,5 +7,4 @@ export { SignOutScreen } from './screens/SignOutScreen';
 export { TermsAcceptedScreen } from './screens/TermsAcceptedScreen';
 export { TextSizeScreen } from './screens/TextSizeScreen';
 export { ThemeScreen } from './screens/ThemeScreen';
-export { SocialAccountsScreen } from './screens/WipScreens';
 export type { Me } from './types';

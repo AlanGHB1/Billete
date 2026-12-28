@@ -9,6 +9,7 @@ import {
 import {
   appealSubmission,
   connectSocialAccount,
+  disconnectSocialAccount,
   createSubmission,
   fetchCampaignChat,
   fetchMessages,
@@ -124,6 +125,15 @@ export function useConnectSocial() {
       // `socialConnected` de «Mi trabajo» también cambia.
       await client.invalidateQueries({ queryKey: publicarKeys.all });
     },
+  });
+}
+
+export function useDisconnectSocial() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: disconnectSocialAccount,
+    // Igual que al conectar: `socialConnected` de «Mi trabajo» también cambia.
+    onSuccess: () => client.invalidateQueries({ queryKey: publicarKeys.all }),
   });
 }
 

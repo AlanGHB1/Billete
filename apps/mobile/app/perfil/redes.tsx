@@ -1,1 +1,1 @@
-export { SocialAccountsScreen as default } from '../../src/features/perfil';
+export { MySocialsScreen as default } from '../../src/features/publicar';
