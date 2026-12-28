@@ -64,3 +64,34 @@ export function resetDemo(): void {
 
 /** Pausa de cada respuesta demo, para que se vean los estados de carga. */
 export const DEMO_DELAY_MS = process.env.NODE_ENV === 'test' ? 0 : 350;
+
+/**
+ * Escenarios de la foto (`DEMO_SCENARIOS` en `apps/api/scripts/demo-snapshot.ts`): el mismo
+ * retiro de María, en camino (S5·→) o devuelto porque PayPal no encontró el correo (S5·!). Sus
+ * claves (`"SCENARIO payout_failed GET /v1/me/balance"`) solo traen lo que cambia.
+ */
+export const DEMO_SCENARIOS = ['payout_in_flight', 'payout_failed'] as const;
+export type DemoScenario = (typeof DEMO_SCENARIOS)[number];
+const SCENARIO_PREFIX = 'SCENARIO ';
+
+function scenarioEntries(): { scenario: string; key: string; body: unknown }[] {
+  return Object.entries(base)
+    .filter(([key]) => key.startsWith(SCENARIO_PREFIX))
+    .map(([key, body]) => {
+      const rest = key.slice(SCENARIO_PREFIX.length);
+      const space = rest.indexOf(' ');
+      return { scenario: rest.slice(0, space), key: rest.slice(space + 1), body };
+    });
+}
+
+/**
+ * SOLO DESARROLLO: pone un escenario encima de la foto, o con `null` vuelve a la foto normal en
+ * esas rutas. Después hay que recargar las consultas (las pantallas tenían la foto normal).
+ */
+export function setDemoScenario(name: DemoScenario | null): void {
+  const entries = scenarioEntries();
+  for (const entry of entries) overrides.delete(entry.key);
+  for (const entry of entries) {
+    if (entry.scenario === name) overrides.set(entry.key, entry.body);
+  }
+}

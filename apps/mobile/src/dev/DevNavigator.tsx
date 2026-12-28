@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQueryClient } from '@tanstack/react-query';
 import { isDemoMode } from '../lib/config';
+import { setDemoScenario } from '../lib/demo';
 import { DEMO_TOKEN, useSession } from '../lib/session';
 import { ArrowLeft, ArrowRight, Close } from '../ui/icons';
 import { Text } from '../ui/Text';
@@ -29,6 +31,7 @@ export function DevNavigator() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const [listOpen, setListOpen] = useState(false);
+  const client = useQueryClient();
 
   const found = devIndexOf(pathname);
   const index = found >= 0 ? found : lastIndex;
@@ -40,6 +43,11 @@ export function DevNavigator() {
     lastIndex = DEV_SCREENS.indexOf(screen);
     setListOpen(false);
     await prepareSession(screen);
+    // Si venía de S5·→ o S5·!, el resto de pantallas vuelve a la foto normal.
+    if (isDemoMode()) {
+      setDemoScenario(null);
+      void client.invalidateQueries();
+    }
     if (router.canDismiss()) router.dismissAll();
     router.replace(screen.href);
   };

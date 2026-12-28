@@ -1,7 +1,7 @@
 import type { Database } from '@billete/db';
 import { comunicacionDemoEndpoints } from './demo-endpoints.comunicacion';
 import { jobsDemoEndpoints } from './demo-endpoints.jobs';
-import { moneyDemoEndpoints } from './demo-endpoints.money';
+import { moneyDemoEndpoints, payoutDetailDemoEndpoints } from './demo-endpoints.money';
 import { submissionsDemoEndpoints } from './demo-endpoints.submissions';
 
 /**
@@ -36,6 +36,7 @@ export async function demoEndpoints(db: Database): Promise<DemoEndpoint[]> {
     ...COMMON_DEMO_ENDPOINTS,
     ...(await jobsDemoEndpoints(db)),
     ...moneyDemoEndpoints,
+    ...(await payoutDetailDemoEndpoints(db)),
     ...(await submissionsDemoEndpoints(db)),
     ...(await comunicacionDemoEndpoints(db)),
   ];

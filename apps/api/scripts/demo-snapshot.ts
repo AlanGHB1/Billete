@@ -1,5 +1,6 @@
 import { AUTH_INTENT_HEADER, OTP_CHANNEL_HEADER, createAuth } from '@billete/auth';
-import type { Database } from '@billete/db';
+import { payoutAccounts, type Database } from '@billete/db';
+import { eq } from 'drizzle-orm';
 import { DEMO_PHONE, seedBase, seedDemo } from '@billete/db/seeds';
 import { createTestDb } from '@billete/db/testing';
 import { IDEMPOTENCY_KEY_HEADER, type KycUpsert, type PayoutAccountCreate } from '@billete/shared';
@@ -8,6 +9,7 @@ import { createApp } from '../src/app';
 import { DEV_AUTH_SECRET } from '../src/env';
 import { createDevMoneyDeps } from '../src/money-deps';
 import { createFakeBinanceProvider } from '../src/providers/binance';
+import type { FakeOutcome } from '../src/providers/payouts';
 import { createFakePaypalProvider } from '../src/providers/paypal';
 import { demoEndpoints, type DemoEndpoint } from './demo-endpoints';
 
@@ -148,7 +150,14 @@ export async function buildDemoSnapshot({
   endpoints = demoEndpoints,
   now = DEMO_NOW,
   stableIds = true,
-}: { endpoints?: EndpointSource; now?: Date; stableIds?: boolean } = {}): Promise<DemoSnapshot> {
+  payoutOutcome = 'completed',
+}: {
+  endpoints?: EndpointSource;
+  now?: Date;
+  stableIds?: boolean;
+  /** Qué responde el proveedor falso al retiro de María (por defecto, llegó al instante). */
+  payoutOutcome?: FakeOutcome;
+} = {}): Promise<DemoSnapshot> {
   const database = await createTestDb();
   try {
     await seedBase(database.db);
@@ -172,12 +181,12 @@ export async function buildDemoSnapshot({
       db: database.db,
       auth,
       now: () => now,
-      // Proveedores falsos que pagan al instante: el retiro de ejemplo de María «llegó».
+      // Proveedores falsos: por defecto pagan al instante y el retiro de ejemplo de María «llegó».
       money: createDevMoneyDeps({
         now: () => now,
         payoutProviders: {
-          paypal: createFakePaypalProvider({ outcome: () => 'completed' }),
-          binance: createFakeBinanceProvider({ outcome: () => 'completed' }),
+          paypal: createFakePaypalProvider({ outcome: () => payoutOutcome }),
+          binance: createFakeBinanceProvider({ outcome: () => payoutOutcome }),
         },
       }),
     });
@@ -226,6 +235,15 @@ export async function buildDemoSnapshot({
     const realStart = new Date();
     await asMaria('PUT', '/v1/me/kyc', DEMO_KYC);
     const account = await asMaria('POST', '/v1/me/payout-accounts', DEMO_PAYOUT_ACCOUNT);
+    if (!account.id) throw new Error('POST /v1/me/payout-accounts no devolvió el id');
+    // La cuenta la fecha la base con la hora real; el retiro, con el reloj de la demo. Si no se
+    // alinean, la cuenta parece creada después de un retiro devuelto y la API da por corregido el
+    // correo (sin aviso «Tu retiro no llegó» en el escenario `payout_failed`). Con el reloj de la
+    // demo, la foto normal no cambia: `pinLiveTimestamps` la dejaba en esa misma hora.
+    await database.db
+      .update(payoutAccounts)
+      .set({ createdAt: now, updatedAt: now })
+      .where(eq(payoutAccounts.id, account.id));
     await asMaria('POST', '/v1/payouts', {
       payoutAccountId: account.id,
       amountCents: DEMO_PAYOUT_CENTS,
@@ -252,4 +270,51 @@ export async function buildDemoSnapshot({
   } finally {
     await database.close();
   }
+}
+
+/**
+ * Escenarios de la foto: el mismo retiro de María, pero con otra respuesta del proveedor falso.
+ * La API hace el resto (estado, ledger, aviso en Mi dinero), como con un proveedor de verdad.
+ * - `payout_in_flight`: PayPal todavía lo procesa (S5·→ «Retiro en camino»).
+ * - `payout_failed`: PayPal no encontró el correo; la API lo devuelve (S5·! «Tu retiro no llegó»).
+ */
+export const DEMO_SCENARIOS = {
+  payout_in_flight: 'processing',
+  payout_failed: { failed: 'destination_not_found' },
+} as const satisfies Record<string, FakeOutcome>;
+export type DemoScenario = keyof typeof DEMO_SCENARIOS;
+
+/** Prefijo de las claves de un escenario: `"SCENARIO payout_failed GET /v1/me/balance"`. */
+export const SCENARIO_PREFIX = 'SCENARIO ';
+
+/**
+ * Solo lo que cambia en el escenario respecto de la foto normal, con el prefijo del escenario.
+ * La app lo pone encima de la foto al abrir su página de desarrollo (S5·→, S5·!).
+ */
+export function scenarioKeys(
+  base: DemoSnapshot,
+  scenario: DemoSnapshot,
+  name: DemoScenario,
+): DemoSnapshot {
+  const changed: DemoSnapshot = {};
+  for (const [key, body] of Object.entries(scenario)) {
+    if (JSON.stringify(base[key]) !== JSON.stringify(body)) {
+      changed[`${SCENARIO_PREFIX}${name} ${key}`] = body;
+    }
+  }
+  return changed;
+}
+
+/** La foto completa: la normal y, al final, lo que cambia en cada escenario. */
+export async function buildDemoSnapshotWithScenarios(): Promise<DemoSnapshot> {
+  const names = Object.keys(DEMO_SCENARIOS) as DemoScenario[];
+  const [base, ...scenarios] = await Promise.all([
+    buildDemoSnapshot(),
+    ...names.map((name) => buildDemoSnapshot({ payoutOutcome: DEMO_SCENARIOS[name] })),
+  ]);
+  if (!base) throw new Error('no se pudo hacer la foto');
+  return names.reduce<DemoSnapshot>(
+    (all, name, index) => ({ ...all, ...scenarioKeys(base, scenarios[index] ?? {}, name) }),
+    base,
+  );
 }

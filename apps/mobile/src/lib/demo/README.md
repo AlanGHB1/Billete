@@ -19,3 +19,12 @@ La forma de la clave la define `snapshotKey(path, { guest })` en `apps/api/scrip
 - La foto se genera con un reloj fijo (`DEMO_NOW`, 2026-12-12 15:00 UTC): `daysLeft` y los textos
   relativos que manda la API no cambian; las fechas absolutas son de esos días.
 - Las escrituras (`POST`, `PUT`, `DELETE`) no están en la foto: se simulan en la app por funcionalidad.
+
+## Escenarios (solo desarrollo)
+
+- `"SCENARIO <nombre> GET /v1/ruta"`: lo que cambia si el retiro de María, en vez de llegar, se
+  queda en camino (`payout_in_flight`, S5·→) o PayPal no encuentra el correo y la API lo devuelve
+  (`payout_failed`, S5·!). Lo genera la API de verdad con el proveedor falso (`DEMO_SCENARIOS`
+  en `demo-snapshot.ts`); solo se guardan las claves que cambian.
+- La app los ignora salvo que una página de desarrollo los active (`setDemoScenario`, flecha de
+  desarrollador S5·→ / S5·!). Al ir a otra pantalla con la flecha, se vuelve a la foto normal.

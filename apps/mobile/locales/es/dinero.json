@@ -101,7 +101,8 @@
       "provider_rejected": "{{method}} no aceptó el envío a {{destination}}.",
       "unknown": "No pudimos mandar el dinero a tu {{method}} {{destination}}."
     },
-    "returned": "No perdiste nada: te devolvimos los {{amount}} a tu Billetera.",
+    "returnedBefore": "No perdiste nada: te devolvimos los ",
+    "returnedAfter": " a tu Billetera.",
     "fixPaypal": "Corregir mi correo",
     "fixBinance": "Corregir mi Pay ID",
     "screenTitle": "Tu retiro",
