@@ -5,19 +5,14 @@
         "code": "US",
         "name": "Estados Unidos",
         "dialCode": "+1",
-        "payoutMethods": [
-          "paypal"
-        ],
+        "payoutMethods": ["paypal"],
         "minPayoutCents": 1000
       },
       {
         "code": "VE",
         "name": "Venezuela",
         "dialCode": "+58",
-        "payoutMethods": [
-          "paypal",
-          "binance"
-        ],
+        "payoutMethods": ["paypal", "binance"],
         "minPayoutCents": 1000
       }
     ]
@@ -28,19 +23,14 @@
         "code": "US",
         "name": "Estados Unidos",
         "dialCode": "+1",
-        "payoutMethods": [
-          "paypal"
-        ],
+        "payoutMethods": ["paypal"],
         "minPayoutCents": 1000
       },
       {
         "code": "VE",
         "name": "Venezuela",
         "dialCode": "+58",
-        "payoutMethods": [
-          "paypal",
-          "binance"
-        ],
+        "payoutMethods": ["paypal", "binance"],
         "minPayoutCents": 1000
       }
     ]
@@ -1126,6 +1116,23 @@
     ],
     "nextCursor": null
   },
+  "GET /v1/payouts/00000000-0000-7000-8000-000000000031": {
+    "id": "00000000-0000-7000-8000-000000000031",
+    "status": "completed",
+    "method": "paypal",
+    "destinationMasked": "m•••@example.com",
+    "currency": "USD",
+    "amountCents": 1000,
+    "feeCents": 0,
+    "netCents": 1000,
+    "failureCode": null,
+    "etaTextKey": "payouts:eta_one_to_two_days",
+    "expectedBy": "2026-12-14T15:00:00.000Z",
+    "createdAt": "2026-12-12T15:00:00.000Z",
+    "completedAt": "2026-12-12T15:00:00.000Z",
+    "failedAt": null,
+    "reversedAt": null
+  },
   "GET /v1/me/social-accounts": {
     "items": [
       {
@@ -1857,5 +1864,262 @@
       "name": "Carlos"
     },
     "conversationId": "00000000-0000-7000-8000-00000000002b"
+  },
+  "SCENARIO payout_in_flight GET /v1/me/balance": {
+    "currency": "USD",
+    "availableCents": 1250,
+    "pendingCents": 1020,
+    "thisWeekCents": 1860,
+    "minPayoutCents": 1000,
+    "missingCents": 0,
+    "pendingCoversMissing": false,
+    "canWithdraw": true,
+    "notice": "payout_in_flight",
+    "latestPayoutId": "00000000-0000-7000-8000-000000000031"
+  },
+  "SCENARIO payout_in_flight GET /v1/me/movements": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000032",
+        "kind": "payout",
+        "amountCents": -1000,
+        "currency": "USD",
+        "createdAt": "2026-12-12T15:00:00.000Z",
+        "campaignTitle": null,
+        "videoTitle": null,
+        "payout": {
+          "id": "00000000-0000-7000-8000-000000000031",
+          "method": "paypal",
+          "status": "processing",
+          "failureCode": null
+        }
+      },
+      {
+        "id": "00000000-0000-7000-8000-00000000000f",
+        "kind": "earning",
+        "amountCents": 1240,
+        "currency": "USD",
+        "createdAt": "2026-12-12T14:30:00.000Z",
+        "campaignTitle": "Streamer de Warzone",
+        "videoTitle": "Jugada del minuto 42",
+        "payout": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000010",
+        "kind": "earning",
+        "amountCents": 620,
+        "currency": "USD",
+        "createdAt": "2026-12-11T16:00:00.000Z",
+        "campaignTitle": "Streamer de Warzone",
+        "videoTitle": "Reacción al final",
+        "payout": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000011",
+        "kind": "earning",
+        "amountCents": 390,
+        "currency": "USD",
+        "createdAt": "2026-12-02T15:00:00.000Z",
+        "campaignTitle": "Podcast Negocios Locales",
+        "videoTitle": "La idea del minuto 8",
+        "payout": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "SCENARIO payout_in_flight GET /v1/me/payout-accounts": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000033",
+        "method": "paypal",
+        "destinationMasked": "m•••@example.com",
+        "isPrimary": true,
+        "verifiedAt": null,
+        "createdAt": "2026-12-12T15:00:00.000Z"
+      }
+    ]
+  },
+  "SCENARIO payout_in_flight GET /v1/payouts": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000031",
+        "status": "processing",
+        "method": "paypal",
+        "destinationMasked": "m•••@example.com",
+        "currency": "USD",
+        "amountCents": 1000,
+        "feeCents": 0,
+        "netCents": 1000,
+        "failureCode": null,
+        "etaTextKey": "payouts:eta_one_to_two_days",
+        "expectedBy": "2026-12-14T15:00:00.000Z",
+        "createdAt": "2026-12-12T15:00:00.000Z",
+        "completedAt": null,
+        "failedAt": null,
+        "reversedAt": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "SCENARIO payout_in_flight GET /v1/payouts/00000000-0000-7000-8000-000000000031": {
+    "id": "00000000-0000-7000-8000-000000000031",
+    "status": "processing",
+    "method": "paypal",
+    "destinationMasked": "m•••@example.com",
+    "currency": "USD",
+    "amountCents": 1000,
+    "feeCents": 0,
+    "netCents": 1000,
+    "failureCode": null,
+    "etaTextKey": "payouts:eta_one_to_two_days",
+    "expectedBy": "2026-12-14T15:00:00.000Z",
+    "createdAt": "2026-12-12T15:00:00.000Z",
+    "completedAt": null,
+    "failedAt": null,
+    "reversedAt": null
+  },
+  "SCENARIO payout_in_flight GET /v1/me/deletion": {
+    "currency": "USD",
+    "availableCents": 1250,
+    "pendingCents": 1020,
+    "hasMoney": true,
+    "blockedBy": "payout_in_flight",
+    "canDelete": false
+  },
+  "SCENARIO payout_failed GET /v1/me/balance": {
+    "currency": "USD",
+    "availableCents": 2250,
+    "pendingCents": 1020,
+    "thisWeekCents": 1860,
+    "minPayoutCents": 1000,
+    "missingCents": 0,
+    "pendingCoversMissing": false,
+    "canWithdraw": true,
+    "notice": "payout_failed",
+    "latestPayoutId": "00000000-0000-7000-8000-000000000031"
+  },
+  "SCENARIO payout_failed GET /v1/me/movements": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000032",
+        "kind": "payout_reversal",
+        "amountCents": 1000,
+        "currency": "USD",
+        "createdAt": "2026-12-12T15:00:00.000Z",
+        "campaignTitle": null,
+        "videoTitle": null,
+        "payout": {
+          "id": "00000000-0000-7000-8000-000000000031",
+          "method": "paypal",
+          "status": "reversed",
+          "failureCode": "destination_not_found"
+        }
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000033",
+        "kind": "payout",
+        "amountCents": -1000,
+        "currency": "USD",
+        "createdAt": "2026-12-12T15:00:00.000Z",
+        "campaignTitle": null,
+        "videoTitle": null,
+        "payout": {
+          "id": "00000000-0000-7000-8000-000000000031",
+          "method": "paypal",
+          "status": "reversed",
+          "failureCode": "destination_not_found"
+        }
+      },
+      {
+        "id": "00000000-0000-7000-8000-00000000000f",
+        "kind": "earning",
+        "amountCents": 1240,
+        "currency": "USD",
+        "createdAt": "2026-12-12T14:30:00.000Z",
+        "campaignTitle": "Streamer de Warzone",
+        "videoTitle": "Jugada del minuto 42",
+        "payout": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000010",
+        "kind": "earning",
+        "amountCents": 620,
+        "currency": "USD",
+        "createdAt": "2026-12-11T16:00:00.000Z",
+        "campaignTitle": "Streamer de Warzone",
+        "videoTitle": "Reacción al final",
+        "payout": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000011",
+        "kind": "earning",
+        "amountCents": 390,
+        "currency": "USD",
+        "createdAt": "2026-12-02T15:00:00.000Z",
+        "campaignTitle": "Podcast Negocios Locales",
+        "videoTitle": "La idea del minuto 8",
+        "payout": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "SCENARIO payout_failed GET /v1/me/payout-accounts": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000034",
+        "method": "paypal",
+        "destinationMasked": "m•••@example.com",
+        "isPrimary": true,
+        "verifiedAt": null,
+        "createdAt": "2026-12-12T15:00:00.000Z"
+      }
+    ]
+  },
+  "SCENARIO payout_failed GET /v1/payouts": {
+    "items": [
+      {
+        "id": "00000000-0000-7000-8000-000000000031",
+        "status": "reversed",
+        "method": "paypal",
+        "destinationMasked": "m•••@example.com",
+        "currency": "USD",
+        "amountCents": 1000,
+        "feeCents": 0,
+        "netCents": 1000,
+        "failureCode": "destination_not_found",
+        "etaTextKey": "payouts:eta_one_to_two_days",
+        "expectedBy": "2026-12-14T15:00:00.000Z",
+        "createdAt": "2026-12-12T15:00:00.000Z",
+        "completedAt": null,
+        "failedAt": "2026-12-12T15:00:00.000Z",
+        "reversedAt": "2026-12-12T15:00:00.000Z"
+      }
+    ],
+    "nextCursor": null
+  },
+  "SCENARIO payout_failed GET /v1/payouts/00000000-0000-7000-8000-000000000031": {
+    "id": "00000000-0000-7000-8000-000000000031",
+    "status": "reversed",
+    "method": "paypal",
+    "destinationMasked": "m•••@example.com",
+    "currency": "USD",
+    "amountCents": 1000,
+    "feeCents": 0,
+    "netCents": 1000,
+    "failureCode": "destination_not_found",
+    "etaTextKey": "payouts:eta_one_to_two_days",
+    "expectedBy": "2026-12-14T15:00:00.000Z",
+    "createdAt": "2026-12-12T15:00:00.000Z",
+    "completedAt": null,
+    "failedAt": "2026-12-12T15:00:00.000Z",
+    "reversedAt": "2026-12-12T15:00:00.000Z"
+  },
+  "SCENARIO payout_failed GET /v1/me/deletion": {
+    "currency": "USD",
+    "availableCents": 2250,
+    "pendingCents": 1020,
+    "hasMoney": true,
+    "blockedBy": null,
+    "canDelete": true
   }
 }

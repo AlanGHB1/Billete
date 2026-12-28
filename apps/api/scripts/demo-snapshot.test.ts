@@ -1,5 +1,6 @@
 import {
   myWorkSchema,
+  payoutSchema,
   socialAccountListSchema,
   submissionDetailSchema,
   submissionListResponseSchema,
@@ -9,6 +10,8 @@ import { COMMON_DEMO_ENDPOINTS } from './demo-endpoints';
 import {
   buildDemoSnapshot,
   DEMO_NOW,
+  DEMO_SCENARIOS,
+  scenarioKeys,
   snapshotKey,
   stabilizeIds,
   stableUuid,
@@ -94,6 +97,11 @@ describe('foto de demo de la app', () => {
       expect(submissionDetailSchema.safeParse(first[key]).success).toBe(true);
     }
 
+    // S5·→ / S5·!: el detalle de su retiro, para abrirlo desde «Retiraste a PayPal».
+    const payoutDetails = byPrefix('GET /v1/payouts/');
+    expect(payoutDetails).toHaveLength(1);
+    for (const key of payoutDetails) expect(payoutSchema.safeParse(first[key]).success).toBe(true);
+
     // Sin UUID aleatorios: solo los fijos.
     const uuids = JSON.stringify(first).match(
       /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g,
@@ -113,5 +121,44 @@ describe('foto de demo de la app', () => {
       { path: '/v1/countries', auth: false },
     ];
     await expect(buildDemoSnapshot({ endpoints: twice })).rejects.toThrow('dos veces');
+  });
+});
+
+describe('escenarios de retiro (S5·→, S5·!)', () => {
+  it('scenarioKeys guarda solo lo que cambia, con el prefijo del escenario', () => {
+    const base = { 'GET /v1/a': { n: 1 }, 'GET /v1/b': { n: 2 } };
+    const scenario = { 'GET /v1/a': { n: 1 }, 'GET /v1/b': { n: 3 }, 'GET /v1/c': { n: 4 } };
+    expect(scenarioKeys(base, scenario, 'payout_failed')).toEqual({
+      'SCENARIO payout_failed GET /v1/b': { n: 3 },
+      'SCENARIO payout_failed GET /v1/c': { n: 4 },
+    });
+  });
+
+  it('el mismo retiro de María, en camino o devuelto por la API con su aviso', async () => {
+    const [inFlight, failed] = await Promise.all([
+      buildDemoSnapshot({ payoutOutcome: DEMO_SCENARIOS.payout_in_flight }),
+      buildDemoSnapshot({ payoutOutcome: DEMO_SCENARIOS.payout_failed }),
+    ]);
+    const payoutId = (inFlight['GET /v1/payouts'] as { items: { id: string }[] }).items[0]?.id;
+    expect(payoutId).toBeDefined();
+
+    // En camino: el dinero ya salió de «disponible» ($12.50) y Mi dinero muestra el seguimiento.
+    expect(inFlight['GET /v1/me/balance']).toMatchObject({
+      availableCents: 1250,
+      notice: 'payout_in_flight',
+      latestPayoutId: payoutId,
+    });
+    expect(inFlight[`GET /v1/payouts/${payoutId}`]).toMatchObject({ status: 'processing' });
+
+    // No llegó: vuelve a «disponible» ($22.50) y Mi dinero avisa con «Corregir mi correo».
+    expect(failed['GET /v1/me/balance']).toMatchObject({
+      availableCents: 2250,
+      notice: 'payout_failed',
+      latestPayoutId: payoutId,
+    });
+    expect(failed[`GET /v1/payouts/${payoutId}`]).toMatchObject({
+      status: 'reversed',
+      failureCode: 'destination_not_found',
+    });
   });
 });

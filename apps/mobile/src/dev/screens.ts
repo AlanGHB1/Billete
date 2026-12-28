@@ -75,6 +75,9 @@ export const DEV_SCREENS: DevScreen[] = [
   { id: 'S5a', name: 'Tus datos', href: '/retirar/datos', session: 'in' },
   { id: 'S5a2', name: 'Cuenta para cobrar', href: '/retirar/cuenta', session: 'in' },
   { id: 'S5b', name: '¿Cuánto y a dónde?', href: '/retirar/monto', session: 'in' },
+  // El retiro de María en camino o devuelto (escenarios de la foto; solo en modo demo).
+  { id: 'S5·→', name: 'Retiro en camino', href: '/dev/retiro-en-camino', session: 'in' },
+  { id: 'S5·!', name: 'Tu retiro no llegó', href: '/dev/retiro-fallido', session: 'in' },
   // Comunicación, Perfil y Ayuda (fases 8 y 9)
   { id: 'S8', name: 'Notificaciones', href: '/notificaciones', session: 'in' },
   { id: 'S6', name: 'Perfil', href: '/perfil', session: 'in' },

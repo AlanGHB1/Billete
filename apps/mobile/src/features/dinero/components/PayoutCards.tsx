@@ -183,7 +183,12 @@ export function PayoutFailedCard({ payout, onFix }: { payout: Payout; onFix: () 
       </Text>
       {payout.status === 'reversed' ? (
         <Text variant="subhead" tone="secondary">
-          {t('payout.returned', { amount: formatMoney(payout.amountCents) })}
+          {t('payout.returnedBefore')}
+          {/* Verde = dinero (CLAUDE.md §5), como en el mapa. */}
+          <Text variant="subhead" tone="money" className="font-semibold">
+            {formatMoney(payout.amountCents)}
+          </Text>
+          {t('payout.returnedAfter')}
         </Text>
       ) : null}
       <Button label={t(METHOD_FIX_KEY[payout.method])} onPress={onFix} />

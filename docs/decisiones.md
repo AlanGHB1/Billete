@@ -56,6 +56,16 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-28 · Retiro en camino (S5·→) y retiro que no llegó (S5·!) en la demo
+
+- **Qué faltaba:** las dos pantallas existían, pero en la demo el retiro de María ya había llegado, así que no se podían ver; y el detalle del retiro (`GET /v1/payouts/:id`) no estaba en la foto: tocar «Retiraste a PayPal» en Mi dinero o en Cómo cobro daba error.
+- **Decisión:** la foto suma el detalle de cada retiro de María y dos **escenarios** hechos por la API de verdad, repitiendo su cobro con el proveedor falso en otro estado: `payout_in_flight` (PayPal lo procesa: $12.50 disponibles y el seguimiento en Mi dinero) y `payout_failed` (PayPal no encontró el correo: la API lo devuelve, $22.50 disponibles y «Tu retiro no llegó · Corregir mi correo»). Solo se guardan las claves que cambian (`SCENARIO <nombre> GET …`). Nada inventado a mano: el estado, el ledger y el aviso los calcula la API.
+- **Cómo se ven:** la flecha de desarrollador tiene S5·→ y S5·!; abren Mi dinero con el escenario puesto (en el mapa, RT1 y RT2 son Mi dinero con la tarjeta del retiro). Al saltar a otra pantalla con la flecha, se vuelve a la foto normal. Son páginas solo de desarrollo (`app/dev/`), que se quitan antes de publicar.
+- **De paso:**
+  - En «Tu retiro no llegó», el importe devuelto va en verde (es dinero, CLAUDE.md §5), como en el mapa.
+  - En el script de la foto, la cuenta de cobro de María se fecha con el reloj de la demo. Con la hora real parecía creada después del retiro devuelto y la API daba el correo por corregido (sin aviso). La foto normal no cambia.
+- **Alternativas:** escribir a mano en la app un retiro «en camino» y otro «fallido» (datos inventados que se pueden desalinear de la API); que María tuviera de verdad varios retiros en su historial (cambiaría su saldo y sus movimientos de siempre).
+
 ## 2026-12-28 · Respuesta de «Escríbenos» y «Tus mensajes» (pregunta #29)
 
 - **Decisión (Diego: «como el chat del admin»):** `/ayuda/mensajes/:id` se ve como S4g: lo que escribió la persona a la derecha, la respuesta del «Equipo de Billete» a la izquierda y una caja abajo para contestar en la misma conversación (`POST /v1/me/conversations/:id/messages`, con `Idempotency-Key`). Arriba, «Sobre: Mi video» con el tema que eligió en S7a. Se abre desde la notificación «Te respondimos».
