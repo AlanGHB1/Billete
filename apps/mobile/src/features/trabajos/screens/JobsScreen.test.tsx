@@ -111,12 +111,15 @@ describe('S2 · Trabajos', () => {
     expect(await screen.findByText('Streamer de Warzone')).toBeOnTheScreen();
   });
 
-  it('error: lo dice con texto y «Reintentar» vuelve a pedirla', async () => {
+  it('error sin nada que enseñar: X2 a pantalla completa y «Reintentar» vuelve a pedirla', async () => {
     // Una respuesta que no cumple el esquema es un error, no datos raros.
     setDemoResponse('/v1/campaigns', { roto: true });
     await renderApp('/trabajos');
-    expect(await screen.findByText('No pudimos cargar esto')).toBeOnTheScreen();
-    expect(screen.getByText('Algo salió mal. Inténtalo otra vez.')).toBeOnTheScreen();
+    expect(await screen.findByText('Algo salió mal')).toBeOnTheScreen();
+    expect(
+      screen.getByText('No es tu culpa. Espera un momento e inténtalo otra vez.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Si sigue pasando, escríbenos' })).toBeOnTheScreen();
 
     loadJobList(page([warzone]));
     await press('button', 'Reintentar');

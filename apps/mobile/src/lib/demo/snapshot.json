@@ -5,19 +5,14 @@
         "code": "US",
         "name": "Estados Unidos",
         "dialCode": "+1",
-        "payoutMethods": [
-          "paypal"
-        ],
+        "payoutMethods": ["paypal"],
         "minPayoutCents": 1000
       },
       {
         "code": "VE",
         "name": "Venezuela",
         "dialCode": "+58",
-        "payoutMethods": [
-          "paypal",
-          "binance"
-        ],
+        "payoutMethods": ["paypal", "binance"],
         "minPayoutCents": 1000
       }
     ]
@@ -28,19 +23,14 @@
         "code": "US",
         "name": "Estados Unidos",
         "dialCode": "+1",
-        "payoutMethods": [
-          "paypal"
-        ],
+        "payoutMethods": ["paypal"],
         "minPayoutCents": 1000
       },
       {
         "code": "VE",
         "name": "Venezuela",
         "dialCode": "+58",
-        "payoutMethods": [
-          "paypal",
-          "binance"
-        ],
+        "payoutMethods": ["paypal", "binance"],
         "minPayoutCents": 1000
       }
     ]

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DevNavigator, SHOW_DEV_NAVIGATOR } from '../../../dev/DevNavigator';
-import { Button, Chip, Grid, Skeleton, SkeletonGroup, Text } from '../../../ui';
+import { useRouter } from 'expo-router';
+import { Button, Chip, Grid, LoadFailureScreen, Skeleton, SkeletonGroup, Text } from '../../../ui';
 import { useJobList } from '../queries';
 import { JobCard, LockedJobCard, type JobCardAction } from './JobCard';
 import { EmptyState, ErrorRetry } from './StateViews';
@@ -38,6 +39,7 @@ export interface JobsListProps {
 export function JobsList({ header, actionFor, onLockedPress }: JobsListProps) {
   const { t } = useTranslation('trabajos');
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const [category, setCategory] = useState<CampaignCategory | undefined>(undefined);
   const list = useJobList(category);
   const items = list.data?.pages.flatMap((page) => page.items) ?? [];
@@ -96,6 +98,19 @@ export function JobsList({ header, actionFor, onLockedPress }: JobsListProps) {
       }
     />
   );
+
+  // Sin ningún trabajo cargado (ni guardado) no hay nada que enseñar: X1 o X2 a pantalla completa.
+  // Con un filtro elegido, el aviso pequeño deja volver a «Todos».
+  if (list.isError && list.data === undefined && category === undefined) {
+    return (
+      <LoadFailureScreen
+        error={list.error}
+        retrying={list.isRefetching}
+        onRetry={() => void list.refetch()}
+        onWriteUs={() => router.push('/ayuda/escribenos')}
+      />
+    );
+  }
 
   const footer = list.isFetchNextPageError ? (
     <ErrorRetry error={list.error} onRetry={() => void list.fetchNextPage()} />

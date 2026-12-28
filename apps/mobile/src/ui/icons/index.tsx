@@ -331,6 +331,15 @@ export function Trash(props: IconProps) {
 }
 
 /** Wi-Fi tachado: sin conexión. */
+/** Triángulo de aviso (X2 «Algo salió mal»). */
+export function Warning(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      {(s) => <Path d="M12 4L2.5 20h19L12 4zM12 10v4.5M12 17.5h.01" stroke={s} {...STROKE} />}
+    </StrokeIcon>
+  );
+}
+
 export function WifiOff(props: IconProps) {
   return (
     <StrokeIcon {...props}>

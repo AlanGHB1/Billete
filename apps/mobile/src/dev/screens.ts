@@ -90,6 +90,9 @@ export const DEV_SCREENS: DevScreen[] = [
   { id: 'S7', name: 'Ayuda', href: '/ayuda', session: 'in' },
   { id: 'S7a', name: 'Escríbenos', href: '/ayuda/escribenos', session: 'in' },
   { id: 'S7b', name: '¡Mensaje enviado!', href: '/ayuda/enviado', session: 'in' },
+  // Estados globales (X1, X2): no son rutas; estas páginas solo existen en desarrollo.
+  { id: 'X1', name: 'No hay conexión', href: '/dev/sin-conexion' },
+  { id: 'X2', name: 'Algo salió mal', href: '/dev/algo-salio-mal' },
   // Catálogo de componentes
   { id: 'UI', name: 'Catálogo de componentes', href: '/catalogo' },
 ];

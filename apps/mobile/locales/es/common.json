@@ -27,5 +27,14 @@
     "openList": "Desarrollo: ver todas las pantallas",
     "title": "Pantallas (solo desarrollo)",
     "subtitle": "Toca una para ir sin iniciar sesión. Esta lista no sale en la app publicada."
+  },
+  "fullState": {
+    "offlineTitle": "No hay conexión",
+    "offlineBody": "Revisa tu señal o tu Wi-Fi e inténtalo otra vez.",
+    "offlineSafe": "Tu dinero y tus videos están a salvo. No se pierde nada.",
+    "errorTitle": "Algo salió mal",
+    "errorBody": "No es tu culpa. Espera un momento e inténtalo otra vez.",
+    "errorSafe": "Tu dinero y tus videos están a salvo.",
+    "writeUs": "Si sigue pasando, escríbenos"
   }
 }

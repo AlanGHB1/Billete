@@ -1,7 +1,9 @@
 import '../../../lib/i18n';
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { ApiError } from '../../../lib/api';
 import { setDemoResponse } from '../../../lib/demo';
+import * as dineroApi from '../api';
 import { DINERO_PATHS, resetDineroDemo } from '../demo';
 import { balanceOf, emptyPage, paypalAccounts, PAYOUT_ID, payoutOf } from './fixtures';
 import { renderDinero } from './test-routes';
@@ -153,15 +155,36 @@ describe('Mi dinero (S5)', () => {
     expect(app.getPathname()).toBe('/retirar/cuenta');
   });
 
-  it('si no carga el saldo, dice qué pasó y deja reintentar', async () => {
+  it('si no carga el saldo y no hay nada guardado: X2 a pantalla completa y reintentar', async () => {
     setDemoResponse(DINERO_PATHS.balance, undefined);
     await renderDinero('/mi-dinero');
-    expect(await screen.findByText('No pudimos cargar tu dinero.')).toBeOnTheScreen();
-    expect(screen.getByText('No encontramos lo que buscabas.')).toBeOnTheScreen();
+    expect(await screen.findByText('Algo salió mal')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Si sigue pasando, escríbenos' }));
+    expect(await screen.findByText('Pantalla de Escríbenos')).toBeOnTheScreen();
+  });
 
+  it('X2: «Reintentar» vuelve a pedir el saldo', async () => {
+    setDemoResponse(DINERO_PATHS.balance, undefined);
+    await renderDinero('/mi-dinero');
+    await screen.findByText('Algo salió mal');
     setDemoResponse(DINERO_PATHS.balance, balanceOf({}));
     await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('$22.50')).toBeOnTheScreen();
+  });
+
+  it('sin conexión y sin saldo guardado: X1 «No hay conexión»', async () => {
+    const offline = jest
+      .spyOn(dineroApi, 'fetchBalance')
+      .mockRejectedValue(new ApiError('OFFLINE', 0));
+    try {
+      await renderDinero('/mi-dinero');
+      expect(await screen.findByText('No hay conexión')).toBeOnTheScreen();
+      expect(
+        screen.getByText('Revisa tu señal o tu Wi-Fi e inténtalo otra vez.'),
+      ).toBeOnTheScreen();
+    } finally {
+      offline.mockRestore();
+    }
   });
 
   it('el retiro en su pantalla (S5c → «Ver cómo va mi retiro»)', async () => {

@@ -7,6 +7,9 @@ import { ROOT_INITIAL_ROUTE } from '../src/lib/navigation';
 import { DataProvider } from '../src/lib/query';
 import { ThemeProvider, useTheme } from '../src/theme';
 
+// X2 «Algo salió mal» si una pantalla se rompe, en vez de una pantalla en blanco.
+export { RootErrorBoundary as ErrorBoundary } from '../src/lib/RootErrorBoundary';
+
 // La app siempre arranca en la entrada, aunque Expo Go la abra con una dirección rara.
 export const unstable_settings = { anchor: ROOT_INITIAL_ROUTE };
 
