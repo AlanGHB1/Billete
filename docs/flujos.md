@@ -200,12 +200,14 @@ Formas en `packages/shared/src/notifications.ts`, `conversations.ts` y `profile.
 | Recorrido                  | Pasos                                                                                      | Se abre desde                                               |
 | -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
 | Así funciona               | Elige un trabajo → Mira cuánto ganarías → Sube tu video → Cobra tu dinero                  | R3 «Haz el recorrido» · Ayuda «¿Cómo hago mi primer video?» |
-| Copiar el link             | Copia el link en TikTok → Toca «Pegar» → Envíalo                                           | Ayuda «¿Cómo copio el link de TikTok?» · S4a·!              |
+| Copiar el link             | Copia el link en TikTok → Toca «Pegar» → Envíalo                                           | Ayuda «¿Cómo copio el link de TikTok?» · S4a·! (pendiente)  |
 | Cuándo me pagan            | Contamos tus vistas 7 días → Luego te pagamos → Dinero en camino → Retíralo cuando quieras | Ayuda «¿Cuándo me pagan?»                                   |
 | Video no aceptado          | Aquí ves si no se aceptó → Y aquí, el motivo → Sube otro video                             | Ayuda «¿Por qué no se aceptó mi video?»                     |
 | Cómo se hace (por trabajo) | Qué tienes que hacer → Cuánto ganas → Cumple las reglas → Empieza                          | S3 «Haz el recorrido de este trabajo» · S4 «¿Cómo se hace?» |
 
-Los pasos de los recorridos usan códigos del mapa que chocan con los de las pantallas (R1–R3 y P1–P4). En el código se nombran por recorrido (ej. `no-aceptado/1`), nunca con el código del mapa.
+Los pasos de los recorridos usan códigos del mapa que chocan con los de las pantallas (R1–R3 y P1–P4). En el código se nombran por recorrido y paso (`lib/tours.ts`: `video-no-aceptado` › `where`), nunca con el código del mapa; en la flecha de desarrollador, «Video no aceptado» va como NA1–NA3.
+
+Al terminar o saltar: «Así funciona» lleva a Inicio, los de Ayuda vuelven a Ayuda y «Cómo se hace» se queda en el detalle del trabajo.
 
 ## Componentes globales (no son rutas)
 

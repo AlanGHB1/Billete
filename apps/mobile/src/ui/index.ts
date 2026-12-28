@@ -4,6 +4,17 @@ export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { ChannelPicker, type ChannelOption, type ChannelPickerProps } from './ChannelPicker';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Chip, type ChipProps } from './Chip';
+export {
+  CoachMarkBubble,
+  CoachMarkLayer,
+  CoachMarkProvider,
+  CoachMarkScope,
+  CoachMarkTarget,
+  useCoachMarkActive,
+  type CoachMarkContent,
+  type CoachMarkParams,
+  type CoachMarkStep,
+} from './CoachMark';
 export { CountdownLink, formatCountdown, type CountdownLinkProps } from './CountdownLink';
 export { cx } from './cx';
 export { Field, type FieldProps } from './Field';

@@ -40,6 +40,7 @@ export const COLOR_TOKENS = [
   'tabBar',
   'chipEmv',
   'notificationDot',
+  'scrim',
 ] as const;
 
 export type ColorToken = (typeof COLOR_TOKENS)[number];
@@ -73,6 +74,7 @@ export const colors: Record<ColorScheme, Palette> = {
     tabBar: 'rgba(255,255,255,0.72)',
     chipEmv: '#EDE7F6',
     notificationDot: '#E08A8A',
+    scrim: 'rgba(30,30,30,0.5)', // velo de los recorridos (mapa: gris sobre la pantalla); derivado de text
   },
   dark: {
     bg: '#1A191E',
@@ -100,6 +102,7 @@ export const colors: Record<ColorScheme, Palette> = {
     tabBar: 'rgba(38,37,43,0.82)',
     chipEmv: '#3A3842',
     notificationDot: '#E08A8A',
+    scrim: 'rgba(0,0,0,0.6)', // velo de los recorridos: más denso para que se note sobre el fondo oscuro
   },
 };
 

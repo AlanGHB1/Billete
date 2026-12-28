@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { tourHref } from '../../../lib/tours';
 import { useCountryChoice } from '../countries';
 import { useCountryCatalog } from '../queries';
 import { safeReturnTo } from '../returnTo';
@@ -33,7 +34,8 @@ const STEPS: readonly Step[] = [
 
 /**
  * R3 · Así funciona: se ve una vez, justo después de crear la cuenta (decisión de Alan), y más
- * adelante desde Ayuda (fase 8). El video de 30 s y «Haz el recorrido» llegan en la fase 9.
+ * adelante desde Ayuda (fase 8). «Haz el recorrido» abre el recorrido guiado (A1–A4). El video de
+ * 30 s llega cuando haya un video real.
  *
  * Sin «Atrás» al llegar de Crear cuenta: volver al formulario ya no tiene sentido.
  * Con `?from=help` (Ayuda) sí lo lleva.
@@ -101,11 +103,19 @@ export function HowItWorksScreen() {
         ))}
       </FormCard>
 
-      <Button
-        label={t('howItWorks.start')}
-        // Al trabajo del que venía (S0c) o a Inicio, que llega en la fase 3 (hoy provisional).
-        onPress={() => router.replace(safeReturnTo(returnTo) ?? '/inicio')}
-      />
+      <View className="gap-2">
+        <Button
+          label={t('howItWorks.start')}
+          // Al trabajo del que venía (S0c) o a Inicio.
+          onPress={() => router.replace(safeReturnTo(returnTo) ?? '/inicio')}
+        />
+        {/* Recorrido guiado «Así funciona» (A1–A4) sobre las pantallas reales. */}
+        <Button
+          variant="link"
+          label={t('howItWorks.tour')}
+          onPress={() => router.push(tourHref('asi-funciona'))}
+        />
+      </View>
     </Screen>
   );
 }

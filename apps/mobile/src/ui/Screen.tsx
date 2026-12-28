@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DevNavigator, SHOW_DEV_NAVIGATOR } from '../dev/DevNavigator';
 import { useConnection } from '../lib/network';
+import { CoachMarkLayer, CoachMarkScope } from './CoachMark';
 import { cx } from './cx';
 import { OfflineBanner } from './OfflineBanner';
 
@@ -48,6 +49,14 @@ export function Screen({
   // Alto visible de la zona desplazable y alto del contenido (solo en las portadas centradas).
   const [viewportHeight, setViewportHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
+  // Para que un recorrido pueda desplazar la pantalla hasta lo que señala.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scrollState = useRef({ offset: 0, viewport: 0, content: 0 });
+  const scrollBy = useCallback((dy: number) => {
+    const { offset, viewport, content } = scrollState.current;
+    const max = Math.max(0, content - viewport);
+    scrollRef.current?.scrollTo({ y: Math.min(max, Math.max(0, offset + dy)), animated: true });
+  }, []);
   const reportOverflow = (viewport: number, content: number) => {
     if (viewport > 0 && content > 0) onOverflowChange?.(Math.max(0, content - viewport));
   };
@@ -59,48 +68,55 @@ export function Screen({
   };
 
   return (
-    <View className="flex-1 bg-bg" style={safeArea}>
-      {scroll ? (
-        <ScrollView
-          testID="screen-scroll"
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          alwaysBounceVertical
-          overScrollMode={centered ? 'always' : 'auto'}
-          onLayout={
-            centered
-              ? (e) => {
-                  setViewportHeight(e.nativeEvent.layout.height);
-                  reportOverflow(e.nativeEvent.layout.height, contentHeight);
-                }
-              : undefined
-          }
-          onContentSizeChange={
-            centered
-              ? (_width, height) => {
-                  setContentHeight(height);
-                  reportOverflow(viewportHeight, height);
-                }
-              : undefined
-          }
-          contentContainerClassName={contentClass}
-          contentContainerStyle={
-            centered
-              ? { minHeight: viewportHeight || undefined, paddingBottom: insets.bottom + 16 }
-              : { paddingBottom: insets.bottom + 40 }
-          }
-        >
-          {banner}
-          {children}
-        </ScrollView>
-      ) : (
-        <View className={cx('flex-1', contentClass)} style={{ paddingBottom: insets.bottom }}>
-          {banner}
-          {children}
-        </View>
-      )}
-      {/* SOLO DESARROLLO: flecha para recorrer las pantallas en Expo Go. Se quita antes de publicar. */}
-      {SHOW_DEV_NAVIGATOR ? <DevNavigator /> : null}
-    </View>
+    <CoachMarkScope>
+      <View className="flex-1 bg-bg" style={safeArea}>
+        {scroll ? (
+          <ScrollView
+            ref={scrollRef}
+            testID="screen-scroll"
+            scrollEventThrottle={32}
+            onScroll={(e) => {
+              scrollState.current.offset = e.nativeEvent.contentOffset.y;
+            }}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+            alwaysBounceVertical
+            overScrollMode={centered ? 'always' : 'auto'}
+            onLayout={(e) => {
+              scrollState.current.viewport = e.nativeEvent.layout.height;
+              if (centered) {
+                setViewportHeight(e.nativeEvent.layout.height);
+                reportOverflow(e.nativeEvent.layout.height, contentHeight);
+              }
+            }}
+            onContentSizeChange={(_width, height) => {
+              scrollState.current.content = height;
+              if (centered) {
+                setContentHeight(height);
+                reportOverflow(viewportHeight, height);
+              }
+            }}
+            contentContainerClassName={contentClass}
+            contentContainerStyle={
+              centered
+                ? { minHeight: viewportHeight || undefined, paddingBottom: insets.bottom + 16 }
+                : { paddingBottom: insets.bottom + 40 }
+            }
+          >
+            {banner}
+            {children}
+          </ScrollView>
+        ) : (
+          <View className={cx('flex-1', contentClass)} style={{ paddingBottom: insets.bottom }}>
+            {banner}
+            {children}
+          </View>
+        )}
+        {/* SOLO DESARROLLO: flecha para recorrer las pantallas en Expo Go. Se quita antes de publicar. */}
+        {/* Recorridos: el velo y la burbuja, encima de esta pantalla (también si es una hoja). */}
+        <CoachMarkLayer scrollBy={scroll ? scrollBy : undefined} />
+        {SHOW_DEV_NAVIGATOR ? <DevNavigator /> : null}
+      </View>
+    </CoachMarkScope>
   );
 }

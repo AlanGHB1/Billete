@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
 import { ApiError, isApiError, newIdempotencyKey } from '../../../lib/api';
+import { TOUR_TARGETS } from '../../../lib/tours';
 import { useErrorText } from '../../../lib/useErrorText';
 import { useTheme } from '../../../theme';
-import { Bubble, Button, FormCard, Screen, SheetHeader, Text } from '../../../ui';
+import { Bubble, Button, CoachMarkTarget, FormCard, Screen, SheetHeader, Text } from '../../../ui';
 import { inputBoxClass } from '../../../ui/Field';
 import { CloseCircle } from '../components/icons';
 import { RuleCheck } from '../components/RuleCheck';
@@ -192,13 +193,15 @@ function SubmitForm({ work, onRulesChanged }: { work: MyWork; onRulesChanged: ()
             returnKeyType="done"
             className={`flex-1 ${inputBoxClass(focused, linkInvalid)}`}
           />
-          <Button
-            variant="soft"
-            label={t('submit.paste')}
-            accessibilityLabel={t('submit.pasteA11y')}
-            onPress={() => void paste()}
-            className="px-4"
-          />
+          <CoachMarkTarget id={TOUR_TARGETS.submitPaste}>
+            <Button
+              variant="soft"
+              label={t('submit.paste')}
+              accessibilityLabel={t('submit.pasteA11y')}
+              onPress={() => void paste()}
+              className="px-4"
+            />
+          </CoachMarkTarget>
         </View>
         {linkInvalid ? (
           <View accessible accessibilityRole="alert" className="flex-row items-start gap-2">
@@ -267,12 +270,17 @@ function SubmitForm({ work, onRulesChanged }: { work: MyWork; onRulesChanged: ()
             {errorText(submit.error)}
           </Text>
         ) : null}
-        <Button
-          label={t('submit.send')}
-          disabled={!canSend}
-          loading={submit.isPending}
-          onPress={send}
-        />
+        <CoachMarkTarget
+          id={TOUR_TARGETS.submitSend}
+          params={work.rules.length > 0 ? { count: String(work.rules.length) } : undefined}
+        >
+          <Button
+            label={t('submit.send')}
+            disabled={!canSend}
+            loading={submit.isPending}
+            onPress={send}
+          />
+        </CoachMarkTarget>
       </View>
     </>
   );

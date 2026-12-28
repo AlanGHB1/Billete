@@ -154,7 +154,10 @@
       "haveCode": "Tengo un código"
     },
     "notFoundTitle": "No encontramos este trabajo",
-    "notFoundBody": "Puede que ya no esté disponible."
+    "notFoundBody": "Puede que ya no esté disponible.",
+    "howTitle": "Cómo se hace",
+    "tourTitle": "Haz el recorrido de este trabajo",
+    "tourBody": "{{count}} pasos · te enseñamos qué hacer y dónde tocar"
   },
   "access": {
     "sheetTitle": "Campaña privada",

@@ -26,8 +26,9 @@ export const jobsKeys = {
 };
 
 /** S0a y S2: lista por páginas (cursor), con filtro de categoría opcional. */
-export function useJobList(category?: CampaignCategory) {
+export function useJobList(category?: CampaignCategory, options: { enabled?: boolean } = {}) {
   return useInfiniteQuery({
+    enabled: options.enabled ?? true,
     queryKey: jobsKeys.list(category),
     queryFn: ({ pageParam }) => fetchJobs({ category, cursor: pageParam }),
     initialPageParam: undefined as string | undefined,
@@ -39,8 +40,12 @@ export function useJob(id: string) {
   return useQuery({ queryKey: jobsKeys.detail(id), queryFn: () => fetchJob(id) });
 }
 
-export function useMyJobs() {
-  return useQuery({ queryKey: jobsKeys.mine(), queryFn: fetchMyJobs });
+export function useMyJobs(options: { enabled?: boolean } = {}) {
+  return useQuery({
+    enabled: options.enabled ?? true,
+    queryKey: jobsKeys.mine(),
+    queryFn: fetchMyJobs,
+  });
 }
 
 export function useNextStep() {

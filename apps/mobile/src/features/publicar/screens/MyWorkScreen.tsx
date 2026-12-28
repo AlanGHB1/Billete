@@ -2,11 +2,13 @@ import { formatMoney, type MyWork } from '@billete/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
+import { TOUR_TARGETS, tourHref } from '../../../lib/tours';
 import {
   Bubble,
   Button,
   Check,
   ChevronRight,
+  CoachMarkTarget,
   FormCard,
   Header,
   MoneyText,
@@ -107,7 +109,16 @@ function MyWorkContent({ work }: { work: MyWork }) {
           ) : null}
         </View>
         {work.canSubmit ? (
-          <Button label={t('myWork.upload')} onPress={upload} />
+          <View className="gap-1">
+            <CoachMarkTarget id={TOUR_TARGETS.workUpload}>
+              <Button label={t('myWork.upload')} onPress={upload} />
+            </CoachMarkTarget>
+            <Button
+              variant="link"
+              label={t('myWork.tourLink')}
+              onPress={() => router.push(tourHref('como-se-hace', { trabajo: campaignId }))}
+            />
+          </View>
         ) : (
           <>
             <Button label={t('myWork.uploadClosed')} disabled />
@@ -206,28 +217,47 @@ function MyVideos({ campaignId }: { campaignId: string }) {
   }
 
   const firstRejected = items.find((item) => item.rejectionReason !== null);
+  // Recorridos «Cuándo me pagan» y «Video no aceptado»: el primer video de cada estado.
+  const firstOf = (match: (video: (typeof items)[number]) => boolean) => items.find(match)?.id;
+  const marks = new Map<string | undefined, string>([
+    [firstOf((video) => video.status === 'counting'), TOUR_TARGETS.workCountingVideo],
+    [firstOf((video) => video.status === 'paid'), TOUR_TARGETS.workPaidVideo],
+    [firstOf((video) => isRejectedStatus(video.status)), TOUR_TARGETS.workRejectedVideo],
+  ]);
   return (
     <View className="gap-3">
       <Bubble>
-        {items.map((video, index) => (
-          <VideoRow
-            key={video.id}
-            video={video}
-            separator={index < items.length - 1}
-            onPress={
-              isRejectedStatus(video.status)
-                ? () => router.push(publicarRoutes.video(video.id))
-                : undefined
-            }
-          />
-        ))}
+        {items.map((video, index) => {
+          const row = (
+            <VideoRow
+              key={video.id}
+              video={video}
+              separator={index < items.length - 1}
+              onPress={
+                isRejectedStatus(video.status)
+                  ? () => router.push(publicarRoutes.video(video.id))
+                  : undefined
+              }
+            />
+          );
+          const mark = marks.get(video.id);
+          return mark ? (
+            <CoachMarkTarget key={video.id} id={mark}>
+              {row}
+            </CoachMarkTarget>
+          ) : (
+            row
+          );
+        })}
       </Bubble>
       {firstRejected?.rejectionReason ? (
-        <Text variant="footnote" tone="secondary">
-          {t('myWork.rejectedHint', {
-            reason: t(`reason.${firstRejected.rejectionReason}.short`),
-          })}
-        </Text>
+        <CoachMarkTarget id={TOUR_TARGETS.workRejectedReason}>
+          <Text variant="footnote" tone="secondary">
+            {t('myWork.rejectedHint', {
+              reason: t(`reason.${firstRejected.rejectionReason}.short`),
+            })}
+          </Text>
+        </CoachMarkTarget>
       ) : null}
       {videos.hasNextPage ? (
         <Button

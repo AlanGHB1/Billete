@@ -56,6 +56,23 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-28 · Recorridos guiados (A1–A4, L1–L3, P1–P4, R1–R3, T1–T4) con `CoachMark`
+
+- **Decisión:** los 5 recorridos del mapa van **sobre las pantallas reales**, como dice el CLAUDE.md (§6): un velo oscurece la pantalla, deja un hueco con un aro claro sobre el elemento del paso y pone al lado la burbuja «Recorrido · 1 de 4» con el nombre del recorrido, el título, el texto, los puntos, «Paso anterior», «Siguiente» (o «Empezar» / «Entendido» en el último) y «Saltar». Colores Luma (el mapa usa el azul antiguo).
+- **Cómo funciona:**
+  - `lib/tours.ts` dice qué pasos tiene cada recorrido, en qué pantalla va cada uno y qué elemento señala. Las pantallas marcan esos elementos con `<CoachMarkTarget id=…>` (`src/ui/CoachMark.tsx`).
+  - `/recorrido/[id]` prepara el recorrido y se reemplaza por la pantalla del primer paso; «Siguiente» abre la pantalla del paso siguiente y «Paso anterior» vuelve a la anterior. Al terminar o saltar: «Así funciona» lleva a Inicio (A4 → S1 en el mapa), los de Ayuda vuelven a Ayuda y «Cómo se hace» se queda en el detalle.
+  - La capa va **dentro de cada pantalla** (`Screen` y la lista de Trabajos), no en la raíz, para quedar también encima de la hoja de «Subir mi video» (L2, L3). Si el elemento está fuera de la vista, la pantalla se desplaza sola.
+  - Qué trabajo se usa: «Cómo se hace» usa el trabajo desde el que se abre; los demás, el primero en el que la persona ya está (Mi trabajo y Subir) y, para «Mira cuánto ganarías», el primer trabajo abierto y público.
+- **Sin cifras en el código:** «Cuando tengas $5 o más» (A4) y «Desde $5» (P4) del mapa dicen $5, pero el mínimo es $10 y lo da la API: el texto usa `minPayoutCents` del saldo. «$2 por cada 1.000 vistas» (T2) sale de la tarifa del trabajo y «las 3 reglas» (T3, L3), de sus reglas. Si el dato no llega, el paso usa un texto sin la cifra.
+- **Mientras dura el recorrido no se puede tocar la pantalla** (solo la burbuja); la barra de pestañas queda bajo el mismo velo. Así nadie envía un video ni retira por error a mitad de un paso. El botón «Atrás» de Android hace de «Paso anterior» (o de «Saltar» en el primero).
+- **Si el elemento no aparece** (otro estado: sin videos rechazados, sin trabajos, retiro en camino…), la burbuja sale abajo sin hueco a los 1,5 s: el recorrido nunca se queda colgado.
+- **Entradas nuevas:** R3 «Haz el recorrido»; S3 «1. Cómo se hace · Haz el recorrido de este trabajo» (las secciones pasan a 2. Cuánto te pagan y 3. Las reglas, como en el mapa); S4 «¿Cómo se hace? Haz el recorrido» bajo «Subir mi video». Las 4 preguntas de Ayuda ya abren su recorrido (antes, una pantalla provisional).
+- **Textos que no da el mapa** (propuestos con el mismo tono): T1 «Aquí te contamos qué video pide este trabajo y con qué material se hace» (el del mapa es el de Warzone; cada trabajo tiene el suyo) y T2 «Te pagan {tarifa}. Mira aquí cuánto ganarías con tu video» (el del mapa pide tocar un número, y el pago por video no tiene calculadora). El nombre de T es «Cómo se hace este trabajo» (el mapa pone el del trabajo).
+- **De paso:** token de color nuevo `scrim` (el velo) en `@billete/ui-tokens`, porque ningún componente puede usar un color suelto. La flecha de desarrollador tiene los 18 pasos (los de «Video no aceptado» como NA1–NA3, para no chocar con R1–R3 de la entrada) y corta el recorrido al saltar de pantalla.
+- **Alternativas:** pantallas aparte con capturas fijas (fácil, pero se quedan viejas en cuanto cambia una pantalla y no enseñan la app de la persona); una capa única en la raíz (quedaría debajo de las hojas modales); dejar tocar el elemento señalado (en L3 o A4 haría un envío o un retiro de verdad).
+- **Pendiente:** el enlace al recorrido «Copiar el link» desde S4a·! (link no válido, dentro de la hoja); recordar si la persona ya hizo un recorrido (hoy no se guarda); probarlo con letra muy grande en un teléfono pequeño.
+
 ## 2026-12-28 · Retiro en camino (S5·→) y retiro que no llegó (S5·!) en la demo
 
 - **Qué faltaba:** las dos pantallas existían, pero en la demo el retiro de María ya había llegado, así que no se podían ver; y el detalle del retiro (`GET /v1/payouts/:id`) no estaba en la foto: tocar «Retiraste a PayPal» en Mi dinero o en Cómo cobro daba error.

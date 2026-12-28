@@ -3,6 +3,7 @@ import type { ConversationSummary } from '@billete/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
+import { tourHref } from '../../../lib/tours';
 import { useSessionStatus } from '../../auth';
 import { useMe } from '../../perfil';
 import {
@@ -114,7 +115,7 @@ export function HelpScreen() {
                       variant="link"
                       label={t('help.tour')}
                       className="self-start px-0"
-                      onPress={() => router.push(`/recorrido/${item.tour}`)}
+                      onPress={() => router.push(tourHref(item.tour))}
                     />
                   </View>
                 ) : null}

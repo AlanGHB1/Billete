@@ -8,13 +8,13 @@ import { WipScreen } from '../../onboarding';
 import { ContactScreen } from './ContactScreen';
 import { HelpScreen } from './HelpScreen';
 import { MessageSentScreen } from './MessageSentScreen';
-import { TourScreen } from './TourScreen';
 
 const ROUTES = {
   'ayuda/index': HelpScreen,
   'ayuda/escribenos': ContactScreen,
   'ayuda/enviado': MessageSentScreen,
-  'recorrido/[id]': TourScreen,
+  // El recorrido en sí se prueba en features/recorridos.
+  'recorrido/[id]': () => <WipScreen screenName="Recorrido" />,
   'perfil/index': () => <WipScreen screenName="Perfil" />,
   '(onboarding)/asi-funciona': () => <WipScreen screenName="Así funciona" />,
   '(onboarding)/entrar': () => <WipScreen screenName="Entrar" />,
@@ -47,7 +47,6 @@ describe('Ayuda (S7)', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ver el recorrido paso a paso' }));
     expect(app.getPathname()).toBe('/recorrido/cuando-me-pagan');
-    expect(screen.getByText('Esta pantalla llega en la fase 9.')).toBeOnTheScreen();
   });
 
   it('«¿No encuentras tu respuesta?» lleva a Escríbenos', async () => {

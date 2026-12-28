@@ -2,26 +2,31 @@ import type { JobDetail } from '@billete/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { isApiError } from '../../../lib/api';
 import { useSession } from '../../../lib/session';
+import { TOUR_TARGETS, TOURS, tourHref } from '../../../lib/tours';
 import { useErrorText } from '../../../lib/useErrorText';
 import {
   Bell,
   Button,
+  ChevronRight,
   Clock,
+  CoachMarkTarget,
   Header,
   Lock,
   Screen,
   Section,
   Skeleton,
   SkeletonGroup,
+  Tap,
   Text,
 } from '../../../ui';
 import { EarningsCalculator } from '../components/EarningsCalculator';
 import { PrivateBadge } from '../components/JobCard';
 import { JobTile } from '../components/JobTile';
 import { RuleList } from '../components/RuleList';
+import { formatRate } from '../format';
 import { EmptyState, ErrorRetry, Notice } from '../components/StateViews';
 import { useJob, useJoinJob, useSlotAlert } from '../queries';
 
@@ -183,19 +188,50 @@ function JobActions({ job }: { job: JobDetail }) {
   );
 }
 
+/** «Haz el recorrido de este trabajo» (S3): abre «Cómo se hace» (T1–T4) sobre esta pantalla. */
+function TourCard({ jobId }: { jobId: string }) {
+  const { t } = useTranslation('trabajos');
+  const router = useRouter();
+  const title = t('detail.tourTitle');
+  const body = t('detail.tourBody', { count: TOURS['como-se-hace'].steps.length });
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${body}`}
+      onPress={() => router.push(tourHref('como-se-hace', { trabajo: jobId }))}
+      className="min-h-20 flex-row items-center gap-4 rounded-card-large bg-card-base p-4 active:opacity-80"
+    >
+      <View className="h-14 w-14 items-center justify-center rounded-field bg-action">
+        <Tap size={28} color="onAction" />
+      </View>
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text variant="headline">{title}</Text>
+        <Text variant="subhead" tone="secondary">
+          {body}
+        </Text>
+      </View>
+      <ChevronRight />
+    </Pressable>
+  );
+}
+
 function JobDetailBody({ job }: { job: JobDetail }) {
   const { t } = useTranslation('trabajos');
   const content = job.content;
+  const rate = t(`payShort.${job.pay.model}`, { amount: formatRate(job.pay.rateCents) });
   const sections: { key: string; title: string; body: ReactNode }[] = [
+    { key: 'how', title: t('detail.howTitle'), body: <TourCard jobId={job.id} /> },
     {
       key: 'pay',
       title: t('detail.payTitle'),
       body: (
-        <EarningsCalculator
-          pay={job.pay}
-          examples={job.earningExamples}
-          viewWindowDays={content?.viewWindowDays}
-        />
+        <CoachMarkTarget id={TOUR_TARGETS.jobCalculator} params={{ rate }}>
+          <EarningsCalculator
+            pay={job.pay}
+            examples={job.earningExamples}
+            viewWindowDays={content?.viewWindowDays}
+          />
+        </CoachMarkTarget>
       ),
     },
   ];
@@ -203,7 +239,14 @@ function JobDetailBody({ job }: { job: JobDetail }) {
     sections.push({
       key: 'rules',
       title: t('detail.rulesTitle'),
-      body: <RuleList rules={content.rules} hashtag={content.requiredHashtag} />,
+      body: (
+        <CoachMarkTarget
+          id={TOUR_TARGETS.jobRules}
+          params={{ count: String(content.rules.length) }}
+        >
+          <RuleList rules={content.rules} hashtag={content.requiredHashtag} />
+        </CoachMarkTarget>
+      ),
     });
   }
 
@@ -216,9 +259,11 @@ function JobDetailBody({ job }: { job: JobDetail }) {
           {job.title}
         </Text>
         {content ? (
-          <Text variant="body" tone="secondary">
-            {content.description}
-          </Text>
+          <CoachMarkTarget id={TOUR_TARGETS.jobDescription}>
+            <Text variant="body" tone="secondary">
+              {content.description}
+            </Text>
+          </CoachMarkTarget>
         ) : null}
       </View>
       <JobNotices job={job} />
@@ -230,7 +275,9 @@ function JobDetailBody({ job }: { job: JobDetail }) {
           {section.body}
         </Section>
       ))}
-      <JobActions job={job} />
+      <CoachMarkTarget id={TOUR_TARGETS.jobAction}>
+        <JobActions job={job} />
+      </CoachMarkTarget>
     </>
   );
 }

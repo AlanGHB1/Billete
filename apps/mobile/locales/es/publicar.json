@@ -68,7 +68,8 @@
     "rejectedHint": "«No se aceptó»: {{reason}}. Toca el video para ver qué hacer.",
     "videoA11y": "{{title}}. {{status}}.",
     "videoMoneyA11y": "{{title}}. {{status}}. {{amount}}.",
-    "videoOpenA11y": "{{title}}. {{status}}. Toca para ver qué hacer."
+    "videoOpenA11y": "{{title}}. {{status}}. Toca para ver qué hacer.",
+    "tourLink": "¿Cómo se hace? Haz el recorrido"
   },
   "connect": {
     "sheetTitle": "Antes de tu primer video",
