@@ -6,7 +6,13 @@ import {
 } from '@billete/shared';
 import { describe, expect, it } from 'vitest';
 import { COMMON_DEMO_ENDPOINTS } from './demo-endpoints';
-import { buildDemoSnapshot, snapshotKey, stabilizeIds, stableUuid } from './demo-snapshot';
+import {
+  buildDemoSnapshot,
+  DEMO_NOW,
+  snapshotKey,
+  stabilizeIds,
+  stableUuid,
+} from './demo-snapshot';
 
 describe('snapshotKey', () => {
   it('con sesión «GET /ruta»; sin sesión «GUEST GET /ruta»', () => {
@@ -62,6 +68,14 @@ describe('foto de demo de la app', () => {
       items: [{ status: 'completed', amountCents: 1000 }],
     });
     expect(JSON.stringify(first)).not.toContain('maria.gonzalez@example.com');
+
+    // Las fechas del seed no se tocan al fijar las «en vivo», aunque caigan después de la hora
+    // real: cada trabajo termina justo `daysLeft` días después del reloj de la demo.
+    const DAY = 24 * 60 * 60 * 1000;
+    const cards = first['GET /v1/campaigns'] as { items: { endsAt: string; daysLeft: number }[] };
+    for (const card of cards.items) {
+      expect(new Date(card.endsAt).getTime()).toBe(DEMO_NOW.getTime() + card.daysLeft * DAY);
+    }
 
     // Publicar (fase 4): Mi trabajo, Tus videos y cada video, con su esquema de @billete/shared.
     const byPrefix = (prefix: string) => keys.filter((key) => key.startsWith(prefix));

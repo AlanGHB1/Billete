@@ -90,6 +90,13 @@ export const DEV_SCREENS: DevScreen[] = [
   { id: 'S7', name: 'Ayuda', href: '/ayuda', session: 'in' },
   { id: 'S7a', name: 'Escríbenos', href: '/ayuda/escribenos', session: 'in' },
   { id: 'S7b', name: '¡Mensaje enviado!', href: '/ayuda/enviado', session: 'in' },
+  // Propuesta (no está en el mapa): la respuesta del equipo, con la conversación de María.
+  {
+    id: 'S7c',
+    name: 'Respuesta de Escríbenos',
+    href: '/ayuda/mensajes/00000000-0000-7000-8000-000000000028',
+    session: 'in',
+  },
   // Estados globales (X1, X2): no son rutas; estas páginas solo existen en desarrollo.
   { id: 'X1', name: 'No hay conexión', href: '/dev/sin-conexion' },
   { id: 'X2', name: 'Algo salió mal', href: '/dev/algo-salio-mal' },

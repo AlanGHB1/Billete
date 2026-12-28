@@ -5,14 +5,19 @@
         "code": "US",
         "name": "Estados Unidos",
         "dialCode": "+1",
-        "payoutMethods": ["paypal"],
+        "payoutMethods": [
+          "paypal"
+        ],
         "minPayoutCents": 1000
       },
       {
         "code": "VE",
         "name": "Venezuela",
         "dialCode": "+58",
-        "payoutMethods": ["paypal", "binance"],
+        "payoutMethods": [
+          "paypal",
+          "binance"
+        ],
         "minPayoutCents": 1000
       }
     ]
@@ -23,14 +28,19 @@
         "code": "US",
         "name": "Estados Unidos",
         "dialCode": "+1",
-        "payoutMethods": ["paypal"],
+        "payoutMethods": [
+          "paypal"
+        ],
         "minPayoutCents": 1000
       },
       {
         "code": "VE",
         "name": "Venezuela",
         "dialCode": "+58",
-        "payoutMethods": ["paypal", "binance"],
+        "payoutMethods": [
+          "paypal",
+          "binance"
+        ],
         "minPayoutCents": 1000
       }
     ]
@@ -451,7 +461,7 @@
           "rateCents": 500,
           "currency": "USD"
         },
-        "endsAt": "2026-12-17T08:00:00.000Z",
+        "endsAt": "2027-01-01T15:00:00.000Z",
         "daysLeft": 20,
         "slotsLeft": 40,
         "slotsTotal": 100,
@@ -639,7 +649,7 @@
           "rateCents": 500,
           "currency": "USD"
         },
-        "endsAt": "2026-12-17T08:00:00.000Z",
+        "endsAt": "2027-01-01T15:00:00.000Z",
         "daysLeft": 20,
         "slotsLeft": 40,
         "slotsTotal": 100,
@@ -769,7 +779,7 @@
       "rateCents": 500,
       "currency": "USD"
     },
-    "endsAt": "2026-12-17T08:00:00.000Z",
+    "endsAt": "2027-01-01T15:00:00.000Z",
     "daysLeft": 20,
     "slotsLeft": 40,
     "slotsTotal": 100,
@@ -1739,6 +1749,25 @@
         "createdAt": "2026-12-11T12:00:00.000Z",
         "updatedAt": "2026-12-12T10:00:00.000Z"
       },
+      {
+        "id": "00000000-0000-7000-8000-000000000028",
+        "type": "support",
+        "topic": "video",
+        "status": "open",
+        "campaign": null,
+        "lastMessage": {
+          "body": "Hola, María. Usa el audio original del stream o música sin derechos de autor. Puedes subir otro video cuando quieras.",
+          "fromMe": false,
+          "createdAt": "2026-12-07T15:00:00.000Z"
+        },
+        "createdAt": "2026-12-07T12:00:00.000Z",
+        "updatedAt": "2026-12-07T15:00:00.000Z"
+      }
+    ],
+    "nextCursor": null
+  },
+  "GET /v1/me/conversations?type=support": {
+    "items": [
       {
         "id": "00000000-0000-7000-8000-000000000028",
         "type": "support",

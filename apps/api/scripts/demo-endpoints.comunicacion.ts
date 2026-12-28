@@ -45,6 +45,8 @@ export async function comunicacionDemoEndpoints(db: Database): Promise<DemoEndpo
     '/v1/me/notification-settings',
     // Mis conversaciones y sus mensajes
     '/v1/me/conversations',
+    // S7 «Tus mensajes»: solo las de «Escríbenos»
+    '/v1/me/conversations?type=support',
     ...chats.map((chat) => `/v1/me/conversations/${chat.id}/messages`),
     // S4g: cabecera del chat de cada trabajo que tomó
     ...joined.map((member) => `/v1/campaigns/${member.campaignId}/chat`),

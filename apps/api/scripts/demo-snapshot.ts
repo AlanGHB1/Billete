@@ -63,14 +63,24 @@ const DEMO_PAYOUT_CENTS = 1000;
  * deja cambiarlas después). En la foto, cada fecha desde `since` pasa al reloj de la demo,
  * redondeada a la hora y conservando la distancia (el «llega en 2 días» sigue a 2 días). Así la
  * foto sale igual en cada ejecución.
+ *
+ * Una fecha es «en vivo» si cae entre `since` y `until` (lo que dura el script) o si es
+ * posterior y lleva milisegundos: las del seed y las del reloj de la demo van en segundos exactos
+ * y nunca se tocan, aunque caigan después de la hora real (el fin de un trabajo dentro de 20 días).
  */
-function pinLiveTimestamps(snapshot: DemoSnapshot, since: Date, now: Date): DemoSnapshot {
+function pinLiveTimestamps(
+  snapshot: DemoSnapshot,
+  since: Date,
+  until: Date,
+  now: Date,
+): DemoSnapshot {
   const HOUR = 60 * 60 * 1000;
   const text = JSON.stringify(snapshot).replace(
     /"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)"/g,
     (match, iso: string) => {
       const time = new Date(iso).getTime();
       if (time < since.getTime()) return match;
+      if (time > until.getTime() && time % 1000 === 0) return match;
       const hours = Math.round((time - since.getTime()) / HOUR);
       return JSON.stringify(new Date(now.getTime() + hours * HOUR).toISOString());
     },
@@ -237,7 +247,7 @@ export async function buildDemoSnapshot({
       }
       snapshot[key] = await res.json();
     }
-    const pinned = pinLiveTimestamps(snapshot, realStart, now);
+    const pinned = pinLiveTimestamps(snapshot, realStart, new Date(), now);
     return stableIds ? stabilizeIds(pinned, realStart) : pinned;
   } finally {
     await database.close();

@@ -193,7 +193,7 @@ Formas en `packages/shared/src/notifications.ts`, `conversations.ts` y `profile.
 
 - **Las respuestas del equipo no tienen ruta pública:** el panel (fase 5) usará `replyAsStaff` de `modules/support`, que comprueba el rol y crea la notificación (`support_reply` o `chat_reply`).
 - **Ayuda (S7):** las 4 preguntas frecuentes son recorridos sobre la app y van en la app (`locales`), sin endpoint.
-- **La respuesta de «Escríbenos»** se abre desde su notificación en `/ayuda/mensajes/:id`, una pantalla que el mapa no tiene (propuesta, pregunta #29).
+- **La respuesta de «Escríbenos»** se abre desde su notificación o desde Ayuda › «Tus mensajes» en `/ayuda/mensajes/:id` (el mapa no la tiene; decidida el 2026-12-28, pregunta #29). Ahí se contesta en la misma conversación; si está cerrada, «Escribir otra vez» abre S7a.
 
 ## 6. Recorridos guiados (`recorrido/[id]`, con `CoachMark` sobre pantallas reales)
 
