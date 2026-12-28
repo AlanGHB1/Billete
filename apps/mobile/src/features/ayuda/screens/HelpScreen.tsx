@@ -1,4 +1,5 @@
 import { useCanGoBack, useRouter } from 'expo-router';
+import type { ConversationSummary } from '@billete/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -10,15 +11,19 @@ import {
   Button,
   ChatBubble,
   ChevronDown,
+  ChevronRight,
   cx,
   Header,
   ListRow,
   Screen,
   Smartphone,
+  StatusPill,
+  type StatusTone,
   Tap,
   Text,
 } from '../../../ui';
 import { FAQ, type FaqKey } from '../faq';
+import { useSupportConversations } from '../queries';
 
 /**
  * S7 · Ayuda: preguntas frecuentes y «Escríbenos». En el mapa cada pregunta abre su recorrido
@@ -140,6 +145,8 @@ export function HelpScreen() {
         />
       </Bubble>
 
+      {status === 'signedIn' ? <MyMessages /> : null}
+
       <Bubble>
         <ListRow
           title={t('help.contactTitle')}
@@ -153,5 +160,103 @@ export function HelpScreen() {
         />
       </Bubble>
     </Screen>
+  );
+}
+
+const shortDate = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
+
+/**
+ * «Tus mensajes» (propuesta, no está en el mapa; decidido con Diego el 2026-12-28): las
+ * conversaciones de «Escríbenos», para volver a leer una respuesta aunque ya no esté la
+ * notificación. Solo aparece si hay alguna; si la lista no carga, no se muestra (no tapa la Ayuda).
+ */
+function MyMessages() {
+  const { t } = useTranslation('ayuda');
+  const router = useRouter();
+  const conversations = useSupportConversations(true);
+  const items = conversations.data?.items ?? [];
+  if (items.length === 0) return null;
+
+  return (
+    <View className="gap-4">
+      <View className="gap-1">
+        <Text variant="title2" accessibilityRole="header">
+          {t('messages.title')}
+        </Text>
+        <Text variant="subhead" tone="secondary">
+          {t('messages.subtitle')}
+        </Text>
+      </View>
+      <Bubble>
+        {items.map((conversation, index) => (
+          <MessageRow
+            key={conversation.id}
+            conversation={conversation}
+            separator={index < items.length - 1}
+            onPress={() => router.push(`/ayuda/mensajes/${conversation.id}`)}
+          />
+        ))}
+      </Bubble>
+    </View>
+  );
+}
+
+function MessageRow({
+  conversation,
+  separator,
+  onPress,
+}: {
+  conversation: ConversationSummary;
+  separator: boolean;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation('ayuda');
+  const topic = conversation.topic
+    ? t(`contact.topics.${conversation.topic}`)
+    : t('contact.topics.other');
+  const last = conversation.lastMessage;
+  const body = last?.body ?? t('messages.deleted');
+  const preview = last
+    ? last.fromMe
+      ? t('messages.you', { body })
+      : t('messages.team', { body })
+    : '';
+  const state: { label: string; tone: StatusTone } =
+    conversation.status === 'closed'
+      ? { label: t('messages.closed'), tone: 'neutral' }
+      : last && !last.fromMe
+        ? { label: t('messages.replied'), tone: 'action' }
+        : { label: t('messages.waiting'), tone: 'neutral' };
+  const date = shortDate.format(new Date(conversation.updatedAt));
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('messages.rowA11y', { topic, state: state.label, date, preview })}
+      onPress={onPress}
+      className={cx(
+        'min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-fill',
+        separator && 'border-b border-separator',
+      )}
+    >
+      <View className="h-11 w-11 items-center justify-center rounded-field bg-selected">
+        <ChatBubble size={22} color="link" />
+      </View>
+      <View className="min-w-0 flex-1 gap-1">
+        <View className="flex-row flex-wrap items-center gap-2">
+          <Text variant="headline">{topic}</Text>
+          <Text variant="footnote" tone="secondary">
+            {date}
+          </Text>
+        </View>
+        {preview ? (
+          <Text variant="subhead" tone="secondary" numberOfLines={2}>
+            {preview}
+          </Text>
+        ) : null}
+        <StatusPill label={state.label} tone={state.tone} />
+      </View>
+      <ChevronRight />
+    </Pressable>
   );
 }

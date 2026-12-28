@@ -1,11 +1,13 @@
 import {
   CONVERSATION_TOPICS,
+  conversationListResponseSchema,
+  messageListResponseSchema,
   messageSentResponseSchema,
   type ConversationTopic,
-  type MessageSentResponse,
   type SupportConversationCreate,
 } from '@billete/shared';
-import { apiRequest, newIdempotencyKey } from '../../lib/api';
+import { apiRequest } from '../../lib/api';
+import * as demo from './demo';
 
 /** Temas de S7a («¿Sobre qué es?»): los de la API. */
 export const SUPPORT_TOPICS = CONVERSATION_TOPICS;
@@ -18,34 +20,6 @@ export function isSupportTopic(value: unknown): value is SupportTopic {
 /** `POST /v1/me/conversations`: abre una conversación de «Escríbenos» (necesita sesión). */
 export const SUPPORT_CONVERSATIONS_PATH = '/v1/me/conversations';
 
-/** Lo que respondería la API: la conversación nueva (abierta) con el primer mensaje. */
-function demoMessageSent(input: SupportConversationCreate): MessageSentResponse {
-  const now = new Date().toISOString();
-  const conversationId = newIdempotencyKey();
-  const body = input.body.trim();
-  return {
-    conversation: {
-      id: conversationId,
-      type: 'support',
-      topic: input.topic,
-      status: 'open',
-      campaign: null,
-      lastMessage: { body, fromMe: true, createdAt: now },
-      createdAt: now,
-      updatedAt: now,
-    },
-    message: {
-      id: newIdempotencyKey(),
-      conversationId,
-      body,
-      attachment: null,
-      fromMe: true,
-      senderName: null,
-      createdAt: now,
-    },
-  };
-}
-
 /**
  * S7a «Enviar». Cada envío abre una conversación nueva, por eso lleva `Idempotency-Key`
  * (CLAUDE.md §4): si se corta la conexión y se reintenta, no se duplica. La captura opcional
@@ -57,6 +31,39 @@ export function sendSupportMessage(input: SupportConversationCreate, idempotency
     body: input,
     idempotencyKey,
     schema: messageSentResponseSchema,
-    demo: () => demoMessageSent(input),
+    demo: () => demo.openSupportConversation(input),
   });
 }
+
+/** Tamaño de página de «Tus mensajes» y de los mensajes de una conversación. */
+export const PAGE_SIZE = 20;
+
+const withPaging = (path: string, cursor?: string) => {
+  const join = path.includes('?') ? '&' : '?';
+  return `${path}${join}limit=${PAGE_SIZE}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
+};
+
+/** S7 «Tus mensajes»: mis conversaciones de «Escríbenos», la más reciente primero. */
+export const fetchSupportConversations = () =>
+  apiRequest(withPaging(demo.SUPPORT_CONVERSATIONS_LIST_PATH), {
+    schema: conversationListResponseSchema,
+  });
+
+/** `/ayuda/mensajes/:id`: los mensajes, del más nuevo al más viejo. */
+export const fetchSupportMessages = (conversationId: string, cursor?: string) =>
+  apiRequest(withPaging(demo.messagesPath(conversationId), cursor), {
+    schema: messageListResponseSchema,
+  });
+
+/**
+ * Contestar al equipo en la misma conversación (`Idempotency-Key`: si se corta y se reintenta,
+ * no se duplica). Si el equipo la cerró, la API responde `CONVERSATION_CLOSED`.
+ */
+export const replyToSupport = (conversationId: string, body: string, idempotencyKey: string) =>
+  apiRequest(demo.messagesPath(conversationId), {
+    method: 'POST',
+    body: { body },
+    idempotencyKey,
+    schema: messageSentResponseSchema,
+    demo: () => demo.replyToSupport(conversationId, body),
+  });

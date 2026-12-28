@@ -61,5 +61,26 @@
     "body": "Te respondemos en menos de 24 horas por mensaje al {{phone}}.",
     "inApp": "También verás la respuesta en Notificaciones.",
     "back": "Volver a Ayuda"
+  },
+  "messages": {
+    "title": "Tus mensajes",
+    "subtitle": "Lo que nos escribiste y lo que te respondimos.",
+    "you": "Tú: {{body}}",
+    "team": "Equipo de Billete: {{body}}",
+    "deleted": "Mensaje borrado",
+    "replied": "Te respondimos",
+    "waiting": "Esperando respuesta",
+    "closed": "Terminada",
+    "rowA11y": "{{topic}}, {{state}}, {{date}}. {{preview}}"
+  },
+  "conversation": {
+    "team": "Equipo de Billete",
+    "about": "Sobre: {{topic}}",
+    "notice": "Si nos contestas aquí, te responde una persona del equipo en menos de 24 horas. También te avisamos en Notificaciones.",
+    "placeholder": "Escribe tu respuesta…",
+    "inputA11y": "Escribe tu respuesta al equipo",
+    "closedTitle": "Esta conversación terminó",
+    "closedBody": "Si necesitas algo más, escríbenos otra vez.",
+    "writeAgain": "Escribir otra vez"
   }
 }

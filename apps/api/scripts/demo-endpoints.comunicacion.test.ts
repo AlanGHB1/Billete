@@ -23,7 +23,9 @@ function schemaFor(path: string): ZodType {
   if (path === '/v1/me/notifications') return notificationListResponseSchema;
   if (path === '/v1/me/notifications/unread-count') return unreadCountResponseSchema;
   if (path === '/v1/me/notification-settings') return notificationSettingsSchema;
-  if (path === '/v1/me/conversations') return conversationListResponseSchema;
+  if (path === '/v1/me/conversations' || path === '/v1/me/conversations?type=support') {
+    return conversationListResponseSchema;
+  }
   if (/^\/v1\/me\/conversations\/[0-9a-f-]+\/messages$/.test(path)) {
     return messageListResponseSchema;
   }
@@ -46,8 +48,8 @@ afterAll(async () => {
 });
 
 describe('comunicacionDemoEndpoints', () => {
-  it('lista el perfil, las notificaciones, las 2 conversaciones de María y sus 2 chats', () => {
-    expect(endpoints).toHaveLength(11);
+  it('lista el perfil, las notificaciones, las conversaciones (todas y las de Escríbenos) y los 2 chats', () => {
+    expect(endpoints).toHaveLength(12);
     expect(endpoints.every((endpoint) => endpoint.auth)).toBe(true);
   });
 
