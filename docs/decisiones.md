@@ -56,6 +56,13 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-28 · S6c Mis redes: desconectar se confirma antes
+
+- **Decisión:** «Mis redes» muestra TikTok e Instagram con su estado (conectada con su usuario, caducada «vuelve a conectarlo» o «No conectado» con «Conectar», el mismo login de prueba que S4b). «Desconectar TikTok» usa `DELETE /v1/me/social-accounts/:platform`, que ya existía en la API.
+- **Confirmación (propuesta, no está en el mapa):** desconectar deja de contar las vistas de sus videos y no podrá cobrar por ellos, así que al tocarlo aparece una tarjeta roja suave «¿Desconectar tu TikTok?» con ese mismo aviso, «Sí, desconectar» y «Cancelar». Mismos componentes y textos del mapa.
+- **Dónde vive:** en `features/publicar` (`MySocialsScreen`), junto a S4b/S4c, que ya tenían las consultas de redes; `perfil/redes` la toma de su `index.ts`. El cuadrito con el logo se comparte (`PlatformTile`). En modo demo, desconectar la última red vuelve a pedir una red en «Mi trabajo», como en la API.
+- **Alternativas:** desconectar sin confirmar (como dibuja el mapa; demasiado fácil perder el conteo de vistas por un toque); una hoja aparte (más pasos para algo que ya se explica en la misma pantalla).
+
 ## 2026-12-27 · S6b Cómo cobro: pantalla ahora, código para cambiar la cuenta después
 
 - **Decisión (Diego):** «Cómo cobro» se construye ya con los datos reales de la API (métodos del país, cuenta guardada enmascarada, datos para cobrar y retiros). Cambiar o agregar otra cuenta exige un código que confirma que eres tú (CLAUDE.md §13) y ese código aún no existe: la API responde `VERIFICATION_CODE_REQUIRED`.

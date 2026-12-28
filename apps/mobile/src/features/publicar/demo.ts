@@ -12,6 +12,7 @@ import {
   type SocialAccount,
   type SocialAccountConnect,
   type SocialAccountList,
+  type SocialPlatform,
   type SubmissionCreate,
   type SubmissionCreateResponse,
   type SubmissionDetail,
@@ -222,6 +223,25 @@ export function connectSocialAccount(input: SocialAccountConnect): SocialAccount
     }
   }
   return account;
+}
+
+/** `social/service.ts › disconnectAccount`: la cuenta pasa a revocada y deja de salir en la lista. */
+export function disconnectSocialAccount(platform: SocialPlatform): void {
+  const list = read<SocialAccountList>(SOCIAL_PATH) ?? { items: [] };
+  const current = list.items.find((item) => item.platform === platform);
+  if (!current) throw new ApiError('NOT_FOUND', 404);
+  const items = list.items.filter((item) => item.id !== current.id);
+  setDemoResponse(SOCIAL_PATH, { items } satisfies SocialAccountList);
+
+  // Sin ninguna red activa, «Mi trabajo» vuelve a pedir que conecte una.
+  if (items.some((item) => item.status === 'active')) return;
+  const jobs = read<MyJobListResponse>(MY_JOBS_PATH);
+  for (const job of jobs?.items ?? []) {
+    const work = read<MyWork>(myWorkPath(job.id));
+    if (work?.socialConnected) {
+      setDemoResponse(myWorkPath(job.id), { ...work, socialConnected: false } satisfies MyWork);
+    }
+  }
 }
 
 // ── Chat con el admin (S4g) ───────────────────────────────────────────────

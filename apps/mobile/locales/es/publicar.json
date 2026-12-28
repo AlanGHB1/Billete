@@ -201,5 +201,15 @@
     "body": "Una persona mira tu video y te responde en 2 días como máximo.",
     "note": "Si te damos la razón, empieza a contar vistas desde el día que lo subiste.",
     "back": "Volver a Mi trabajo"
+  },
+  "socials": {
+    "title": "Mis redes",
+    "subtitle": "Así contamos las vistas de tus videos.",
+    "notConnected": "No conectado",
+    "disconnect": "Desconectar {{platform}}",
+    "disconnectWarning": "Si desconectas tu {{platform}}, dejamos de contar las vistas de tus videos y no podrás cobrar por ellos.",
+    "confirmTitle": "¿Desconectar tu {{platform}}?",
+    "confirmYes": "Sí, desconectar",
+    "confirmNo": "Cancelar"
   }
 }

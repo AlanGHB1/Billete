@@ -24,9 +24,6 @@
     "signOut": "Cerrar sesión",
     "optionA11y": "{{title}}. {{body}}"
   },
-  "wip": {
-    "socials": "Mis redes"
-  },
   "myData": {
     "title": "Mis datos",
     "subtitle": "Toca un dato para cambiarlo.",
