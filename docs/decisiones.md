@@ -56,6 +56,19 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 ---
 
+## 2026-12-28 · X1 «No hay conexión» y X2 «Algo salió mal» a pantalla completa
+
+- **Decisión (Diego: «cuando no hay nada que enseñar»):** salen a pantalla completa solo cuando lo principal de una pestaña no carga y no hay nada guardado. Si solo falla un bloque, cada pantalla sigue con su aviso pequeño, y con datos guardados basta la franja X3.
+  - **Inicio:** si no cargan ni el saldo, ni «Tu siguiente paso», ni «Tus trabajos».
+  - **Trabajos (y «Solo mirar»):** si la lista no carga sin filtro elegido. Con un filtro, el aviso pequeño deja volver a «Todos».
+  - **Mi dinero:** si no carga el saldo.
+  - Las pestañas siguen visibles debajo, para ir a otra parte.
+- **Cuál de las dos:** X1 si el error es `OFFLINE` o el teléfono dice que no hay red; X2 para cualquier otro error. X2 lleva «Si sigue pasando, escríbenos».
+- **Si una pantalla se rompe** (error al dibujarla), `app/_layout.tsx` enseña X2 con «Reintentar» en vez de una pantalla en blanco (`RootErrorBoundary`). Ahí sin «escríbenos»: con la app rota, mejor no navegar.
+- **Colores:** el mapa pinta X2 en naranja; aquí va con el rojo suave de errores (`danger-soft`), porque el ámbar es solo «en camino» o «lleno» (CLAUDE.md §5). X1 en gris (`fill`). Botón «Reintentar» con el color de acción Luma.
+- **Piezas:** `OfflineScreen`, `ErrorScreen` y `LoadFailureScreen` en `src/ui` (globales, no rutas, CLAUDE.md §6); icono nuevo `Warning`. Para verlas con la flecha de desarrollador y en la vista previa web hay dos páginas solo de desarrollo (`app/dev/`), que se quitan antes de publicar.
+- **Alternativas:** solo cuando la app se rompe (X1 casi no se vería); siempre que falle algo (taparía también lo que sí cargó).
+
 ## 2026-12-28 · S6c Mis redes: desconectar se confirma antes
 
 - **Decisión:** «Mis redes» muestra TikTok e Instagram con su estado (conectada con su usuario, caducada «vuelve a conectarlo» o «No conectado» con «Conectar», el mismo login de prueba que S4b). «Desconectar TikTok» usa `DELETE /v1/me/social-accounts/:platform`, que ya existía en la API.
@@ -138,7 +151,7 @@ Las preguntas 2 (largo del código), 3 (canal del código), 4 (verde fuera del d
 
 - **Decisión:** en modo desarrollo (Expo Go) sale abajo a la derecha de cada pantalla una cápsula «‹ S1 · 11/46 ›». Las flechas van a la pantalla anterior o siguiente del mapa, y el centro abre la lista para saltar a cualquiera. En modo demo entra con la sesión de María sin pedir código (o la cierra para ver la entrada). Archivos: `apps/mobile/src/dev/` (`screens.ts` con la lista, `DevNavigator.tsx`) y una línea en `src/ui/Screen.tsx`.
 - **Motivo:** Diego quiere revisar todas las pantallas en Expo Go sin repetir el login ni el recorrido completo.
-- **Seguridad:** solo se dibuja con `__DEV__` (falso en las builds publicadas) y nunca en los tests. **Se quita antes de publicar:** borrar `src/dev/`, las líneas que lo usan (`src/ui/Screen.tsx`, `features/trabajos/components/JobsList.tsx`, `features/publicar/screens/AdminChatScreen.tsx` y `applyPreviewSession` en `app/_layout.tsx`) y las claves `dev` de `locales/es/common.json`.
+- **Seguridad:** solo se dibuja con `__DEV__` (falso en las builds publicadas) y nunca en los tests. **Se quita antes de publicar:** borrar `src/dev/`, las líneas que lo usan (`src/ui/Screen.tsx`, `features/trabajos/components/JobsList.tsx`, `features/publicar/screens/AdminChatScreen.tsx` y `applyPreviewSession` en `app/_layout.tsx`), la carpeta `app/dev/` (X1 y X2 para la flecha) y las claves `dev` de `locales/es/common.json`.
 - **Alternativas:** un menú oculto con gesto (más difícil de descubrir para Diego) o enlaces profundos `exp://…/--/ruta` (no evitan el login).
 
 ---

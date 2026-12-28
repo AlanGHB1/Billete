@@ -10,6 +10,7 @@ import {
   Button,
   IconButton,
   ListDoc,
+  LoadFailureScreen,
   Screen,
   Section,
   Skeleton,
@@ -23,6 +24,8 @@ import { NextStepCard } from '../components/NextStepCard';
 import { ProfileButton } from '../components/ProfileButton';
 import { EmptyState, ErrorRetry } from '../components/StateViews';
 import { useBalance, useMyJobs, useNextStep } from '../queries';
+
+const WRITE_US_HREF = '/ayuda/escribenos';
 
 /**
  * Tarjeta Billetera con el saldo de `GET /v1/me/balance` (fase 6). Mientras carga, un bloque gris
@@ -204,6 +207,23 @@ function NotificationsBell() {
  */
 export function HomeScreen() {
   const { t } = useTranslation('trabajos');
+  const router = useRouter();
+  // Las mismas consultas que cada bloque (la caché las comparte): si no carga ninguna y no hay
+  // nada guardado, no hay nada que enseñar y va X1 o X2 a pantalla completa.
+  const balance = useBalance();
+  const nextStep = useNextStep();
+  const myJobs = useMyJobs();
+  const main = [balance, nextStep, myJobs];
+  if (main.every((query) => query.isError && query.data === undefined)) {
+    return (
+      <LoadFailureScreen
+        error={balance.error}
+        retrying={main.some((query) => query.isRefetching)}
+        onRetry={() => main.forEach((query) => void query.refetch())}
+        onWriteUs={() => router.push(WRITE_US_HREF)}
+      />
+    );
+  }
   return (
     <Screen>
       <View className="flex-row items-center justify-between gap-3">

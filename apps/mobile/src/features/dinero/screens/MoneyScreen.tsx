@@ -3,7 +3,17 @@ import { useCanGoBack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Bubble, Button, Header, Screen, Section, StatusPill, Text, WalletCard } from '../../../ui';
+import {
+  Bubble,
+  Button,
+  Header,
+  LoadFailureScreen,
+  Screen,
+  Section,
+  StatusPill,
+  Text,
+  WalletCard,
+} from '../../../ui';
 import { ErrorBlock, LoadingBlock } from '../components/LoadStates';
 import { EmptyMovements, HowMoneyArrives, MissingCard } from '../components/MoneyBlocks';
 import { MovementRow } from '../components/MovementRow';
@@ -207,20 +217,19 @@ export function MoneyScreen() {
       </Screen>
     );
   }
-  if (balance.isError) {
+  const data = balance.data;
+  // Sin saldo no hay nada que enseñar: X1 o X2 a pantalla completa. Con un saldo guardado, se
+  // enseña ese y la franja X3 avisa de la conexión.
+  if (!data) {
     return (
-      <Screen>
-        {title}
-        <ErrorBlock
-          title={t('loadError')}
-          error={balance.error}
-          onRetry={() => void balance.refetch()}
-        />
-      </Screen>
+      <LoadFailureScreen
+        error={balance.error}
+        retrying={balance.isRefetching}
+        onRetry={() => void balance.refetch()}
+        onWriteUs={() => router.push(WRITE_US_HREF)}
+      />
     );
   }
-
-  const data = balance.data;
   const firstTime = isFirstTime(data);
   const showMissing = data.missingCents > 0 && data.availableCents > 0;
   // Con un aviso arriba, su tarjeta es la acción principal (una por pantalla, CLAUDE.md §0.8).

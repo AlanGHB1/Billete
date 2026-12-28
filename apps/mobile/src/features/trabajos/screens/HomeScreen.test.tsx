@@ -87,6 +87,22 @@ describe('S1 · Inicio', () => {
     expect(await screen.findByText('$22.50')).toBeOnTheScreen();
   });
 
+  it('si no carga nada (saldo, siguiente paso y trabajos): X2 a pantalla completa', async () => {
+    setDemoResponse('/v1/me/balance', { roto: true });
+    setDemoResponse('/v1/me/next-step', { roto: true });
+    setDemoResponse('/v1/me/campaigns', { roto: true });
+    await renderApp('/inicio');
+    expect(await screen.findByText('Algo salió mal')).toBeOnTheScreen();
+    // Las pestañas siguen ahí para ir a otra parte.
+    expect(screen.getByRole('tab', { name: 'Trabajos' })).toBeOnTheScreen();
+
+    setDemoResponse('/v1/me/balance', balance());
+    setDemoResponse('/v1/me/next-step', { step: 'choose' });
+    loadMyJobs(page([]));
+    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByText('$0.00')).toBeOnTheScreen();
+  });
+
   it('la campana tiene el punto rojo si hay notificaciones sin leer', async () => {
     setDemoResponse('/v1/me/balance', balance());
     setDemoResponse('/v1/me/next-step', { step: 'choose' });
