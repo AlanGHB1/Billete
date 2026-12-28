@@ -132,7 +132,8 @@
     "step3Body": "Te pagamos por las vistas. Lo retiras desde {{amount}}.",
     "start": "Empezar",
     "stepLabel": "PASO {{n}}",
-    "step3BodyShort": "Te pagamos por las vistas."
+    "step3BodyShort": "Te pagamos por las vistas.",
+    "tour": "Haz el recorrido"
   },
   "guest": {
     "browseTitle": "Trabajos",

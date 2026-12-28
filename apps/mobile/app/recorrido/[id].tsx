@@ -1,1 +1,1 @@
-export { TourScreen as default } from '../../src/features/ayuda';
+export { TourScreen as default } from '../../src/features/recorridos';

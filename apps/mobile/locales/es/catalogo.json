@@ -12,6 +12,7 @@
   "filtersTitle": "Filtros",
   "tabsTitle": "Pestañas",
   "skeletonTitle": "Cargando",
+  "coachMarkTitle": "Recorrido guiado",
   "typographyTitle": "Tipografía",
   "paletteTitle": "Paleta",
   "profileTitle": "Perfil y ajustes",
@@ -50,7 +51,11 @@
     "tabJobs": "Trabajos",
     "tabMoney": "Mi dinero",
     "tabHelp": "Ayuda",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "coachMarkTour": "Así funciona Billete",
+    "coachMarkTitle": "Mira cuánto ganarías",
+    "coachMarkBody": "Toca un número de vistas y te decimos cuánto ganas con ese trabajo.",
+    "coachMarkNext": "Siguiente"
   },
   "formTitle": "Formulario",
   "form": {

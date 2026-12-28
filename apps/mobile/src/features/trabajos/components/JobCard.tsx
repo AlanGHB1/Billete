@@ -1,7 +1,14 @@
 import type { CampaignCategory, JobSummary } from '@billete/shared';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Button, Lock, PastelGradient, Text, type ButtonVariant } from '../../../ui';
+import {
+  Button,
+  CoachMarkTarget,
+  Lock,
+  PastelGradient,
+  Text,
+  type ButtonVariant,
+} from '../../../ui';
 import { formatRate } from '../format';
 import { CategoryIcon, JobTile } from './JobTile';
 
@@ -62,7 +69,16 @@ export interface JobCardAction {
 }
 
 /** Tarjeta grande de S2 y S0a: icono, categoría, nombre, cuánto paga, estado y un botón. */
-export function JobCard({ job, action }: { job: JobSummary; action: JobCardAction }) {
+export function JobCard({
+  job,
+  action,
+  coachMarkId,
+}: {
+  job: JobSummary;
+  action: JobCardAction;
+  /** Recorridos: el botón de esta tarjeta se puede señalar con este `id`. */
+  coachMarkId?: string;
+}) {
   const statusLine = useStatusLine();
   return (
     <View className="gap-3 overflow-hidden rounded-card-large bg-card-base p-4">
@@ -81,7 +97,13 @@ export function JobCard({ job, action }: { job: JobSummary; action: JobCardActio
           {statusLine(job)}
         </Text>
       </View>
-      <CardButton action={action} title={job.title} />
+      {coachMarkId ? (
+        <CoachMarkTarget id={coachMarkId}>
+          <CardButton action={action} title={job.title} />
+        </CoachMarkTarget>
+      ) : (
+        <CardButton action={action} title={job.title} />
+      )}
     </View>
   );
 }

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { isDemoMode } from '../lib/config';
 import { setDemoScenario } from '../lib/demo';
+import { useTourStore } from '../lib/tour-store';
 import { DEMO_TOKEN, useSession } from '../lib/session';
 import { ArrowLeft, ArrowRight, Close } from '../ui/icons';
 import { Text } from '../ui/Text';
@@ -43,6 +44,8 @@ export function DevNavigator() {
     lastIndex = DEV_SCREENS.indexOf(screen);
     setListOpen(false);
     await prepareSession(screen);
+    // Un recorrido a medias no sigue en la pantalla siguiente.
+    useTourStore.getState().end();
     // Si venía de S5·→ o S5·!, el resto de pantallas vuelve a la foto normal.
     if (isDemoMode()) {
       setDemoScenario(null);

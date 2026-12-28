@@ -3,6 +3,7 @@ import '../src/lib/i18n';
 import { Stack } from 'expo-router';
 import { applyPreviewSession } from '../src/dev/webPreview';
 import { PUBLICAR_SHEETS } from '../src/features/publicar';
+import { TourProvider } from '../src/features/recorridos';
 import { ROOT_INITIAL_ROUTE } from '../src/lib/navigation';
 import { DataProvider } from '../src/lib/query';
 import { ThemeProvider, useTheme } from '../src/theme';
@@ -32,12 +33,15 @@ function RootStack() {
   );
 }
 
-/** Raíz de la app: tema, idioma, datos de la API y sesión. Sentry y PostHog llegan después. */
+/** Raíz de la app: tema, idioma, datos de la API, sesión y recorridos. Sentry y PostHog, después. */
 export default function RootLayout() {
   return (
     <ThemeProvider>
       <DataProvider>
-        <RootStack />
+        {/* Recorridos guiados (coach marks) sobre las pantallas reales. */}
+        <TourProvider>
+          <RootStack />
+        </TourProvider>
       </DataProvider>
     </ThemeProvider>
   );

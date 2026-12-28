@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useTheme } from '../../../theme';
 import {
+  CoachMarkBubble,
   Avatar,
   Bubble,
   Button,
@@ -208,6 +209,21 @@ export function CatalogScreen() {
       <Section title={t('tabsTitle')}>
         <View className="-mx-4">
           <TabBar items={tabs} aside={helpTab} activeKey={tab} onSelect={setTab} />
+        </View>
+      </Section>
+
+      {/* La burbuja de los recorridos; en la app va sobre un velo y señala un elemento real. */}
+      <Section title={t('coachMarkTitle')}>
+        <View className="rounded-card-large bg-scrim p-4">
+          <CoachMarkBubble
+            tourName={t('sample.coachMarkTour')}
+            title={t('sample.coachMarkTitle')}
+            body={t('sample.coachMarkBody')}
+            current={2}
+            total={4}
+            nextLabel={t('sample.coachMarkNext')}
+            step={{ onNext: () => undefined, onBack: () => undefined, onSkip: () => undefined }}
+          />
         </View>
       </Section>
 

@@ -1,0 +1,115 @@
+{
+  "next": "Siguiente",
+  "start": "Empezar",
+  "gotIt": "Entendido",
+  "loading": "Preparando el recorrido…",
+  "notFound": {
+    "title": "No encontramos este recorrido",
+    "body": "Puede que el enlace esté mal. Vuelve a Ayuda y elige otro.",
+    "back": "Volver"
+  },
+  "tours": {
+    "asi-funciona": {
+      "name": "Así funciona Billete",
+      "steps": {
+        "chooseJob": {
+          "title": "Elige un trabajo",
+          "body": "Mira los trabajos y toca «Quiero este» en el que te guste."
+        },
+        "calculate": {
+          "title": "Mira cuánto ganarías",
+          "body": "Toca un número de vistas y te decimos cuánto ganas con ese trabajo."
+        },
+        "upload": {
+          "title": "Sube tu video",
+          "body": "Publica en TikTok o Instagram y toca aquí para pegar el link. La primera vez te pedimos conectar tu TikTok."
+        },
+        "withdraw": {
+          "title": "Cobra tu dinero",
+          "body": "Cuando tengas {{min}} o más, toca aquí. La primera vez te pedimos tus datos y tu PayPal o Binance.",
+          "bodyFallback": "Cuando llegues al mínimo, toca aquí. La primera vez te pedimos tus datos y tu PayPal o Binance."
+        }
+      }
+    },
+    "copiar-link": {
+      "name": "¿Cómo copio el link de TikTok?",
+      "steps": {
+        "copy": {
+          "title": "Primero, copia el link en TikTok",
+          "body": "En TikTok abre tu video, toca «Compartir» y luego «Copiar enlace». Después vuelve aquí y toca este botón."
+        },
+        "paste": {
+          "title": "Toca «Pegar»",
+          "body": "El link que copiaste aparece solo. No tienes que escribir nada."
+        },
+        "send": {
+          "title": "Envíalo",
+          "body": "Marca las {{count}} reglas si tu video las cumple y toca aquí. Una persona lo revisa en menos de 1 hora.",
+          "bodyFallback": "Marca las reglas si tu video las cumple y toca aquí. Una persona lo revisa en menos de 1 hora."
+        }
+      }
+    },
+    "cuando-me-pagan": {
+      "name": "¿Cuándo me pagan?",
+      "steps": {
+        "counting": {
+          "title": "Contamos tus vistas 7 días",
+          "body": "Mientras dice «Contando vistas», tu video sigue sumando dinero."
+        },
+        "paid": {
+          "title": "Luego te pagamos",
+          "body": "Cuando termina, lo revisamos y el video pasa a «Te pagamos»."
+        },
+        "onTheWay": {
+          "title": "Dinero en camino",
+          "body": "Es lo que todavía está contando vistas. Pronto podrás retirarlo."
+        },
+        "withdraw": {
+          "title": "Retíralo cuando quieras",
+          "body": "Desde {{min}} lo mandas a tu PayPal o Binance. Si tienes menos, te decimos cuánto te falta.",
+          "bodyFallback": "Al llegar al mínimo lo mandas a tu PayPal o Binance. Si tienes menos, te decimos cuánto te falta."
+        }
+      }
+    },
+    "video-no-aceptado": {
+      "name": "¿Por qué no se aceptó mi video?",
+      "steps": {
+        "where": {
+          "title": "Aquí ves si no se aceptó",
+          "body": "Si un video no cumple las reglas, aparece en rojo en «Tus videos»."
+        },
+        "why": {
+          "title": "Y aquí, el motivo",
+          "body": "Lo más común: música con derechos de autor, falta el hashtag del trabajo o el video no es vertical."
+        },
+        "again": {
+          "title": "Sube otro video",
+          "body": "Puedes volver a intentarlo cuando quieras. Antes de enviarlo, confirma que cumple las reglas."
+        }
+      }
+    },
+    "como-se-hace": {
+      "name": "Cómo se hace este trabajo",
+      "steps": {
+        "what": {
+          "title": "Qué tienes que hacer",
+          "body": "Aquí te contamos qué video pide este trabajo y con qué material se hace."
+        },
+        "pay": {
+          "title": "Cuánto ganas",
+          "body": "Te pagan {{rate}}. Mira aquí cuánto ganarías con tu video.",
+          "bodyFallback": "Mira aquí cuánto te pagan y cuánto ganarías con tu video."
+        },
+        "rules": {
+          "title": "Cumple las {{count}} reglas",
+          "titleFallback": "Cumple las reglas",
+          "body": "Tu video tiene que cumplirlas todas. Antes de enviarlo, las confirmas una por una."
+        },
+        "start": {
+          "title": "Empieza",
+          "body": "Toca aquí cuando lo tengas claro. Después subes tu video desde «Mi trabajo»."
+        }
+      }
+    }
+  }
+}

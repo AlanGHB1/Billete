@@ -9,6 +9,7 @@ import notifications from '../../locales/es/notifications.json';
 import onboarding from '../../locales/es/onboarding.json';
 import perfil from '../../locales/es/perfil.json';
 import publicar from '../../locales/es/publicar.json';
+import recorridos from '../../locales/es/recorridos.json';
 import trabajos from '../../locales/es/trabajos.json';
 
 /**
@@ -28,6 +29,7 @@ export const resources = {
     perfil,
     ayuda,
     publicar,
+    recorridos,
   },
 } as const;
 

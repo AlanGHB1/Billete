@@ -3,7 +3,9 @@ import { useCanGoBack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { TOUR_TARGETS } from '../../../lib/tours';
 import {
+  CoachMarkTarget,
   Bubble,
   Button,
   Header,
@@ -56,10 +58,12 @@ function WalletChips({ balance }: { balance: Balance }) {
         />
       ) : null}
       {balance.pendingCents > 0 ? (
-        <StatusPill
-          tone="pending"
-          label={t('wallet.onTheWay', { amount: formatMoney(balance.pendingCents) })}
-        />
+        <CoachMarkTarget id={TOUR_TARGETS.moneyPending}>
+          <StatusPill
+            tone="pending"
+            label={t('wallet.onTheWay', { amount: formatMoney(balance.pendingCents) })}
+          />
+        </CoachMarkTarget>
       ) : null}
     </>
   );
@@ -253,11 +257,18 @@ export function MoneyScreen() {
 
       {hideWithdraw ? null : (
         <View className="gap-2">
-          <Button
-            label={t('withdraw.button')}
-            disabled={!data.canWithdraw}
-            onPress={() => router.push(WITHDRAW_HREFS.start)}
-          />
+          <CoachMarkTarget
+            id={TOUR_TARGETS.moneyWithdraw}
+            params={
+              data.minPayoutCents !== null ? { min: formatMoney(data.minPayoutCents) } : undefined
+            }
+          >
+            <Button
+              label={t('withdraw.button')}
+              disabled={!data.canWithdraw}
+              onPress={() => router.push(WITHDRAW_HREFS.start)}
+            />
+          </CoachMarkTarget>
           <WithdrawHint balance={data} />
           {showMissing ? (
             <Button

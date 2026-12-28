@@ -36,5 +36,11 @@
     "errorBody": "No es tu culpa. Espera un momento e inténtalo otra vez.",
     "errorSafe": "Tu dinero y tus videos están a salvo.",
     "writeUs": "Si sigue pasando, escríbenos"
+  },
+  "coachMark": {
+    "step": "Recorrido · {{current}} de {{total}}",
+    "skip": "Saltar",
+    "skipA11y": "Saltar el recorrido",
+    "back": "Paso anterior"
   }
 }

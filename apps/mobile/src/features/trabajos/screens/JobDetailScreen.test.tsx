@@ -26,7 +26,12 @@ describe('S3 · Detalle del trabajo', () => {
     await renderApp(`/trabajo/${IDS.warzone}`);
 
     expect(await screen.findByRole('header', { name: 'Streamer de Warzone' })).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: '1. Cuánto te pagan' })).toBeOnTheScreen();
+    // «1. Cómo se hace»: el recorrido de este trabajo (T1–T4).
+    expect(screen.getByRole('header', { name: '1. Cómo se hace' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: /^Haz el recorrido de este trabajo\. 4 pasos/ }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: '2. Cuánto te pagan' })).toBeOnTheScreen();
     expect(screen.getByText('$2 por cada 1.000 vistas')).toBeOnTheScreen();
     // Empieza en 10.000 vistas, como el mapa.
     expect(screen.getByRole('radio', { name: '10.000 vistas' })).toBeSelected();
@@ -35,7 +40,7 @@ describe('S3 · Detalle del trabajo', () => {
     expect(screen.getByText('$100.00')).toBeOnTheScreen();
     expect(screen.getByText('Contamos las vistas de cada video durante 7 días.')).toBeOnTheScreen();
 
-    expect(screen.getByRole('header', { name: '2. Las reglas' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: '3. Las reglas' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Sí: Video vertical, de 15 a 45 segundos.')).toBeOnTheScreen();
     expect(screen.getByLabelText('No: No uses música con derechos de autor.')).toBeOnTheScreen();
   });
@@ -103,7 +108,7 @@ describe('S3 · Detalle del trabajo', () => {
     expect(
       await screen.findByRole('header', { name: 'Esta campaña es privada' }),
     ).toBeOnTheScreen();
-    expect(screen.queryByRole('header', { name: '2. Las reglas' })).toBeNull();
+    expect(screen.queryByRole('header', { name: '3. Las reglas' })).toBeNull();
     await press('button', 'Pedir acceso');
     await waitFor(() => expect(app.getPathname()).toBe(`/trabajo/${IDS.moda}/pedir-acceso`));
   });

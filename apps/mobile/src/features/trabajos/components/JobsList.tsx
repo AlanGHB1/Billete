@@ -1,11 +1,27 @@
-import { CAMPAIGN_CATEGORIES, type CampaignCategory, type JobSummary } from '@billete/shared';
-import { useState, type ReactNode } from 'react';
+import {
+  CAMPAIGN_CATEGORIES,
+  type CampaignCategory,
+  type JobListItem,
+  type JobSummary,
+} from '@billete/shared';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DevNavigator, SHOW_DEV_NAVIGATOR } from '../../../dev/DevNavigator';
 import { useRouter } from 'expo-router';
-import { Button, Chip, Grid, LoadFailureScreen, Skeleton, SkeletonGroup, Text } from '../../../ui';
+import { TOUR_TARGETS } from '../../../lib/tours';
+import {
+  Button,
+  Chip,
+  CoachMarkLayer,
+  CoachMarkScope,
+  Grid,
+  LoadFailureScreen,
+  Skeleton,
+  SkeletonGroup,
+  Text,
+} from '../../../ui';
 import { useJobList } from '../queries';
 import { JobCard, LockedJobCard, type JobCardAction } from './JobCard';
 import { EmptyState, ErrorRetry } from './StateViews';
@@ -43,6 +59,13 @@ export function JobsList({ header, actionFor, onLockedPress }: JobsListProps) {
   const [category, setCategory] = useState<CampaignCategory | undefined>(undefined);
   const list = useJobList(category);
   const items = list.data?.pages.flatMap((page) => page.items) ?? [];
+  // Recorrido «Así funciona» (A1): señala el botón de la primera tarjeta que se puede abrir.
+  const firstOpenId = items.find((item) => !item.locked)?.id;
+  const listRef = useRef<FlatList<JobListItem>>(null);
+  const offset = useRef(0);
+  const scrollBy = useCallback((dy: number) => {
+    listRef.current?.scrollToOffset({ offset: Math.max(0, offset.current + dy), animated: true });
+  }, []);
 
   const loadMore = () => {
     if (list.hasNextPage && !list.isFetchingNextPage && !list.isFetchNextPageError) {
@@ -123,34 +146,46 @@ export function JobsList({ header, actionFor, onLockedPress }: JobsListProps) {
   ) : undefined;
 
   return (
-    <View className="flex-1 bg-bg" style={{ paddingTop: insets.top }}>
-      <FlatList
-        testID="jobs-list"
-        data={items}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) =>
-          item.locked ? (
-            <LockedJobCard onPress={() => onLockedPress(item.id)} />
-          ) : (
-            <JobCard job={item} action={actionFor(item)} />
-          )
-        }
-        ListHeaderComponent={
-          <View className="gap-4">
-            {header}
-            {filters}
-          </View>
-        }
-        ListEmptyComponent={empty}
-        ListFooterComponent={footer}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
-        contentContainerClassName="gap-4 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      />
-      {/* SOLO DESARROLLO: esta lista no usa `Screen`, así que la flecha va aquí. */}
-      {SHOW_DEV_NAVIGATOR ? <DevNavigator /> : null}
-    </View>
+    <CoachMarkScope>
+      <View className="flex-1 bg-bg" style={{ paddingTop: insets.top }}>
+        <FlatList
+          ref={listRef}
+          testID="jobs-list"
+          scrollEventThrottle={32}
+          onScroll={(e) => {
+            offset.current = e.nativeEvent.contentOffset.y;
+          }}
+          data={items}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) =>
+            item.locked ? (
+              <LockedJobCard onPress={() => onLockedPress(item.id)} />
+            ) : (
+              <JobCard
+                job={item}
+                action={actionFor(item)}
+                coachMarkId={item.id === firstOpenId ? TOUR_TARGETS.jobsFirstAction : undefined}
+              />
+            )
+          }
+          ListHeaderComponent={
+            <View className="gap-4">
+              {header}
+              {filters}
+            </View>
+          }
+          ListEmptyComponent={empty}
+          ListFooterComponent={footer}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
+          contentContainerClassName="gap-4 px-4 pt-4"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        />
+        {/* SOLO DESARROLLO: esta lista no usa `Screen`, así que la flecha va aquí. */}
+        <CoachMarkLayer scrollBy={scrollBy} />
+        {SHOW_DEV_NAVIGATOR ? <DevNavigator /> : null}
+      </View>
+    </CoachMarkScope>
   );
 }
 

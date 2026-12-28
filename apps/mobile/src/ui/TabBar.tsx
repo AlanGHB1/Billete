@@ -1,6 +1,8 @@
 import type { Palette } from '@billete/ui-tokens';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useTheme } from '../theme';
+import { useCoachMarkActive } from './CoachMark';
 import { cx } from './cx';
 import { Text } from './Text';
 
@@ -67,6 +69,9 @@ function TabButton({
  * No sabe nada de rutas: la app la conecta con las pestañas de Expo Router (`TabsLayout`).
  */
 export function TabBar({ items, aside, activeKey, onSelect, bottomInset = 0 }: TabBarProps) {
+  const { palette } = useTheme();
+  // Con un recorrido en marcha, la barra queda bajo el mismo velo y no se puede tocar.
+  const coachMark = useCoachMarkActive();
   return (
     <View
       accessibilityRole="tablist"
@@ -93,6 +98,14 @@ export function TabBar({ items, aside, activeKey, onSelect, bottomInset = 0 }: T
             className="min-w-[60px]"
           />
         </View>
+      ) : null}
+      {coachMark ? (
+        <View
+          testID="tab-bar-scrim"
+          style={[StyleSheet.absoluteFill, { backgroundColor: palette.scrim }]}
+          onStartShouldSetResponder={() => true}
+          importantForAccessibility="no-hide-descendants"
+        />
       ) : null}
     </View>
   );
