@@ -1,15 +1,15 @@
 import { formatMoney, type Balance } from '@billete/shared';
-import { useCanGoBack, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { useScreenNow } from '../../../hooks/useScreenNow';
 import { TOUR_TARGETS } from '../../../lib/tours';
 import {
   CoachMarkTarget,
   Bubble,
   Button,
-  Header,
   LoadFailureScreen,
+  ProfileButton,
   Screen,
   Section,
   StatusPill,
@@ -199,17 +199,16 @@ export function MoneyScreen() {
   const { t } = useTranslation('dinero');
   const { t: tc } = useTranslation('common');
   const router = useRouter();
-  const canGoBack = useCanGoBack();
-  // Referencia para «hoy» y «ayer»: la hora en que se abrió la pantalla.
-  const [now] = useState(() => new Date());
   const balance = useBalance();
+  // Referencia para «hoy» y «ayer»: al volver a la pantalla o al llegar datos nuevos.
+  const now = useScreenNow(balance.dataUpdatedAt);
 
   const title = (
-    <View className="gap-2">
-      {canGoBack ? <Header onBack={() => router.back()} /> : null}
-      <Text variant="largeTitle" accessibilityRole="header">
+    <View className="flex-row items-center gap-3">
+      <Text variant="largeTitle" accessibilityRole="header" className="min-w-0 flex-1">
         {t('title')}
       </Text>
+      <ProfileButton />
     </View>
   );
 

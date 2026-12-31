@@ -45,7 +45,7 @@ const ROUTES = {
   'subir/[campaignId]': SubmitVideoScreen,
   'subir/permiso-notificaciones': NotificationsAskScreen,
   'subir/enviado': VideoSentScreen,
-  'perfil/redes/conectar': ConnectSocialScreen,
+  'redes/conectar': ConnectSocialScreen,
   'video/[id]': RejectedVideoScreen,
   'video/[id]/apelar': AppealScreen,
   'video/[id]/revision': AppealSentScreen,
@@ -142,7 +142,7 @@ describe('Conecta tus redes (S4b y S4c)', () => {
     const app = await renderApp(`/trabajo/${WARZONE}/mi-trabajo`);
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Subir mi video' }));
-    await waitFor(() => expect(app.getPathname()).toBe('/perfil/redes/conectar'));
+    await waitFor(() => expect(app.getPathname()).toBe('/redes/conectar'));
     expect(
       await screen.findByRole('header', { name: 'Conecta tu TikTok o Instagram' }),
     ).toBeOnTheScreen();

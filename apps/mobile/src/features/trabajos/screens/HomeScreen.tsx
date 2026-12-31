@@ -18,10 +18,10 @@ import {
   StatusPill,
   Text,
   WalletCard,
+  ProfileButton,
 } from '../../../ui';
 import { MyJobRow } from '../components/MyJobRow';
 import { NextStepCard } from '../components/NextStepCard';
-import { ProfileButton } from '../components/ProfileButton';
 import { EmptyState, ErrorRetry } from '../components/StateViews';
 // El saldo es de Mi dinero: una sola caché, así Inicio se pone al día después de retirar.
 import { useBalance } from '../../dinero';
@@ -110,7 +110,7 @@ function NextStepSection() {
       ) : (
         <NextStepCard
           nextStep={nextStep.data}
-          onChoose={() => router.push('/trabajos')}
+          onChoose={() => router.navigate('/trabajos')}
           onPublish={(id) => router.push(`/trabajo/${id}/mi-trabajo`)}
         />
       )}
@@ -122,7 +122,7 @@ function MyJobsSection() {
   const { t } = useTranslation('trabajos');
   const router = useRouter();
   const myJobs = useMyJobs();
-  const goToJobs = () => router.push('/trabajos');
+  const goToJobs = () => router.navigate('/trabajos');
 
   let body;
   if (myJobs.isPending) {

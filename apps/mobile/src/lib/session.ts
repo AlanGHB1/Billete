@@ -4,7 +4,7 @@ import { clearSessionToken, readSessionToken, saveSessionToken } from './session
 /** Token que usa el modo demo: no vale en ninguna API real. */
 export const DEMO_TOKEN = 'demo';
 
-type SessionStatus = 'loading' | 'signedIn' | 'signedOut';
+export type SessionStatus = 'loading' | 'signedIn' | 'signedOut';
 
 interface SessionState {
   status: SessionStatus;

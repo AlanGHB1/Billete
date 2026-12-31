@@ -1,5 +1,6 @@
 import { listDialCodes, type Country as ApiCountry, type PayoutMethod } from '@billete/shared';
 import { create } from 'zustand';
+import { useSession } from '../../lib/session';
 import countryNames from '../../../locales/es/countries.json';
 
 export interface Country {
@@ -113,3 +114,11 @@ export const useCountryChoice = create<CountryChoiceState>((set) => ({
   confirm: (code) => set({ confirmed: code }),
   reset: () => set({ confirmed: null }),
 }));
+
+// Al cerrar sesión se olvida el país elegido: quien cree otra cuenta en este teléfono lo elige
+// de nuevo. (Al entrar no se borra: R3 lo usa para decir desde cuánto se retira allí.)
+useSession.subscribe((state, previous) => {
+  if (previous.status === 'signedIn' && state.status === 'signedOut') {
+    useCountryChoice.getState().reset();
+  }
+});

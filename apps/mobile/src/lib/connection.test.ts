@@ -133,7 +133,7 @@ describe('respuestas raras de la red (API real)', () => {
   }
 
   const respond = (body: string, status: number, headers: Record<string, string> = {}) =>
-    jest.fn(async () => new Response(body, { status, headers }));
+    jest.fn(() => Promise.resolve(new Response(body, { status, headers })));
 
   it('una página de error del proxy (HTML) es «servicio no disponible», no un fallo raro', async () => {
     const { apiRequest } = liveClient();

@@ -13,6 +13,8 @@ const config: ExpoConfig = {
   scheme: 'billete',
   // Sigue el modo claro u oscuro del teléfono.
   userInterfaceStyle: 'automatic',
+  // Solo en vertical, como el diseño: los videos que se hacen también son verticales.
+  orientation: 'portrait',
   plugins: ['expo-router', 'expo-status-bar', 'expo-secure-store'],
 };
 

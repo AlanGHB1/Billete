@@ -322,7 +322,7 @@ Los códigos son los del mapa «Billete Simple».
 | S3 | Detalle del trabajo (+ trabajo lleno) | `trabajo/[id]` |
 | S4 | Mi trabajo (ganado, subir, **cómo hacer tu video: video + 4 pasos**, **chat con el admin**, tus videos) | `trabajo/[id]/mi-trabajo` |
 | S4f / S4g | Video explicativo / Chat con el admin | `trabajo/[id]/video` · `trabajo/[id]/chat` |
-| S4b / S4c | Conecta tus redes (primera vez) | `perfil/redes/conectar` |
+| S4b / S4c | Conecta tus redes (primera vez) | `redes/conectar` (hoja; Mis redes S6c sigue en `perfil/redes`) |
 | S4a | Subir mi video (link + **checklist que confirma la persona**) | `subir/[campaignId]` |
 | S4d / S4e | ¿Activamos las notificaciones? (1.er video) / Video enviado | `subir/permiso-notificaciones` · `subir/enviado` |
 | S4·✕ / ? / ✓ | Video no aceptado · Pedir otra revisión · Revisión pedida | `video/[id]` · `video/[id]/apelar` |

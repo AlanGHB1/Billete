@@ -198,7 +198,7 @@ function TourCard({ jobId }: { jobId: string }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${body}`}
-      onPress={() => router.push(tourHref('como-se-hace', { trabajo: jobId }))}
+      onPress={() => router.push(tourHref('como-se-hace', { trabajo: jobId, aqui: true }))}
       className="min-h-20 flex-row items-center gap-4 rounded-card-large bg-card-base p-4 active:opacity-80"
     >
       <View className="h-14 w-14 items-center justify-center rounded-field bg-action">

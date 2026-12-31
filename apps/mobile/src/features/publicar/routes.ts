@@ -12,7 +12,7 @@ export const publicarRoutes = {
   submit: (campaignId: string) => `/subir/${campaignId}`,
   notificationsAsk: '/subir/permiso-notificaciones',
   sent: '/subir/enviado',
-  connect: '/perfil/redes/conectar',
+  connect: '/redes/conectar',
   video: (submissionId: string) => `/video/${submissionId}`,
   appeal: (submissionId: string) => `/video/${submissionId}/apelar`,
   appealSent: (submissionId: string) => `/video/${submissionId}/revision`,
@@ -28,7 +28,7 @@ export const PUBLICAR_SHEETS = [
   'subir/[campaignId]',
   'subir/permiso-notificaciones',
   'subir/enviado',
-  'perfil/redes/conectar',
+  'redes/conectar',
   'video/[id]/apelar',
   'trabajo/[id]/video',
 ] as const;

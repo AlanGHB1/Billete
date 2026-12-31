@@ -22,6 +22,7 @@ export { Divider, FormCard } from './FormCard';
 export { ErrorScreen, OfflineScreen, type FullScreenStateProps } from './FullScreenState';
 export { Header, type HeaderProps } from './Header';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { ProfileButton } from './ProfileButton';
 export {
   ArrowLeft,
   ArrowRight,
