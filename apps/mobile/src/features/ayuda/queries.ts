@@ -29,6 +29,8 @@ export const useSupportMessages = (conversationId: string) =>
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     enabled: Boolean(conversationId),
+    // Con la conversación abierta, la respuesta del equipo aparece sola.
+    refetchInterval: 15_000,
   });
 
 /** S7a «Enviar»: la conversación nueva aparece en «Tus mensajes». */

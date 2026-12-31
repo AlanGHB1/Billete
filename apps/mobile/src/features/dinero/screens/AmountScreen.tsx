@@ -239,7 +239,8 @@ export function AmountScreen() {
         <Button
           variant="soft"
           label={t('amount.completeKyc')}
-          onPress={() => router.push(WITHDRAW_HREFS.kyc)}
+          // replace: al guardar, «Tus datos» vuelve a este paso sin dejar otra copia debajo.
+          onPress={() => router.replace(WITHDRAW_HREFS.kyc)}
         />
       ) : null}
 

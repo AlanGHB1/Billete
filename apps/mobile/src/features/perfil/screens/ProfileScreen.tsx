@@ -125,7 +125,7 @@ export function ProfileScreen() {
   const earned = me.data?.totalEarnedCents;
 
   return (
-    <Screen className="gap-6">
+    <Screen refreshable className="gap-6">
       <Header onBack={goBack} />
 
       <View className="items-center gap-3">

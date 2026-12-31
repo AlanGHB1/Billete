@@ -1,4 +1,4 @@
-import { useCanGoBack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import type { ConversationSummary } from '@billete/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,15 +7,14 @@ import { tourHref } from '../../../lib/tours';
 import { useSessionStatus } from '../../auth';
 import { useMe } from '../../perfil';
 import {
-  Avatar,
   Bubble,
   Button,
   ChatBubble,
   ChevronDown,
   ChevronRight,
   cx,
-  Header,
   ListRow,
+  ProfileButton,
   Screen,
   Smartphone,
   StatusPill,
@@ -31,22 +30,17 @@ import { useSupportConversations } from '../queries';
  * guiado sobre la app; los recorridos llegan en la fase 9, así que por ahora cada pregunta se
  * despliega con la respuesta escrita y un botón al recorrido (provisional).
  *
- * Arriba a la derecha, el avatar abre Perfil (con sesión). En la barra de pestañas (otro agente)
- * esta pantalla será la pestaña «Ayuda»; mientras tanto vive en `/ayuda` con «Atrás».
+ * Es la pestaña «Ayuda»: sin «Atrás». Arriba a la derecha, el botón de Perfil, como en el mapa.
  */
 export function HelpScreen() {
   const { t } = useTranslation('ayuda');
-  const { t: tc } = useTranslation('common');
   const router = useRouter();
-  const canGoBack = useCanGoBack();
   const status = useSessionStatus();
   const me = useMe();
   const [open, setOpen] = useState<FaqKey | null>(null);
 
   return (
-    <Screen className="gap-6">
-      {canGoBack ? <Header onBack={() => router.back()} /> : null}
-
+    <Screen refreshable className="gap-6">
       <View className="flex-row items-start gap-3">
         <View className="min-w-0 flex-1 gap-2">
           <Text variant="largeTitle" accessibilityRole="header">
@@ -56,17 +50,7 @@ export function HelpScreen() {
             {t('help.subtitle')}
           </Text>
         </View>
-        {status === 'signedIn' ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tc('profileA11y')}
-            hitSlop={4}
-            onPress={() => router.push('/perfil')}
-            className="active:opacity-70"
-          >
-            <Avatar name={me.data?.name} />
-          </Pressable>
-        ) : null}
+        {status === 'signedIn' ? <ProfileButton /> : null}
       </View>
 
       <View className="gap-4">

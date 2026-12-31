@@ -42,10 +42,7 @@ export function DeleteAccountScreen() {
         acknowledgedPendingCents: data.pendingCents,
       },
       {
-        onSuccess: () => {
-          if (router.canDismiss()) router.dismissAll();
-          router.replace('/');
-        },
+        // Sin sesión, app/_layout deja solo la Bienvenida (Stack.Protected).
         onError: (error) => {
           if (isApiError(error, 'ACCOUNT_BALANCE_CHANGED')) void check.refetch();
         },

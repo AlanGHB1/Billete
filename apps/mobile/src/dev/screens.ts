@@ -46,7 +46,7 @@ export const DEV_SCREENS: DevScreen[] = [
   { id: 'S4', name: 'Mi trabajo', href: `/trabajo/${WARZONE}/mi-trabajo`, session: 'in' },
   { id: 'S4f', name: 'Cómo hacer tu video', href: `/trabajo/${WARZONE}/video`, session: 'in' },
   { id: 'S4g', name: 'Chat con el admin', href: `/trabajo/${WARZONE}/chat`, session: 'in' },
-  { id: 'S4b', name: 'Conecta tus redes', href: '/perfil/redes/conectar', session: 'in' },
+  { id: 'S4b', name: 'Conecta tus redes', href: '/redes/conectar', session: 'in' },
   { id: 'S4a', name: 'Subir mi video', href: `/subir/${WARZONE}`, session: 'in' },
   {
     id: 'S4d',

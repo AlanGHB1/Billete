@@ -191,7 +191,7 @@ export function NotificationsScreen() {
   }
 
   return (
-    <Screen>
+    <Screen refreshable>
       <View className="gap-4">
         <Header onBack={goBack} />
         <View className="gap-2">

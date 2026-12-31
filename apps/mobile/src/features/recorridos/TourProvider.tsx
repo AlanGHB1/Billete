@@ -37,9 +37,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
       useTourStore.getState().end();
       const end = TOURS[tour.id].end;
       if (end === 'stay') return;
-      // Se cierran las pantallas que abrió el recorrido y se va a la pestaña (Inicio o Ayuda).
+      // Se cierran las pantallas que abrió el recorrido y la pestaña (Inicio o Ayuda) queda sola:
+      // ni R3 «Así funciona» ni la entrada se quedan escondidas debajo.
       if (router.canDismiss()) router.dismissAll();
-      router.navigate(END_HREF[end]);
+      router.replace(END_HREF[end]);
     };
     const move = (to: number) => {
       const target = steps[to];

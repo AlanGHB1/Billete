@@ -9,7 +9,7 @@ import { useMe } from '../queries';
 /**
  * S6f · ¿Cerrar sesión? Hoja desde Perfil. La acción principal es **quedarse** («Seguir con mi
  * sesión»), como en el mapa; «Cerrar sesión» anula la sesión en el servidor, la olvida en el
- * teléfono y vuelve a la Bienvenida (R1).
+ * teléfono y vuelve a la Bienvenida (R1) sin dejar pantallas de la cuenta debajo.
  */
 export function SignOutScreen() {
   const { t } = useTranslation('perfil');
@@ -19,13 +19,9 @@ export function SignOutScreen() {
   const close = () => (router.canGoBack() ? router.back() : router.replace('/perfil'));
   const phone = me.data?.phone?.e164;
 
-  const confirm = () =>
-    signOut.mutate(undefined, {
-      onSettled: () => {
-        if (router.canDismiss()) router.dismissAll();
-        router.replace('/');
-      },
-    });
+  // Al olvidar la sesión, app/_layout quita todas las pantallas de la cuenta y deja la
+  // Bienvenida (Stack.Protected): no hace falta navegar desde aquí.
+  const confirm = () => signOut.mutate();
 
   return (
     <Screen sheet className="gap-6">

@@ -50,11 +50,17 @@ function pickDetail(items: readonly JobListItem[] | undefined) {
  * No se queda en el historial: se reemplaza por esa pantalla. Parámetros:
  * - `trabajo`: el trabajo de «Cómo se hace este trabajo» (desde S3 o S4).
  * - `paso`: empezar en otro paso (lo usan las capturas de la vista previa).
+ * - `aqui`: quien lo abre ya es la pantalla del primer paso (S3); se vuelve a ella.
  */
 export function TourScreen() {
   const { t } = useTranslation('recorridos');
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; trabajo?: string; paso?: string }>();
+  const params = useLocalSearchParams<{
+    id?: string;
+    trabajo?: string;
+    paso?: string;
+    aqui?: string;
+  }>();
   const tourId: TourId | null = isTourId(params.id) ? params.id : null;
   const signedIn = useSession((s) => s.status === 'signedIn');
 
@@ -84,8 +90,10 @@ export function TourScreen() {
       : 0;
     useTourStore.getState().start({ id: tourId, steps, index });
     const href = steps[index]?.href;
-    if (href) router.replace(href);
-  }, [tourId, ready, params.trabajo, params.paso, list.data, mine.data, router]);
+    // Abierto desde la pantalla del primer paso: se vuelve a ella (sin otra copia encima).
+    if (href && params.aqui === '1' && router.canGoBack()) router.back();
+    else if (href) router.replace(href);
+  }, [tourId, ready, params.trabajo, params.paso, params.aqui, list.data, mine.data, router]);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/ayuda'));
 

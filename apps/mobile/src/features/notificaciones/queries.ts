@@ -38,6 +38,8 @@ export function useUnreadCount() {
     queryKey: notificacionesKeys.unreadCount(),
     queryFn: fetchUnreadCount,
     enabled: status === 'signedIn',
+    // Sin notificaciones push todavía, el punto de la campana es el único aviso: se mira cada minuto.
+    refetchInterval: 60_000,
   });
 }
 

@@ -1,11 +1,12 @@
 import '../../../lib/i18n';
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import * as SecureStore from 'expo-secure-store';
+import { router } from 'expo-router';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 import { setDemoResponse } from '../../../lib/demo';
 import { DEMO_TOKEN, useSession } from '../../../lib/session';
-import { TestProviders } from '../../../test-utils';
+import { guardedRootLayout, TestProviders } from '../../../test-utils';
 import { WipScreen } from '../../onboarding';
 import { DeleteAccountScreen } from './DeleteAccountScreen';
 import { MyDataScreen } from './MyDataScreen';
@@ -18,6 +19,10 @@ import { ThemeScreen } from './ThemeScreen';
 
 // Las mismas direcciones que en app/ (sin las hojas, que en los tests son pantallas normales).
 const ROUTES = {
+  _layout: {
+    default: guardedRootLayout(['perfil/index', 'perfil/cerrar-sesion', 'perfil/borrar-cuenta']),
+    unstable_settings: { anchor: '(onboarding)' },
+  },
   '(onboarding)/index': () => <WipScreen screenName="Bienvenida" />,
   'perfil/index': ProfileScreen,
   'perfil/mis-datos': MyDataScreen,
@@ -134,6 +139,8 @@ describe('¿Cerrar sesión? (S6f)', () => {
     await screen.findByText('Bienvenida');
     expect(app.getPathname()).toBe('/');
     expect(useSession.getState().status).toBe('signedOut');
+    // Nada de la cuenta queda debajo: «atrás» no vuelve a Perfil.
+    await waitFor(() => expect(router.canGoBack()).toBe(false));
   });
 });
 

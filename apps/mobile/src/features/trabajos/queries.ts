@@ -3,7 +3,6 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useRef } from 'react';
 import { newIdempotencyKey } from '../../lib/api';
 import {
-  fetchBalance,
   fetchJob,
   fetchJobs,
   fetchMyJobs,
@@ -21,8 +20,6 @@ export const jobsKeys = {
   detail: (id: string) => [...jobsKeys.all, 'detail', id] as const,
   mine: () => [...jobsKeys.all, 'mine'] as const,
   nextStep: () => [...jobsKeys.all, 'next-step'] as const,
-  /** Saldo de la Billetera (fase 6). Se mudará a `features/dinero`. */
-  balance: () => ['wallet', 'balance'] as const,
 };
 
 /** S0a y S2: lista por páginas (cursor), con filtro de categoría opcional. */
@@ -52,10 +49,6 @@ export function useNextStep() {
   return useQuery({ queryKey: jobsKeys.nextStep(), queryFn: fetchNextStep });
 }
 
-export function useBalance() {
-  return useQuery({ queryKey: jobsKeys.balance(), queryFn: fetchBalance });
-}
-
 /**
  * Una `Idempotency-Key` por intento de la persona: si falla y vuelve a tocar, se manda la misma
  * (no se duplica nada); después de un éxito se pide una nueva.
@@ -70,7 +63,10 @@ function useIdempotencyKey() {
   };
 }
 
-/** Lo que cambia al tomar un trabajo o pedir acceso: listas, detalle e Inicio. */
+/**
+ * Lo que cambia al tomar un trabajo o pedir acceso: listas, detalle e Inicio. Se pide de nuevo
+ * sin esperar: el botón no se queda girando por cuatro recargas con una conexión lenta.
+ */
 function useInvalidateJob() {
   const queryClient = useQueryClient();
   return (id: string) =>
@@ -88,13 +84,13 @@ export function useJoinJob(id: string) {
   const invalidate = useInvalidateJob();
   return useMutation({
     mutationFn: () => joinJob({ id, idempotencyKey: key.current() }),
-    onSuccess: async () => {
+    onSuccess: () => {
       key.reset();
-      await invalidate(id);
+      void invalidate(id);
     },
-    onError: async () => {
+    onError: () => {
       // Puede que se haya llenado mientras miraba: el detalle se vuelve a pedir.
-      await invalidate(id);
+      void invalidate(id);
     },
   });
 }
@@ -106,9 +102,9 @@ export function useRequestAccess(id: string) {
   return useMutation({
     mutationFn: ({ inviteCode }: { inviteCode?: string }) =>
       requestAccess({ id, inviteCode, idempotencyKey: key.current() }),
-    onSuccess: async () => {
+    onSuccess: () => {
       key.reset();
-      await invalidate(id);
+      void invalidate(id);
     },
   });
 }
@@ -121,11 +117,11 @@ export function useSlotAlert(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (enabled: boolean) => setSlotAlert({ id, enabled }),
-    onSuccess: async ({ slotAlert }) => {
+    onSuccess: ({ slotAlert }) => {
       queryClient.setQueryData<JobDetailResponse>(jobsKeys.detail(id), (job) =>
         job && !job.locked && job.viewer ? { ...job, viewer: { ...job.viewer, slotAlert } } : job,
       );
-      await queryClient.invalidateQueries({ queryKey: jobsKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: jobsKeys.lists() });
     },
   });
 }

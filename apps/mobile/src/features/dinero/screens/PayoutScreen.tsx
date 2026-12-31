@@ -1,5 +1,5 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useScreenNow } from '../../../hooks/useScreenNow';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Header, Screen, Text } from '../../../ui';
@@ -16,8 +16,8 @@ export function PayoutScreen() {
   const { t } = useTranslation('dinero');
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const [now] = useState(() => new Date());
   const payout = usePayout(id);
+  const now = useScreenNow(payout.dataUpdatedAt);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace(MONEY_HREF));
 
@@ -48,7 +48,7 @@ export function PayoutScreen() {
   }
 
   return (
-    <Screen className="gap-6">
+    <Screen refreshable className="gap-6">
       <View className="gap-2">
         <Header onBack={back} />
         <Text variant="largeTitle" accessibilityRole="header">

@@ -3,7 +3,6 @@ import { useSessionStatus } from '../auth';
 import {
   deleteAccount,
   getDeletionCheck,
-  getKyc,
   getMe,
   getNotificationSettings,
   getTerms,
@@ -17,7 +16,6 @@ export const perfilKeys = {
   all: ['perfil'] as const,
   me: () => [...perfilKeys.all, 'me'] as const,
   terms: () => [...perfilKeys.all, 'terms'] as const,
-  kyc: () => [...perfilKeys.all, 'kyc'] as const,
   notificationSettings: () => [...perfilKeys.all, 'notification-settings'] as const,
   deletion: () => [...perfilKeys.all, 'deletion'] as const,
 };
@@ -37,8 +35,6 @@ export function useUpdateMe() {
 }
 
 export const useTerms = () => useQuery({ queryKey: perfilKeys.terms(), queryFn: getTerms });
-
-export const useKyc = () => useQuery({ queryKey: perfilKeys.kyc(), queryFn: getKyc });
 
 export const useNotificationSettings = () =>
   useQuery({ queryKey: perfilKeys.notificationSettings(), queryFn: getNotificationSettings });

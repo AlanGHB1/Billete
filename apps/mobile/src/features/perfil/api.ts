@@ -1,4 +1,3 @@
-import { kycSchema } from '@billete/shared';
 import { apiRequest } from '../../lib/api';
 import { isDemoMode } from '../../lib/config';
 import { readDemo, resetDemo, setDemoResponse } from '../../lib/demo';
@@ -19,7 +18,6 @@ import {
 export const PERFIL_PATHS = {
   me: '/v1/me',
   terms: '/v1/me/terms',
-  kyc: '/v1/me/kyc',
   notificationSettings: '/v1/me/notification-settings',
   deletion: '/v1/me/deletion',
 } as const;
@@ -49,7 +47,6 @@ export function updateMe(input: MeUpdate) {
 export const getTerms = () => apiRequest(PERFIL_PATHS.terms, { schema: termsStatusSchema });
 
 /** «Para cobrar» de S6a (solo lectura: el documento llega enmascarado y la dirección no vuelve). */
-export const getKyc = () => apiRequest(PERFIL_PATHS.kyc, { schema: kycSchema });
 
 export const getNotificationSettings = () =>
   apiRequest(PERFIL_PATHS.notificationSettings, { schema: notificationSettingsSchema });

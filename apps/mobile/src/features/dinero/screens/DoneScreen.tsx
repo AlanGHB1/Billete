@@ -37,7 +37,7 @@ export function DoneScreen() {
         <Button
           variant="link"
           label={t('flow.backToMoney')}
-          onPress={() => router.replace(MONEY_HREF)}
+          onPress={() => router.dismissTo(MONEY_HREF)}
         />
       </Screen>
     );
@@ -75,7 +75,7 @@ export function DoneScreen() {
         </Text>
       </View>
       <View className="gap-2">
-        <Button label={t('done.home')} onPress={() => router.replace(HOME_HREF)} />
+        <Button label={t('done.home')} onPress={() => router.dismissTo(HOME_HREF)} />
         <Button
           variant="link"
           label={t('done.track')}

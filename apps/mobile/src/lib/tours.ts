@@ -125,10 +125,18 @@ export const TOURS: Record<TourId, TourDef> = {
   },
 };
 
-/** Dirección que abre un recorrido. `trabajo`: el trabajo de «Cómo se hace este trabajo». */
-export function tourHref(id: TourId, options: { trabajo?: string; paso?: number } = {}) {
+/**
+ * Dirección que abre un recorrido. `trabajo`: el trabajo de «Cómo se hace este trabajo».
+ * `aqui`: la pantalla que lo abre es la del primer paso (S3): el recorrido vuelve a ella en vez
+ * de abrir otra copia encima.
+ */
+export function tourHref(
+  id: TourId,
+  options: { trabajo?: string; paso?: number; aqui?: boolean } = {},
+) {
   const params = new URLSearchParams();
   if (options.trabajo) params.set('trabajo', options.trabajo);
+  if (options.aqui) params.set('aqui', '1');
   if (options.paso) params.set('paso', String(options.paso));
   const query = params.toString();
   return `/recorrido/${id}${query ? `?${query}` : ''}`;

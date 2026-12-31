@@ -1,9 +1,9 @@
 import type { JobSummary } from '@billete/shared';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { ProfileButton } from '../../../ui';
 import type { JobCardAction } from '../components/JobCard';
 import { JobsList, JobsListTitle } from '../components/JobsList';
-import { ProfileButton } from '../components/ProfileButton';
 
 /**
  * S2 · Trabajos (con sesión). Tarjetas grandes con filtros; las privadas dicen «Privada · por

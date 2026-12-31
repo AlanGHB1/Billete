@@ -15,6 +15,11 @@ jest.mock('@react-native-community/netinfo', () =>
   jest.requireActual('@react-native-community/netinfo/jest/netinfo-mock.js'),
 );
 
+// Caché guardada en el teléfono (AsyncStorage): en memoria, la simulada de la librería.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
 // Almacén cifrado en memoria: en los tests no hay llavero del teléfono.
 jest.mock('expo-secure-store', () => {
   const store = new Map<string, string>();

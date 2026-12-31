@@ -39,11 +39,11 @@ export function MyWorkScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace(publicarRoutes.home));
 
   return (
-    <Screen>
+    <Screen refreshable>
       <Header onBack={goBack} />
-      {work.isPending ? (
+      {work.data === undefined && !work.isError ? (
         <LoadingState />
-      ) : work.isError ? (
+      ) : work.data === undefined ? (
         <ErrorState error={work.error} onRetry={() => void work.refetch()} />
       ) : (
         <MyWorkContent work={work.data} />
@@ -194,8 +194,8 @@ function MyVideos({ campaignId }: { campaignId: string }) {
   const router = useRouter();
   const videos = useMySubmissions(campaignId);
 
-  if (videos.isPending) return <LoadingState />;
-  if (videos.isError) {
+  if (videos.data === undefined && !videos.isError) return <LoadingState />;
+  if (videos.data === undefined) {
     return (
       <ErrorState
         error={videos.error}

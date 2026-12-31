@@ -251,8 +251,9 @@ export function AccessRequestScreen() {
       <Done
         job={job.data}
         result={done}
-        onOtherJobs={() => router.replace('/trabajos')}
-        onOpenJob={() => router.replace(`/trabajo/${id}`)}
+        // dismissTo: vuelve a la pantalla de debajo si ya es esa (sin copias); si no, la abre.
+        onOtherJobs={() => router.dismissTo('/trabajos')}
+        onOpenJob={() => router.dismissTo(`/trabajo/${id}`)}
       />
     );
   } else {
