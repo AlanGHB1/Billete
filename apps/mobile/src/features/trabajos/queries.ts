@@ -3,7 +3,6 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useRef } from 'react';
 import { newIdempotencyKey } from '../../lib/api';
 import {
-  fetchBalance,
   fetchJob,
   fetchJobs,
   fetchMyJobs,
@@ -21,8 +20,6 @@ export const jobsKeys = {
   detail: (id: string) => [...jobsKeys.all, 'detail', id] as const,
   mine: () => [...jobsKeys.all, 'mine'] as const,
   nextStep: () => [...jobsKeys.all, 'next-step'] as const,
-  /** Saldo de la Billetera (fase 6). Se mudará a `features/dinero`. */
-  balance: () => ['wallet', 'balance'] as const,
 };
 
 /** S0a y S2: lista por páginas (cursor), con filtro de categoría opcional. */
@@ -50,10 +47,6 @@ export function useMyJobs(options: { enabled?: boolean } = {}) {
 
 export function useNextStep() {
   return useQuery({ queryKey: jobsKeys.nextStep(), queryFn: fetchNextStep });
-}
-
-export function useBalance() {
-  return useQuery({ queryKey: jobsKeys.balance(), queryFn: fetchBalance });
 }
 
 /**

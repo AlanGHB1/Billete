@@ -27,7 +27,7 @@ export function MySocialsScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace(PROFILE_HREF));
 
   return (
-    <Screen className="gap-6">
+    <Screen refreshable className="gap-6">
       <View className="gap-4">
         <Header onBack={goBack} />
         <View className="gap-2">
@@ -39,9 +39,9 @@ export function MySocialsScreen() {
           </Text>
         </View>
       </View>
-      {accounts.isPending ? (
+      {accounts.data === undefined && !accounts.isError ? (
         <LoadingState />
-      ) : accounts.isError ? (
+      ) : accounts.data === undefined ? (
         <ErrorState error={accounts.error} onRetry={() => void accounts.refetch()} />
       ) : (
         <SocialsContent accounts={accounts.data.items} />

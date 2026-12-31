@@ -42,5 +42,9 @@
     "skip": "Saltar",
     "skipA11y": "Saltar el recorrido",
     "back": "Paso anterior"
+  },
+  "blockedBuild": {
+    "title": "Esta versión no funciona",
+    "body": "Instala la última versión de Billete desde la tienda de tu teléfono."
   }
 }

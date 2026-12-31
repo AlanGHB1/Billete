@@ -1,6 +1,5 @@
 import {
   accessRequestResponseSchema,
-  balanceSchema,
   jobDetailResponseSchema,
   jobJoinResponseSchema,
   jobListResponseSchema,
@@ -89,12 +88,4 @@ export function fetchMyJobs() {
 /** `GET /v1/me/next-step` («Tu siguiente paso» de S1). */
 export function fetchNextStep() {
   return apiRequest('/v1/me/next-step', { schema: nextStepResponseSchema });
-}
-
-/**
- * `GET /v1/me/balance` para la tarjeta Billetera de S1. Es de «Mi dinero» (fase 6): cuando exista
- * `features/dinero`, Inicio debe usar su hook y esto se quita.
- */
-export function fetchBalance() {
-  return apiRequest('/v1/me/balance', { schema: balanceSchema });
 }

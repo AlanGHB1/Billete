@@ -159,7 +159,7 @@ export function PayoutSettingsScreen() {
   }
 
   return (
-    <Screen className="gap-8">
+    <Screen refreshable className="gap-8">
       {header}
       {accountsBlock}
 

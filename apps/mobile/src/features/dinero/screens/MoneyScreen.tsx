@@ -241,7 +241,7 @@ export function MoneyScreen() {
     data.notice === 'payout_failed' || (data.notice === 'payout_in_flight' && !data.canWithdraw);
 
   return (
-    <Screen className="gap-6">
+    <Screen refreshable className="gap-6">
       {title}
       <WalletCard
         title={t('wallet.title')}

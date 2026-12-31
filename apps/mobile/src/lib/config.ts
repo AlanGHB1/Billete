@@ -41,3 +41,29 @@ export const API_URL = resolveApiUrl({
 export function isDemoMode(): boolean {
   return API_URL === '';
 }
+
+export type AppMode = 'live' | 'demo' | 'blocked';
+
+/**
+ * El modo demo (María, datos de la foto, cualquier código vale) solo existe en desarrollo o si se
+ * pide a propósito con `EXPO_PUBLIC_DEMO=1` (vista previa web, demos internas). Una app publicada
+ * sin dirección de la API queda **bloqueada**: nunca debe hacerse pasar por la de verdad.
+ */
+export function resolveAppMode({
+  apiUrl,
+  isDev,
+  demoFlag,
+}: {
+  apiUrl: string;
+  isDev: boolean;
+  demoFlag?: string;
+}): AppMode {
+  if (apiUrl !== '') return 'live';
+  return isDev || demoFlag === '1' ? 'demo' : 'blocked';
+}
+
+export const APP_MODE = resolveAppMode({
+  apiUrl: API_URL,
+  isDev: __DEV__,
+  demoFlag: process.env.EXPO_PUBLIC_DEMO,
+});

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { ApiError, type apiRequest } from './api';
 import { api } from './apiClient';
-import { resolveApiUrl } from './config';
-import { shouldRetry } from './query';
+import { resolveApiUrl, resolveAppMode } from './config';
+import { shouldPersistQuery, shouldRetry } from './query';
 import { useSession } from './session';
 
 describe('dirección de la API', () => {
@@ -30,6 +30,22 @@ describe('dirección de la API', () => {
     );
     expect(resolveApiUrl({ envUrl: 'auto', hostUri: null, isDev: true })).toBe('');
     expect(resolveApiUrl({ envUrl: 'auto', hostUri: '192.168.1.20:8081', isDev: false })).toBe('');
+  });
+});
+
+describe('modo de la app', () => {
+  it('con dirección de la API es la app de verdad', () => {
+    expect(resolveAppMode({ apiUrl: 'https://api.billete.app', isDev: false })).toBe('live');
+  });
+
+  it('sin dirección, el demo solo vale en desarrollo o pedido con EXPO_PUBLIC_DEMO=1', () => {
+    expect(resolveAppMode({ apiUrl: '', isDev: true })).toBe('demo');
+    expect(resolveAppMode({ apiUrl: '', isDev: false, demoFlag: '1' })).toBe('demo');
+  });
+
+  it('una app publicada sin dirección queda bloqueada (nunca entra como María)', () => {
+    expect(resolveAppMode({ apiUrl: '', isDev: false })).toBe('blocked');
+    expect(resolveAppMode({ apiUrl: '', isDev: false, demoFlag: 'true' })).toBe('blocked');
   });
 });
 
@@ -92,5 +108,99 @@ describe('cliente tipado', () => {
     useSession.setState({ status: 'signedOut', token: null });
     // Sin sesión, «/v1/me» no está en la foto de invitado.
     await expect(api.v1.me.$get()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+  });
+});
+
+describe('respuestas raras de la red (API real)', () => {
+  const realFetch = global.fetch;
+  afterEach(() => {
+    global.fetch = realFetch;
+    delete process.env.EXPO_PUBLIC_API_URL;
+  });
+
+  /** Copia del cliente con la API real y su propia sesión (la dirección se lee al cargarse). */
+  function liveClient() {
+    process.env.EXPO_PUBLIC_API_URL = 'http://api.test';
+    let client!: { apiRequest: typeof apiRequest; session: typeof useSession };
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const api = require('./api') as { apiRequest: typeof apiRequest };
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const session = require('./session') as { useSession: typeof useSession };
+      client = { apiRequest: api.apiRequest, session: session.useSession };
+    });
+    return client;
+  }
+
+  const respond = (body: string, status: number, headers: Record<string, string> = {}) =>
+    jest.fn(async () => new Response(body, { status, headers }));
+
+  it('una página de error del proxy (HTML) es «servicio no disponible», no un fallo raro', async () => {
+    const { apiRequest } = liveClient();
+    global.fetch = respond('<html>502 Bad Gateway</html>', 502);
+    await expect(apiRequest('/v1/me')).rejects.toMatchObject({
+      code: 'SERVICE_UNAVAILABLE',
+      status: 502,
+    });
+  });
+
+  it('una wifi con página de acceso (HTML con 200) es un error de la API', async () => {
+    const { apiRequest } = liveClient();
+    global.fetch = respond('<html>Conéctate a la wifi</html>', 200);
+    await expect(apiRequest('/v1/me')).rejects.toBeInstanceOf(Error);
+    await expect(apiRequest('/v1/me')).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
+  });
+
+  it('un 401 que llega tarde no borra la sesión con la que se entró después', async () => {
+    const { apiRequest, session } = liveClient();
+    session.setState({ status: 'signedIn', token: 'viejo' });
+    let answer!: (r: Response) => void;
+    global.fetch = jest.fn(() => new Promise<Response>((resolve) => (answer = resolve)));
+    const pending = apiRequest('/v1/me');
+    session.setState({ status: 'signedIn', token: 'nuevo' });
+    answer(new Response('{"error":{"code":"UNAUTHORIZED","message":"x"}}', { status: 401 }));
+    await expect(pending).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    expect(session.getState().token).toBe('nuevo');
+  });
+
+  it('un token renovado que llega después de cerrar sesión no vuelve a abrirla', async () => {
+    const { apiRequest, session } = liveClient();
+    session.setState({ status: 'signedIn', token: 'viejo' });
+    let answer!: (r: Response) => void;
+    global.fetch = jest.fn(() => new Promise<Response>((resolve) => (answer = resolve)));
+    const pending = apiRequest('/v1/me');
+    session.setState({ status: 'signedOut', token: null });
+    answer(new Response('{}', { status: 200, headers: { 'set-auth-token': 'renovado' } }));
+    await pending;
+    expect(session.getState()).toMatchObject({ status: 'signedOut', token: null });
+  });
+});
+
+describe('lo que se guarda en el teléfono (sin conexión)', () => {
+  const query = (queryKey: unknown[], status: 'success' | 'error' = 'success') => ({
+    queryKey,
+    state: { status },
+  });
+
+  it('trabajos, tu dinero, tus videos y notificaciones', () => {
+    expect(shouldPersistQuery(query(['jobs', 'list', 'all']))).toBe(true);
+    expect(shouldPersistQuery(query(['dinero', 'balance']))).toBe(true);
+    expect(shouldPersistQuery(query(['dinero', 'movements']))).toBe(true);
+    expect(shouldPersistQuery(query(['publicar', 'my-work', 'x']))).toBe(true);
+    expect(shouldPersistQuery(query(['notificaciones', 'list']))).toBe(true);
+  });
+
+  it('nunca datos de cobro, de identidad, el perfil, las redes ni los chats', () => {
+    expect(shouldPersistQuery(query(['dinero', 'kyc']))).toBe(false);
+    expect(shouldPersistQuery(query(['dinero', 'payout-accounts']))).toBe(false);
+    expect(shouldPersistQuery(query(['perfil', 'me']))).toBe(false);
+    expect(shouldPersistQuery(query(['perfil', 'kyc']))).toBe(false);
+    expect(shouldPersistQuery(query(['publicar', 'social']))).toBe(false);
+    expect(shouldPersistQuery(query(['publicar', 'chat', 'x']))).toBe(false);
+    expect(shouldPersistQuery(query(['ayuda', 'messages', 'x']))).toBe(false);
+  });
+
+  it('solo lo que cargó bien', () => {
+    expect(shouldPersistQuery(query(['jobs', 'list', 'all'], 'error'))).toBe(false);
   });
 });

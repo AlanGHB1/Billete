@@ -32,9 +32,9 @@ export function ConnectSocialScreen() {
         title={campaignId ? t('connect.sheetTitle') : t('connect.sheetTitleProfile')}
         onClose={close}
       />
-      {accounts.isPending ? (
+      {accounts.data === undefined && !accounts.isError ? (
         <LoadingState />
-      ) : accounts.isError ? (
+      ) : accounts.data === undefined ? (
         <ErrorState error={accounts.error} onRetry={() => void accounts.refetch()} />
       ) : (
         <ConnectContent

@@ -44,7 +44,7 @@ export function HelpScreen() {
   const [open, setOpen] = useState<FaqKey | null>(null);
 
   return (
-    <Screen className="gap-6">
+    <Screen refreshable className="gap-6">
       {canGoBack ? <Header onBack={() => router.back()} /> : null}
 
       <View className="flex-row items-start gap-3">

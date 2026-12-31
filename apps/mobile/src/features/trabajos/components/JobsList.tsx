@@ -6,11 +6,13 @@ import {
 } from '@billete/shared';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DevNavigator, SHOW_DEV_NAVIGATOR } from '../../../dev/DevNavigator';
 import { useRouter } from 'expo-router';
+import { useConnection } from '../../../lib/network';
 import { TOUR_TARGETS } from '../../../lib/tours';
+import { useTheme } from '../../../theme';
 import {
   Button,
   Chip,
@@ -18,9 +20,11 @@ import {
   CoachMarkScope,
   Grid,
   LoadFailureScreen,
+  OfflineBanner,
   Skeleton,
   SkeletonGroup,
   Text,
+  usePullToRefresh,
 } from '../../../ui';
 import { useJobList } from '../queries';
 import { JobCard, LockedJobCard, type JobCardAction } from './JobCard';
@@ -56,6 +60,10 @@ export function JobsList({ header, actionFor, onLockedPress }: JobsListProps) {
   const { t } = useTranslation('trabajos');
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { palette } = useTheme();
+  const pull = usePullToRefresh();
+  // Esta lista no usa `Screen`: la franja X3 «Sin conexión» va aquí, fija arriba.
+  const { offline, retry } = useConnection();
   const [category, setCategory] = useState<CampaignCategory | undefined>(undefined);
   const list = useJobList(category);
   const items = list.data?.pages.flatMap((page) => page.items) ?? [];
@@ -148,6 +156,11 @@ export function JobsList({ header, actionFor, onLockedPress }: JobsListProps) {
   return (
     <CoachMarkScope>
       <View className="flex-1 bg-bg" style={{ paddingTop: insets.top }}>
+        {offline ? (
+          <View className="px-4 pt-2">
+            <OfflineBanner onRetry={retry} />
+          </View>
+        ) : null}
         <FlatList
           ref={listRef}
           testID="jobs-list"
@@ -176,6 +189,15 @@ export function JobsList({ header, actionFor, onLockedPress }: JobsListProps) {
           }
           ListEmptyComponent={empty}
           ListFooterComponent={footer}
+          refreshControl={
+            <RefreshControl
+              refreshing={pull.refreshing}
+              onRefresh={() => void pull.onRefresh()}
+              tintColor={palette.text2}
+              colors={[palette.action]}
+              progressBackgroundColor={palette.surface}
+            />
+          }
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
           contentContainerClassName="gap-4 px-4 pt-4"

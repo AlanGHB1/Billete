@@ -338,7 +338,7 @@ export function JobDetailScreen() {
   }
 
   return (
-    <Screen>
+    <Screen refreshable>
       <Header onBack={nav.goBack} />
       {body}
     </Screen>

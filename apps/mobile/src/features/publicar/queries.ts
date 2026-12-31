@@ -37,6 +37,9 @@ export const publicarKeys = {
 const MY_JOBS_KEY = jobsKeys.all;
 
 type Page<T> = { items: T[]; nextCursor: string | null };
+/** Cada cuánto se miran mensajes nuevos con un chat abierto. */
+export const CHAT_REFRESH_MS = 15_000;
+
 const nextCursorOf = <T>(page: Page<T>) => page.nextCursor ?? undefined;
 export const flattenPages = <T>(data: InfiniteData<Page<T>> | undefined): T[] =>
   data?.pages.flatMap((page) => page.items) ?? [];
@@ -77,6 +80,8 @@ export const useChatMessages = (conversationId: string | null | undefined) =>
     initialPageParam: undefined as string | undefined,
     getNextPageParam: nextCursorOf,
     enabled: Boolean(conversationId),
+    // Con el chat abierto, la respuesta del admin aparece sola.
+    refetchInterval: CHAT_REFRESH_MS,
   });
 
 // ── Mutaciones (sin actualizaciones optimistas: CLAUDE.md §4) ─────────────

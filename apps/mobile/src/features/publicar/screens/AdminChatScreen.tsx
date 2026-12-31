@@ -37,9 +37,9 @@ export function AdminChatScreen() {
         onBack={goBack}
       />
 
-      {chat.isPending ? (
+      {chat.data === undefined && !chat.isError ? (
         <ChatBodyState />
-      ) : chat.isError ? (
+      ) : chat.data === undefined ? (
         <ChatBodyState error={chat.error} onRetry={() => void chat.refetch()} />
       ) : (
         <ChatBody
@@ -91,7 +91,7 @@ function ChatBody({
     <>
       {Boolean(conversationId) && messages.isPending ? (
         <ChatBodyState />
-      ) : messages.isError ? (
+      ) : messages.isError && messages.data === undefined ? (
         <ChatBodyState error={messages.error} onRetry={() => void messages.refetch()} />
       ) : (
         <ChatMessageList

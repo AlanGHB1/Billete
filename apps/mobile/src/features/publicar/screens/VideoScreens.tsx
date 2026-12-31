@@ -51,11 +51,11 @@ export function RejectedVideoScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace(publicarRoutes.home));
 
   return (
-    <Screen>
+    <Screen refreshable>
       <Header onBack={goBack} />
-      {submission.isPending ? (
+      {submission.data === undefined && !submission.isError ? (
         <LoadingState />
-      ) : submission.isError ? (
+      ) : submission.data === undefined ? (
         <ErrorState error={submission.error} onRetry={() => void submission.refetch()} />
       ) : (
         <RejectedContent video={submission.data} />
@@ -215,9 +215,9 @@ export function AppealScreen() {
         title={submission.data ? videoTitle(submission.data) : t('appeal.title')}
         onClose={close}
       />
-      {submission.isPending ? (
+      {submission.data === undefined && !submission.isError ? (
         <LoadingState />
-      ) : submission.isError ? (
+      ) : submission.data === undefined ? (
         <ErrorState error={submission.error} onRetry={() => void submission.refetch()} />
       ) : submission.data.canAppeal ? (
         <AppealForm video={submission.data} />

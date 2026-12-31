@@ -37,11 +37,12 @@ export function ExplainerVideoScreen() {
     }
   };
 
-  if (work.isPending || work.isError) {
+  // Si ya hay algo cargado se enseña aunque falle una recarga (X3: «ves lo último que cargamos»).
+  if (work.data === undefined) {
     return (
       <Screen sheet>
         <Header onClose={close} />
-        {work.isPending ? (
+        {!work.isError ? (
           <LoadingState />
         ) : (
           <ErrorState error={work.error} onRetry={() => void work.refetch()} />

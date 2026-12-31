@@ -48,7 +48,7 @@ export function PayoutScreen() {
   }
 
   return (
-    <Screen className="gap-6">
+    <Screen refreshable className="gap-6">
       <View className="gap-2">
         <Header onBack={back} />
         <Text variant="largeTitle" accessibilityRole="header">

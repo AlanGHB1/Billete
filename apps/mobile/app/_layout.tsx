@@ -4,6 +4,8 @@ import { Stack } from 'expo-router';
 import { applyPreviewSession } from '../src/dev/webPreview';
 import { PUBLICAR_SHEETS } from '../src/features/publicar';
 import { TourProvider } from '../src/features/recorridos';
+import { BlockedBuild } from '../src/lib/BlockedBuild';
+import { APP_MODE } from '../src/lib/config';
 import { ROOT_INITIAL_ROUTE } from '../src/lib/navigation';
 import { DataProvider } from '../src/lib/query';
 import { ThemeProvider, useTheme } from '../src/theme';
@@ -35,6 +37,14 @@ function RootStack() {
 
 /** Raíz de la app: tema, idioma, datos de la API, sesión y recorridos. Sentry y PostHog, después. */
 export default function RootLayout() {
+  // Una app publicada sin dirección de la API no entra en el modo demo (src/lib/config).
+  if (APP_MODE === 'blocked') {
+    return (
+      <ThemeProvider>
+        <BlockedBuild />
+      </ThemeProvider>
+    );
+  }
   return (
     <ThemeProvider>
       <DataProvider>

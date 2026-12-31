@@ -31,8 +31,13 @@ export function isApiError(error: unknown, code: string): boolean {
   return error instanceof ApiError && error.code === code;
 }
 
-/** Id para `Idempotency-Key` (CLAUDE.md §4). Uno por intento de la persona, no por reintento. */
+/**
+ * Id para `Idempotency-Key` (CLAUDE.md §4). Uno por intento de la persona, no por reintento.
+ * Usa el generador seguro del sistema si existe (`crypto.randomUUID`); si no, uno aleatorio.
+ */
 export function newIdempotencyKey(): string {
+  const secure = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID;
+  if (secure) return secure.call((globalThis as { crypto?: object }).crypto);
   const hex = (n: number) =>
     Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
   return `${hex(8)}-${hex(4)}-4${hex(3)}-${'89ab'[Math.floor(Math.random() * 4)]}${hex(3)}-${hex(12)}`;
@@ -110,18 +115,41 @@ export async function apiRequest<T = unknown>(
     clearTimeout(timer);
   }
 
+  // Una respuesta que llega tarde no toca otra sesión: si entretanto se cerró la sesión (o se
+  // entró con otra), ni la renueva ni la borra.
+  const sameSession = () => token !== null && getSessionToken() === token;
   const renewed = response.headers.get('set-auth-token');
-  if (renewed && token && renewed !== token) await useSession.getState().setToken(renewed);
+  if (renewed && renewed !== token && sameSession()) {
+    await useSession.getState().setToken(renewed);
+  }
   await options.onResponse?.(response);
 
-  const text = await response.text();
-  const json: unknown = text ? JSON.parse(text) : null;
+  const json = parseJson(await response.text());
 
   if (!response.ok) {
     const parsed = apiErrorResponseSchema.safeParse(json);
-    const code = parsed.success ? parsed.data.error.code : 'INTERNAL_ERROR';
-    if (response.status === 401 && token) await useSession.getState().clear();
+    // Sin el formato de la API (p. ej. una página de error del proxy): por su estado.
+    const fallback = response.status >= 500 ? 'SERVICE_UNAVAILABLE' : 'INTERNAL_ERROR';
+    const code = parsed.success ? parsed.data.error.code : fallback;
+    if (response.status === 401 && sameSession()) await useSession.getState().clear();
     throw new ApiError(code, response.status);
   }
-  return (options.schema ? options.schema.parse(json) : json) as T;
+  if (json === INVALID_JSON) throw new ApiError('INTERNAL_ERROR', response.status);
+  if (!options.schema) return json as T;
+  const result = options.schema.safeParse(json);
+  // Lo que no encaja es un error de la API, no datos raros (y no se reintenta).
+  if (!result.success) throw new ApiError('INTERNAL_ERROR', response.status);
+  return result.data;
+}
+
+const INVALID_JSON = Symbol('invalid-json');
+
+/** Una wifi con página de acceso o un proxy pueden responder HTML en vez de JSON. */
+function parseJson(text: string): unknown {
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return INVALID_JSON;
+  }
 }

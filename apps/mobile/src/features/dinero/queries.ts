@@ -32,7 +32,17 @@ export const dineroKeys = {
   payout: (id: string) => [...dineroKeys.payouts(), id] as const,
 };
 
-export const useBalance = () => useQuery({ queryKey: dineroKeys.balance(), queryFn: fetchBalance });
+/** Cada cuánto se mira otra vez algo que está cambiando (un retiro en camino). */
+const LIVE_REFRESH_MS = 60_000;
+
+/** Con un retiro en camino, Mi dinero se pone al día sola mientras está en pantalla. */
+export const useBalance = () =>
+  useQuery({
+    queryKey: dineroKeys.balance(),
+    queryFn: fetchBalance,
+    refetchInterval: (query) =>
+      query.state.data?.notice === 'payout_in_flight' ? LIVE_REFRESH_MS : false,
+  });
 
 export const useMovements = () =>
   useInfiniteQuery({
@@ -61,6 +71,11 @@ export const usePayout = (id: string | null | undefined) =>
     queryKey: dineroKeys.payout(id ?? ''),
     queryFn: () => fetchPayout(id ?? ''),
     enabled: Boolean(id),
+    // «Tu retiro va en camino»: se pone al día sola hasta que llega o falla.
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === 'requested' || status === 'processing' ? LIVE_REFRESH_MS : false;
+    },
   });
 
 /** Lo que cambia con un retiro: saldo, movimientos y retiros (y el aviso de arriba). */

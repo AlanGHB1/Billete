@@ -36,9 +36,9 @@ export function SubmitVideoScreen() {
   return (
     <Screen sheet className="gap-6">
       <SheetHeader title={t('submit.sheetTitle')} onClose={close} />
-      {work.isPending ? (
+      {work.data === undefined && !work.isError ? (
         <LoadingState />
-      ) : work.isError ? (
+      ) : work.data === undefined ? (
         <ErrorState error={work.error} onRetry={() => void work.refetch()} />
       ) : work.data.canSubmit ? (
         <SubmitForm work={work.data} onRulesChanged={() => void work.refetch()} />

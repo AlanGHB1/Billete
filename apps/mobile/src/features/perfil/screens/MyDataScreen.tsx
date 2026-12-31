@@ -9,7 +9,9 @@ import { z } from 'zod';
 import { useErrorText } from '../../../lib/useErrorText';
 import { Avatar, Bubble, Button, Field, FormCard, Header, Lock, Screen, Text } from '../../../ui';
 import { LoadState } from '../components/LoadState';
-import { useKyc, useMe, useUpdateMe } from '../queries';
+// «Tus datos» son de Mi dinero: una sola caché, así se ven aquí en cuanto se guardan al retirar.
+import { useKyc } from '../../dinero';
+import { useMe, useUpdateMe } from '../queries';
 import type { Me } from '../types';
 
 const formSchema = z.object({ firstName: personNameSchema, lastName: personNameSchema });

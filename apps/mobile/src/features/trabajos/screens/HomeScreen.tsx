@@ -23,7 +23,9 @@ import { MyJobRow } from '../components/MyJobRow';
 import { NextStepCard } from '../components/NextStepCard';
 import { ProfileButton } from '../components/ProfileButton';
 import { EmptyState, ErrorRetry } from '../components/StateViews';
-import { useBalance, useMyJobs, useNextStep } from '../queries';
+// El saldo es de Mi dinero: una sola caché, así Inicio se pone al día después de retirar.
+import { useBalance } from '../../dinero';
+import { useMyJobs, useNextStep } from '../queries';
 
 const WRITE_US_HREF = '/ayuda/escribenos';
 
@@ -225,7 +227,7 @@ export function HomeScreen() {
     );
   }
   return (
-    <Screen>
+    <Screen refreshable>
       <View className="flex-row items-center justify-between gap-3">
         <Text variant="largeTitle" accessibilityRole="header" className="min-w-0 flex-1">
           {t('home.greeting')}
